@@ -31,3 +31,7 @@ The balance is not stored. It is the sum of that account's entry amounts, comput
 Accounts are loaded through `Current.user`, so a signed-in user only lists, opens, and adds entries on their own accounts. A request for another user's account is not found.
 
 No events or handlers yet. Saving an entry has no side effect beyond the row itself, and the balance is derived from the entries when it is read. Publishing an event with no handler would be an empty abstraction. Events can wait until a later change has a real downstream effect.
+
+## 2026-11-28
+
+Added the arm64-darwin platform to Gemfile.lock so bundle install on Apple Silicon Macs no longer rewrites it. The lockfile previously listed only Linux platforms, so each install on an arm64 Mac appended its own platform entries. Other platforms are unaffected, and Linux machines keep using their own entries.
