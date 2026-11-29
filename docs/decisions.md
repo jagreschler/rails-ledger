@@ -17,3 +17,7 @@ Added the Herb linter for HTML+ERB views and run it in CI with `bin/herb lint`. 
 Sign-in uses the stock Rails 8 authentication generator (`bin/rails generate authentication`): User, Session, Current, the sessions and passwords controllers, the Authentication concern, the passwords mailer, the generated views, and bcrypt. Sign-in is required by default, including the home page. A signed-in user can sign out from the home page.
 
 There is no sign-up page yet. This is a personal ledger, and this change only adds sign-in. A public registration form would let anyone create an account. The first user is created in the Rails console.
+
+## 2026-11-28
+
+Concerns (mixins) are used only for framework-level cross-cutting code like the stock Authentication concern. Domain logic (accounts, entries, balances) uses composition and dependency injection: small plain objects passed in or called directly. Side effects are loosely coupled through events and event handlers (a class publishes a past-tense event; separate handlers do the downstream work). Why: mixins act like multiple inheritance (hidden ancestors, name clashes); composition keeps dependencies explicit and testable.
