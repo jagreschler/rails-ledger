@@ -39,3 +39,7 @@ Added the arm64-darwin platform to Gemfile.lock so bundle install on Apple Silic
 ## 2026-11-29
 
 Chose Tailwind through the `tailwindcss-rails` gem because it is the Rails 8 standard for styling. Installed it with the stock generator, `bin/rails tailwindcss:install`, which adds the Tailwind build, `Procfile.dev`, and `bin/dev`. The sign-in, password, account, and entry pages use those utility classes so text fields are full width and labels, buttons, lists, tables, and flash messages are readable. Why: the app had no CSS, and the email field was too narrow to show a full address. A separate hand-written stylesheet would sit outside the setup Rails already ships.
+
+## 2026-11-29
+
+README is the one place for how to run the app, so nobody has to dig through closed PRs.

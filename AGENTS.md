@@ -16,7 +16,7 @@ Name branches in JIRA style, with the project name or abbreviation first, as in 
 
 ## Workflow
 
-TDD: red, green, refactor. For a bug, write a failing test first. Small, scoped PRs, one piece each. Every PR adds an entry to `docs/decisions.md` and updates any affected note in `docs/features/`, and has a plain-English "What this does and why" section. Tests and lint must pass.
+TDD: red, green, refactor. For a bug, write a failing test first. Small, scoped PRs, one piece each. Every PR adds an entry to `docs/decisions.md` and updates any affected note in `docs/features/`, and has a plain-English "What this does and why" section. Tests and lint must pass. When a PR changes how to set up, run, or use the app, update README.md in that same PR.
 
 ## Tests
 
