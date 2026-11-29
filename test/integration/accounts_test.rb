@@ -114,4 +114,17 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_select "li", "Amount can't be blank"
     assert_select ".balance", "Balance: $0.00"
   end
+
+  test "an amount that is not a number is rejected" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Mystery", amount: "abc" }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "li", "Amount is not a number"
+    assert_select ".balance", "Balance: $0.00"
+  end
 end
