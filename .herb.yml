@@ -1,0 +1,10 @@
+# https://herb-tools.dev/configuration
+version: 0.11.2
+
+framework: actionview
+
+linter:
+  enabled: true
+
+formatter:
+  enabled: false
