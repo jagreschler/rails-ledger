@@ -11,3 +11,5 @@ Manual repo setup: the repo was created public on GitHub for interview demos, an
 ## 2026-11-28
 
 Rails 8.1.4.1 and Ruby 4.0.10, the latest security releases. The app uses stock Rails 8 defaults: SQLite, Solid Queue, Solid Cache, Solid Cable, Hotwire, and the generated Kamal files. One smoke test checks that the home page responds successfully and shows the Rails Ledger heading.
+
+Added the Herb linter for HTML+ERB views and run it in CI with `bin/herb lint`. The `herb` gem is in the development and test group. `.herb.yml` uses Herb's default rules and sets `framework: actionview`. The Herb formatter stays off because it is still experimental.
