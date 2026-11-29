@@ -1,16 +1,17 @@
-<h1>Accounts</h1>
-
-<p><%= link_to "New account", new_account_path %></p>
+<div class="flex justify-between items-center gap-4">
+  <h1 class="font-bold text-4xl">Accounts</h1>
+  <%= link_to "New account", new_account_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+</div>
 
 <% if show_empty_accounts_message? %>
-  <p>No accounts yet.</p>
+  <p class="text-center my-10">No accounts yet.</p>
 <% end %>
 
 <% if show_account_list? %>
-  <ul>
+  <ul class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
     <% @accounts.each do |account| %>
-      <li>
-        <%= link_to account.name, account_path(account) %>
+      <li class="flex justify-between items-center gap-4 py-4">
+        <%= link_to account.name, account_path(account), class: "text-blue-600 underline font-medium" %>
         <span class="balance"><%= account_balance_in_dollars(account) %></span>
       </li>
     <% end %>
