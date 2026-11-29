@@ -7,3 +7,7 @@ Adopted Git flow: `develop` plus release branches, tagged releases on `main` ([G
 Added `AGENTS.md` and `docs/features/` so coding agents and humans share the same rules.
 
 Manual repo setup: the repo was created public on GitHub for interview demos, and the `develop` branch was created from `main`.
+
+## 2026-11-28
+
+Rails 8.1.4.1 and Ruby 4.0.10, the latest security releases. The app uses stock Rails 8 defaults: SQLite, Solid Queue, Solid Cache, Solid Cable, Hotwire, and the generated Kamal files. One smoke test checks that the home page responds successfully and shows the Rails Ledger heading.
