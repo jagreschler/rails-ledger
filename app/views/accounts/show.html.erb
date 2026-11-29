@@ -1,0 +1,34 @@
+<h1><%= @account.name %></h1>
+
+<p class="balance">Balance: <%= account_balance_in_dollars(@account) %></p>
+
+<p><%= link_to "All accounts", accounts_path %></p>
+
+<h2>Entries</h2>
+
+<% if show_empty_entries_message? %>
+  <p>No entries yet.</p>
+<% end %>
+
+<% if show_entry_list? %>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Description</th>
+        <th scope="col">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @entries.each do |entry| %>
+        <tr>
+          <td><%= entry.description %></td>
+          <td><%= entry_amount_in_dollars(entry) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Add an entry</h2>
+
+<%= render "entries/form", account: @account, entry: @entry %>

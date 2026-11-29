@@ -1,0 +1,22 @@
+<h1>New account</h1>
+
+<%= form_with model: @account do |form| %>
+  <% if show_account_errors?(@account) %>
+    <ul>
+      <% @account.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, autofocus: true %>
+  </div>
+
+  <div>
+    <%= form.submit "Create account" %>
+  </div>
+<% end %>
+
+<p><%= link_to "All accounts", accounts_path %></p>
