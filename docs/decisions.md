@@ -21,3 +21,13 @@ There is no sign-up page yet. This is a personal ledger, and this change only ad
 ## 2026-11-28
 
 Concerns (mixins) are used only for framework-level cross-cutting code like the stock Authentication concern. Domain logic (accounts, entries, balances) uses composition and dependency injection: small plain objects passed in or called directly. Side effects are loosely coupled through events and event handlers (a class publishes a past-tense event; separate handlers do the downstream work). Why: mixins act like multiple inheritance (hidden ancestors, name clashes); composition keeps dependencies explicit and testable.
+
+## 2026-11-28
+
+An account belongs to a user and has a name. An entry belongs to an account and stores a description plus an amount as integer cents, positive or negative. The entry form takes a dollar amount, and the entry converts that to cents before save, so the pages can show dollars without storing floating-point money.
+
+The balance is not stored. It is the sum of that account's entry amounts, computed when the list or the account page is shown. A stored running total would drift if an entry were written without going through that update.
+
+Accounts are loaded through `Current.user`, so a signed-in user only lists, opens, and adds entries on their own accounts. A request for another user's account is not found.
+
+No events or handlers yet. Saving an entry has no side effect beyond the row itself, and the balance is derived from the entries when it is read. Publishing an event with no handler would be an empty abstraction. Events can wait until a later change has a real downstream effect.

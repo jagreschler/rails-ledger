@@ -1,5 +1,7 @@
 <h1>Rails Ledger</h1>
 
+<p><%= link_to "Accounts", accounts_path %></p>
+
 <% if authenticated? %>
   <%= button_to "Sign out", session_path, method: :delete %>
 <% end %>

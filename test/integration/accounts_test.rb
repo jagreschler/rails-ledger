@@ -1,0 +1,117 @@
+require "test_helper"
+
+class AccountsTest < ActionDispatch::IntegrationTest
+  test "a user can create an account and see it listed" do
+    sign_in_as users(:one)
+
+    get root_path
+    assert_select "a[href=?]", accounts_path, "Accounts"
+
+    get new_account_path
+    assert_response :success
+
+    post accounts_path, params: { account: { name: "Emergency fund" } }
+
+    created_account = users(:one).accounts.find_by!(name: "Emergency fund")
+    assert_redirected_to account_path(created_account)
+
+    get accounts_path
+    assert_response :success
+    assert_select "li", text: /Emergency fund/ do
+      assert_select "a", "Emergency fund"
+      assert_select ".balance", "$0.00"
+    end
+  end
+
+  test "a blank account name is rejected" do
+    sign_in_as users(:one)
+
+    post accounts_path, params: { account: { name: "" } }
+
+    assert_response :unprocessable_entity
+    assert_select "li", "Name can't be blank"
+  end
+
+  test "a user can record an entry and the balance shows the new total" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "125.40" }
+    }
+
+    assert_redirected_to account_path(account)
+    follow_redirect!
+    assert_response :success
+    assert_select "td", "Paycheck"
+    assert_select ".balance", "Balance: $125.40"
+
+    get accounts_path
+    assert_select "li", text: /#{account.name}/ do
+      assert_select ".balance", "$125.40"
+    end
+  end
+
+  test "positive and negative entries add up in the balance" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "40.00" }
+    }
+    post account_entries_path(account), params: {
+      entry: { description: "Groceries", amount: "-15.25" }
+    }
+
+    get account_path(account)
+
+    assert_response :success
+    assert_select "td", "Paycheck"
+    assert_select "td", "$40.00"
+    assert_select "td", "Groceries"
+    assert_select "td", "-$15.25"
+    assert_select ".balance", "Balance: $24.75"
+  end
+
+  test "a user cannot see or change another user's account" do
+    sign_in_as users(:one)
+    other_account = accounts(:savings)
+
+    get accounts_path
+    assert_select "a[href=?]", account_path(other_account), count: 0
+
+    get account_path(other_account)
+    assert_response :not_found
+
+    post account_entries_path(other_account), params: {
+      entry: { description: "Not mine", amount: "1.00" }
+    }
+    assert_response :not_found
+  end
+
+  test "a blank entry description is rejected" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "", amount: "10.00" }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "li", "Description can't be blank"
+    assert_select ".balance", "Balance: $0.00"
+  end
+
+  test "a blank entry amount is rejected" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Mystery", amount: "" }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "li", "Amount can't be blank"
+    assert_select ".balance", "Balance: $0.00"
+  end
+end

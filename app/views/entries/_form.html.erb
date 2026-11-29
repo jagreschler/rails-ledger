@@ -1,0 +1,23 @@
+<%= form_with model: [account, entry] do |form| %>
+  <% if show_entry_errors?(entry) %>
+    <ul>
+      <% entry.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :description %>
+    <%= form.text_field :description %>
+  </div>
+
+  <div>
+    <%= form.label :amount, "Amount in dollars" %>
+    <%= form.text_field :amount, inputmode: "decimal" %>
+  </div>
+
+  <div>
+    <%= form.submit "Add entry" %>
+  </div>
+<% end %>
