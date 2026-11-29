@@ -1,1 +1,5 @@
 <h1>Rails Ledger</h1>
+
+<% if authenticated? %>
+  <%= button_to "Sign out", session_path, method: :delete %>
+<% end %>
