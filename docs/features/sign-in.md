@@ -1,0 +1,7 @@
+# Sign in
+
+A visitor who is not signed in is sent to the sign-in page. A user with the right email and password reaches the home page. A signed-in user can sign out from the home page and is sent back to the sign-in page.
+
+There is no sign-up page. To try the app locally, create a user in the Rails console with `User.create!(email_address: "you@example.com", password: "...")`, then sign in at `/session/new`. Do not commit that password.
+
+Main files: `app/controllers/sessions_controller.rb`, `app/controllers/passwords_controller.rb`, `app/controllers/concerns/authentication.rb`, `app/models/user.rb`, `app/models/session.rb`, `app/models/current.rb`, `app/views/sessions/new.html.erb`, `app/views/home/show.html.erb`, `test/integration/sign_in_test.rb`, `test/fixtures/users.yml`.

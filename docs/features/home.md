@@ -1,5 +1,5 @@
 # Home page
 
-The root page is `HomeController#show`. It responds successfully and shows one heading, Rails Ledger.
+The root page is `HomeController#show`. A visitor who is not signed in is sent to the sign-in page. A signed-in user sees one heading, Rails Ledger, and a sign-out button.
 
 Main files: `app/controllers/home_controller.rb`, `app/views/home/show.html.erb`, `config/routes.rb`, `test/integration/home_page_test.rb`.
