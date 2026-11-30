@@ -5,7 +5,7 @@ class Account < ApplicationRecord
   validates :name, presence: true
 
   def balance_cents
-    entries.sum(:amount_cents)
+    AccountBalanceCache.new(self).read
   end
 
   def newest_entries

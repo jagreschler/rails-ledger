@@ -152,6 +152,35 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_select ".balance", "Balance: $0.00"
   end
 
+  test "creating an entry updates the shown balance after it was cached" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    clear_messages account.to_gid_param
+
+    with_memory_cache do
+      get account_path(account)
+      assert_select ".balance", "Balance: $0.00"
+
+      assert_enqueued_jobs 1, only: AccountPageRefreshJob do
+        post account_entries_path(account), params: {
+          entry: { description: "Paycheck", amount: "18.00" }
+        }
+      end
+
+      streams = nil
+      assert_turbo_stream_broadcasts account, count: 2 do
+        perform_enqueued_jobs
+        streams = capture_turbo_stream_broadcasts(account)
+      end
+
+      balance = streams.find { |stream| stream["target"] == dom_id(account, :balance) }
+      assert_select balance, "template .balance", text: "Balance: $18.00"
+
+      follow_redirect!
+      assert_select ".balance", "Balance: $18.00"
+    end
+  end
+
   test "creating an entry broadcasts the balance and entries for that account" do
     sign_in_as users(:one)
     account = accounts(:checking)
