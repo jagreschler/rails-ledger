@@ -7,7 +7,7 @@ class DomainEventFeed
   end
 
   def records
-    scope = DomainEvent.where(user: @user).order(:created_at, :id)
+    scope = events_for_user
     scope = scope.where("created_at > ?", parsed_after) if parsed_after.present?
     scope = scope.where(event_type: @event_type) if @event_type.present?
     scope = scope.where(stream_type: @stream_type) if @stream_type.present?
@@ -15,6 +15,12 @@ class DomainEventFeed
   end
 
   private
+    def events_for_user
+      owned_events = DomainEvent.where(user: @user)
+      stream_events = DomainEvent.where(stream_type: DomainEvent::STREAM_USER, stream_id: @user.stream_id)
+      owned_events.or(stream_events).order(:created_at, :id)
+    end
+
     def parsed_after
       if @after.blank?
         return nil

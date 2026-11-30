@@ -56,7 +56,7 @@ Print the balance rebuilt from that user's events. A snapshot is used when one e
 bin/rails "ledger:balance[USER_ID,STREAM_ID]"
 ```
 
-Call the tail feed while signed in. `after` is a `created_at` timestamp. `event_type` and `stream_type` are optional. The response is that user's events only.
+Call the tail feed while signed in. `after` is a `created_at` timestamp. `event_type` and `stream_type` are optional. The response is that user's events, including events on their own user stream.
 
 ```sh
 curl -b "session_id=<signed session cookie>" "http://localhost:3000/domain_events?after=2026-11-30T00:00:00Z&event_type=account.deposited&stream_type=account"

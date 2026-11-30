@@ -133,3 +133,9 @@ The handler was renamed to UpdateUserRecord because the previous name read like 
 ## 2026-11-30
 
 `domain_events.user_id` can now be null. A later event may describe the system or the whole company, and that event has no person to point at. The foreign key and the index stay. `DomainEvent` uses `belongs_to :user, optional: true`. `DomainEventStore.new(user: nil)` appends that event, and the row stores a null `user_id`. Events that already belong to a person are unchanged, and the signed-in feed still returns only that person's rows.
+
+## 2026-11-30
+
+`CreateUser` no longer inserts a users row before `user.created`. `user_id` is optional, so the command appends that event with no user. The publication handler calls `UserProjection`, which inserts the row from the event. The signed-in feed returns events whose `user_id` is the current person, and events on that person's own user stream, so `user.created` still shows up. Another person's feed does not include that event.
+
+`user.created` stores the id the users row will get, under `payload["id"]`. `UserProjection` copies that id onto the new row. A replay into an empty table rebuilds the same id, which is the id accounts and other user foreign keys point at. The event's own `user_id` stays null, because the row does not exist yet and the foreign key cannot point at it.

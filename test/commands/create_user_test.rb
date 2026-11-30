@@ -17,11 +17,15 @@ class CreateUserTest < ActiveSupport::TestCase
     end
   end
 
-  test "the creation event belongs to the new person" do
-    user = CreateUser.call(email_address: "Owned@Example.com", password: "secret-pass")
-    domain_event = DomainEvent.find_by(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
+  test "creating a user publishes user.created and builds the user record" do
+    password = "secret-pass"
+    user = CreateUser.call(email_address: "Owned@Example.com", password: password)
 
-    assert_equal user, domain_event.user
+    signed_in_user = User.authenticate_by(email_address: "owned@example.com", password: password)
+    assert_equal user, signed_in_user
+
+    domain_event = DomainEvent.find_by(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
+    assert_nil domain_event.user_id
   end
 
   test "a blank email is rejected before any event" do
