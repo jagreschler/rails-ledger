@@ -151,3 +151,7 @@ The per-user JSON feed is gone. `GET /domain_events`, `DomainEventsController`, 
 ## 2026-11-30
 
 The subscriber's read model now lives in a second database, `replica`. `ReplayNewEvents` reads `domain_events` on the primary and writes `users` plus `event_subscriber_positions` on the replica, through `ReplicaRecord`. The bookmark belongs only to the replica, so the primary table is dropped. The app's own `users` rows stay on the primary, because sessions and accounts point at them. `bin/rails db:prepare` creates both databases in development, test, and production. Production stores `storage/production_replica.sqlite3` on the same Kamal volume as the primary file. No new secret is required. A later move to Kafka would replace the read of `domain_events`. The replica database would still be the place the projection writes.
+
+## 2026-11-30
+
+Creating an account used to insert the row directly, and there was no rename or close. `CreateAccount`, `RenameAccount`, and `CloseAccount` now append `account.created`, `account.renamed`, and `account.closed` on the account stream. The publication handler calls `AccountProjection`, which copies the event onto the primary accounts row. `ReplayNewEvents` applies that same projection to `ReplicaAccount`, and it applies `UserProjection` to `ReplicaUser`. Each projection ignores events from the other stream, so a user event does not change accounts. The accounts page calls `CreateAccount`. Rename and close are commands. There is still no rename or close form.
