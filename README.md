@@ -34,6 +34,8 @@ CreateUser.call(email_address: "you@example.com", password: "your-password")
 
 That records a `user.created` event. The users table is updated from the event. Change an email or password the same way, with `ChangeUserEmail.call(user:, email_address:)` and `ChangeUserPassword.call(user:, password:)`.
 
+Create, rename, or close an account with `CreateAccount.call(user:, name:)`, `RenameAccount.call(account:, name:)`, and `CloseAccount.call(account:)`. Each one appends an account event. The accounts page uses `CreateAccount`.
+
 ## Tests and lint
 
 ```sh

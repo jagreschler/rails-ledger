@@ -72,6 +72,38 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     assert_equal 9_000_031, user.id
   end
 
+  test "replaying an account event lands the account on the replica and a user event does not" do
+    user_event = user_created_event(
+      stream_id: "person-stream",
+      email_address: "person@example.com",
+      user_id: 9_000_051,
+      created_at: Time.zone.parse("2026-11-30 10:00:00")
+    )
+    DomainEvent.create!(
+      user: users(:one),
+      stream_id: "account-stream",
+      stream_type: DomainEvent::STREAM_ACCOUNT,
+      event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
+      payload: {
+        "id" => 9_000_061,
+        "name" => "Emergency fund",
+        "user_id" => users(:one).id
+      },
+      sequence: 1,
+      created_at: Time.zone.parse("2026-11-30 11:00:00"),
+      updated_at: Time.zone.parse("2026-11-30 11:00:00")
+    )
+
+    ReplayNewEvents.call(name: "read_replica")
+
+    account = ReplicaAccount.find_by(stream_id: "account-stream")
+    assert account.present?
+    assert_equal "Emergency fund", account.name
+    assert_equal 9_000_061, account.id
+    assert_equal users(:one).id, account.user_id
+    assert_nil ReplicaAccount.find_by(stream_id: user_event.stream_id)
+  end
+
   private
     def user_created_event(stream_id:, email_address:, user_id:, created_at:)
       DomainEvent.create!(

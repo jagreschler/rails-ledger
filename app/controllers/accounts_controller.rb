@@ -14,13 +14,11 @@ class AccountsController < ApplicationController
   end
 
   def create
-    @account = user_accounts.new(account_params)
-
-    if @account.save
-      redirect_to @account
-    else
-      render :new, status: :unprocessable_entity
-    end
+    @account = CreateAccount.call(user: Current.user, name: account_params[:name])
+    redirect_to @account
+  rescue ActiveRecord::RecordInvalid => error
+    @account = error.record
+    render :new, status: :unprocessable_entity
   end
 
   private
