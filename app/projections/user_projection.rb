@@ -1,4 +1,8 @@
 class UserProjection
+  def initialize(record: User)
+    @record = record
+  end
+
   def apply(domain_event)
     if domain_event.stream_type == DomainEvent::STREAM_USER
       apply_user_event(domain_event)
@@ -17,9 +21,9 @@ class UserProjection
     end
 
     def apply_created(domain_event)
-      user = User.find_by(stream_id: domain_event.stream_id)
+      user = @record.find_by(stream_id: domain_event.stream_id)
       if user.nil?
-        user = User.new
+        user = @record.new
         user.stream_id = domain_event.stream_id
         user.id = domain_event.payload["id"]
       end
@@ -30,14 +34,14 @@ class UserProjection
     end
 
     def apply_email_changed(domain_event)
-      user = User.find_by!(stream_id: domain_event.stream_id)
+      user = @record.find_by!(stream_id: domain_event.stream_id)
       user.email_address = domain_event.payload["email_address"]
       user.save!(validate: false)
       user
     end
 
     def apply_password_changed(domain_event)
-      user = User.find_by!(stream_id: domain_event.stream_id)
+      user = @record.find_by!(stream_id: domain_event.stream_id)
       user.password_digest = domain_event.payload["password_digest"]
       user.save!(validate: false)
       user

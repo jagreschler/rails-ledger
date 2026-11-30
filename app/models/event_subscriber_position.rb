@@ -1,2 +1,2 @@
-class EventSubscriberPosition < ApplicationRecord
+class EventSubscriberPosition < ReplicaRecord
 end

@@ -10,22 +10,37 @@ default: &default
   timeout: 5000
 
 development:
-  <<: *default
-  database: storage/development.sqlite3
+  primary:
+    <<: *default
+    database: storage/development.sqlite3
+  replica:
+    <<: *default
+    database: storage/development_replica.sqlite3
+    migrations_paths: db/replica_migrate
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
-  <<: *default
-  database: storage/test.sqlite3
+  primary:
+    <<: *default
+    database: storage/test.sqlite3
+  replica:
+    <<: *default
+    database: storage/test_replica.sqlite3
+    migrations_paths: db/replica_migrate
 
-# Store production database in the storage/ directory, which by default
+# Store production databases in the storage/ directory, which by default
 # is mounted as a persistent Docker volume in config/deploy.yml.
+# The replica file sits on that same volume. No extra secret is required.
 production:
   primary:
     <<: *default
     database: storage/production.sqlite3
+  replica:
+    <<: *default
+    database: storage/production_replica.sqlite3
+    migrations_paths: db/replica_migrate
   cache:
     <<: *default
     database: storage/production_cache.sqlite3

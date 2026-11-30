@@ -4,11 +4,17 @@ Sample ledger app using Ruby on Rails
 
 ## Setup and server
 
-Install gems and prepare the database. Add `--skip-server` to stop before the server starts.
+Install gems and prepare both databases. Add `--skip-server` to stop before the server starts.
 
 ```sh
 bin/setup
 ```
+
+`bin/setup` runs `bin/rails db:prepare`. That creates the primary database and the replica database.
+
+In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `ReplayNewEvents` writes `users` and `event_subscriber_positions` there.
+
+In production those files are `storage/production.sqlite3` and `storage/production_replica.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so both files are created on that volume. No extra secret is required.
 
 Run the app locally. `bin/dev` starts Rails and the Tailwind watcher, so CSS reloads on its own. Open http://localhost:3000.
 
@@ -56,7 +62,7 @@ Print the balance rebuilt from that user's events. A snapshot is used when one e
 bin/rails "ledger:balance[USER_ID,STREAM_ID]"
 ```
 
-Apply new domain events onto the read model and remember the last event id. Run it again and it applies nothing new. Account balances are still rebuilt when read.
+Apply new domain events onto the replica database and remember the last event id there. Run it again and it applies nothing new. Account balances are still rebuilt when read.
 
 ```sh
 bin/rails events:replay_new

@@ -19,7 +19,8 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     ReplayNewEvents.call(name: "read_replica")
 
     assert_nil User.find_by(email_address: "already@example.com")
-    later_user = User.find_by(email_address: "later@example.com")
+    assert_nil User.find_by(email_address: "later@example.com")
+    later_user = ReplicaUser.find_by(email_address: "later@example.com")
     assert later_user.present?
     assert_equal 9_000_012, later_user.id
     assert_equal later_event.id, EventSubscriberPosition.find_by!(name: "read_replica").last_event_id
@@ -34,11 +35,11 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     )
 
     ReplayNewEvents.call(name: "read_replica")
-    user = User.find_by!(email_address: "once@example.com")
+    user = ReplicaUser.find_by!(email_address: "once@example.com")
     user.update_columns(email_address: "edited@example.com")
     position = EventSubscriberPosition.find_by!(name: "read_replica").last_event_id
 
-    assert_no_difference -> { User.count } do
+    assert_no_difference -> { ReplicaUser.count } do
       ReplayNewEvents.call(name: "read_replica")
     end
 
@@ -66,7 +67,7 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
 
     ReplayNewEvents.call(name: "read_replica")
 
-    user = User.find_by!(stream_id: "ordered")
+    user = ReplicaUser.find_by!(stream_id: "ordered")
     assert_equal "second@example.com", user.email_address
     assert_equal 9_000_031, user.id
   end
