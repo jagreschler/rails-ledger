@@ -7,4 +7,8 @@ class Account < ApplicationRecord
   def balance_cents
     entries.sum(:amount_cents)
   end
+
+  def newest_entries
+    entries.order(created_at: :desc)
+  end
 end
