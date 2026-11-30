@@ -1,13 +1,13 @@
-class LedgerEventStore
-  EVENT_PUBLICATION = "ledger_event.published"
+class DomainEventStore
+  EVENT_PUBLICATION = "domain_event.published"
 
   def initialize(user:)
     @user = user
   end
 
   def append(stream_id:, stream_type:, event_type:, payload:)
-    ledger_event = LedgerEvent.transaction do
-      LedgerEvent.create!(
+    domain_event = DomainEvent.transaction do
+      DomainEvent.create!(
         user: @user,
         stream_id: stream_id,
         stream_type: stream_type,
@@ -17,8 +17,8 @@ class LedgerEventStore
       )
     end
 
-    ActiveSupport::Notifications.instrument(EVENT_PUBLICATION, ledger_event: ledger_event)
-    ledger_event
+    ActiveSupport::Notifications.instrument(EVENT_PUBLICATION, domain_event: domain_event)
+    domain_event
   end
 
   def read(stream_id:, stream_type:, after_sequence: 0)
@@ -31,6 +31,6 @@ class LedgerEventStore
 
   private
     def events_for(stream_id, stream_type)
-      LedgerEvent.where(user: @user, stream_id: stream_id, stream_type: stream_type)
+      DomainEvent.where(user: @user, stream_id: stream_id, stream_type: stream_type)
     end
 end
