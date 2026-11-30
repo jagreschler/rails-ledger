@@ -8,6 +8,10 @@ class Account < ApplicationRecord
     "#{name} (#{id})"
   end
 
+  def created_on
+    created_at.strftime("%b %-d, %Y")
+  end
+
   def balance_cents
     AccountBalanceCache.new(self).read
   end

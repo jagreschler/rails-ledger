@@ -18,6 +18,8 @@ class AccountsTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "h1", label
+    created_on = created_account.created_at.strftime("%b %-d, %Y")
+    assert_select "p", "Created #{created_on}"
 
     get accounts_path
     assert_response :success
