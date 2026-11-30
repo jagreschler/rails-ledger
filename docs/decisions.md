@@ -129,3 +129,7 @@ A command validates the draft `User` before it appends. Email is required, has t
 Account publication still checkpoints only `STREAM_ACCOUNT`. A user stream does not write an account snapshot.
 
 The handler was renamed to UpdateUserRecord because the previous name read like a noun, and command/handler classes are verb phrases that say what they do.
+
+## 2026-11-30
+
+`domain_events.user_id` can now be null. A later event may describe the system or the whole company, and that event has no person to point at. The foreign key and the index stay. `DomainEvent` uses `belongs_to :user, optional: true`. `DomainEventStore.new(user: nil)` appends that event, and the row stores a null `user_id`. Events that already belong to a person are unchanged, and the signed-in feed still returns only that person's rows.

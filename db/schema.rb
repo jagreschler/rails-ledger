@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_190001) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.integer "user_id", null: false
@@ -20,7 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_190000) do
   end
 
   create_table "domain_events", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.integer "user_id"
     t.string "stream_id", null: false
     t.string "stream_type", null: false
     t.string "event_type", null: false
