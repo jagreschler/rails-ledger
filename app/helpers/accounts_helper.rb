@@ -19,6 +19,15 @@ module AccountsHelper
     entries.present?
   end
 
+  def account_label(account)
+    "#{account.name} (#{account.id})"
+  end
+
+  def account_created_on(account)
+    created_at = account.created_at
+    created_at.strftime("%b %-d, %Y")
+  end
+
   def account_balance_in_dollars(account)
     cents_in_dollars(account.balance_cents)
   end

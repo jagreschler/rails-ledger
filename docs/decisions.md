@@ -162,4 +162,4 @@ Account commands now live in `app/commands/accounts/` as `Accounts::CreateAccoun
 
 ## 2026-11-30
 
-Two accounts can share a name. `Account#label` shows the name with the id in parentheses, such as "Checking (3)", and the account list and account page use that label. The id tells duplicates apart everywhere. The account page also shows `Account#created_on`, such as "Created Nov 30, 2026", as human context on that detail page. The list stays the name and id. The name field on the new-account form stays the name alone.
+Two accounts can share a name. `account_label` in the accounts helper shows the name with the id in parentheses, such as "Checking (3)", and the account list and account page use that label. The id tells duplicates apart everywhere. The account page also shows `account_created_on`, such as "Created Nov 30, 2026", as human context on that detail page. The list stays the name and id. The name field on the new-account form stays the name alone. Both helpers sit next to `account_balance_in_dollars`.
