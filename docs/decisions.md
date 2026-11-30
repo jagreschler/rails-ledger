@@ -86,6 +86,8 @@ The tail feed returns only the signed-in user's events. `bin/rails "ledger:snaps
 
 `AccountBalanceCheckpoint#record` was renamed to `persist` at Jason's request.
 
+`LedgerSnapshotStore#record` was renamed to `persist` to match the checkpoint.
+
 ## 2026-11-30
 
 A snapshot is also recorded on its own after each append. `LedgerEventStore` publishes `ledger_event.published` (`LedgerEventStore::EVENT_PUBLICATION`). `LedgerEventPublication.subscribe` wires that to `EventHandlers::LedgerEventPublication::BalanceSnapshot`, whose `call` only invokes `AccountBalanceCheckpoint#persist_if_due`. There is no scheduler. The check runs on the appended event.

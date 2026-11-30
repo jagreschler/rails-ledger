@@ -7,7 +7,7 @@ class LedgerSnapshotStore
     LedgerSnapshot.where(user: @user, stream_id: stream_id, stream_type: stream_type).order(sequence: :desc).first
   end
 
-  def record(stream_id:, stream_type:, balance_cents:, sequence:)
+  def persist(stream_id:, stream_type:, balance_cents:, sequence:)
     existing = LedgerSnapshot.find_by(user: @user, stream_id: stream_id, stream_type: stream_type, sequence: sequence)
     if existing.present?
       return existing
