@@ -19,12 +19,12 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     users = result.users
     assert_equal 1, users.size
     user = users.first
-    accounts = user.accounts.order(:id).to_a
+    accounts = result.accounts
     first_account = accounts.first
     second_account = accounts.last
     assert_equal "Checking", first_account.name
     assert_equal "Checking", second_account.name
-    assert_equal false, first_account.id == second_account.id
+    assert_not_equal first_account.id, second_account.id
 
     signed_in_user = User.authenticate_by(email_address: user.email_address, password: GenerateFakeData::PASSWORD)
     assert_equal user, signed_in_user

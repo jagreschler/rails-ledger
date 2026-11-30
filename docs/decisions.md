@@ -167,3 +167,7 @@ Two accounts can share a name. `account_label` in the accounts helper shows the 
 ## 2026-11-30
 
 `bin/rails fake_data:generate` calls `GenerateFakeData`, which creates users and accounts only through `Users::CreateUser` and `Accounts::CreateAccount`. That writes real domain events, so `bin/rails events:replay_new` can copy them onto `storage/development_replica.sqlite3`. The first two accounts for each user are both named Checking, so the name-and-id label has duplicates to tell apart. Entries are skipped because entry events do not exist yet. The task refuses to run in production. `USERS` and `ACCOUNTS` set the counts. The default is 3 users and 2 accounts each. The shared password is `password`.
+
+## 2026-11-30
+
+Do not chain through associations more than one level deep (e.g. user.accounts.order). One occurrence is acceptable; if the same chain appears in more than one place, wrap it in a scope or a method on the model. Views and callers should not reach through associations. That keeps callers from depending on how models are linked (Law of Demeter), and `Account#newest_entries` is the existing example.
