@@ -1,7 +1,7 @@
 Rails.application.config.to_prepare do
-  ActiveSupport::Notifications.unsubscribe(Entry::CREATED_EVENT)
+  ActiveSupport::Notifications.unsubscribe(Entry::EVENT_CREATED)
 
-  ActiveSupport::Notifications.subscribe(Entry::CREATED_EVENT) do |event|
+  ActiveSupport::Notifications.subscribe(Entry::EVENT_CREATED) do |event|
     AccountPageBroadcast.new(event.payload[:entry]).broadcast
   end
 end

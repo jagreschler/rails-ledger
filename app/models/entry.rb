@@ -1,5 +1,5 @@
 class Entry < ApplicationRecord
-  CREATED_EVENT = "entry.created"
+  EVENT_CREATED = "entry.created"
 
   belongs_to :account
 
@@ -14,7 +14,7 @@ class Entry < ApplicationRecord
 
   private
     def publish_created
-      ActiveSupport::Notifications.instrument(CREATED_EVENT, entry: self)
+      ActiveSupport::Notifications.instrument(EVENT_CREATED, entry: self)
     end
 
     def assign_amount_cents
