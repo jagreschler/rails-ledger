@@ -1,0 +1,90 @@
+require "test_helper"
+
+class ReplayNewEventsTest < ActiveSupport::TestCase
+  test "it applies events after the stored position and advances it" do
+    earlier_event = user_created_event(
+      stream_id: "already-applied",
+      email_address: "already@example.com",
+      user_id: 9_000_011,
+      created_at: Time.zone.parse("2026-11-30 10:00:00")
+    )
+    later_event = user_created_event(
+      stream_id: "not-yet-applied",
+      email_address: "later@example.com",
+      user_id: 9_000_012,
+      created_at: Time.zone.parse("2026-11-30 11:00:00")
+    )
+    EventSubscriberPosition.create!(name: "read_replica", last_event_id: earlier_event.id)
+
+    ReplayNewEvents.call(name: "read_replica")
+
+    assert_nil User.find_by(email_address: "already@example.com")
+    later_user = User.find_by(email_address: "later@example.com")
+    assert later_user.present?
+    assert_equal 9_000_012, later_user.id
+    assert_equal later_event.id, EventSubscriberPosition.find_by!(name: "read_replica").last_event_id
+  end
+
+  test "a second run applies nothing" do
+    user_created_event(
+      stream_id: "once",
+      email_address: "once@example.com",
+      user_id: 9_000_021,
+      created_at: Time.zone.parse("2026-11-30 10:00:00")
+    )
+
+    ReplayNewEvents.call(name: "read_replica")
+    user = User.find_by!(email_address: "once@example.com")
+    user.update_columns(email_address: "edited@example.com")
+    position = EventSubscriberPosition.find_by!(name: "read_replica").last_event_id
+
+    assert_no_difference -> { User.count } do
+      ReplayNewEvents.call(name: "read_replica")
+    end
+
+    assert_equal "edited@example.com", user.reload.email_address
+    assert_equal position, EventSubscriberPosition.find_by!(name: "read_replica").last_event_id
+  end
+
+  test "it processes events in id order" do
+    created_event = user_created_event(
+      stream_id: "ordered",
+      email_address: "first@example.com",
+      user_id: 9_000_031,
+      created_at: Time.zone.parse("2026-11-30 12:00:00")
+    )
+    DomainEvent.create!(
+      stream_id: "ordered",
+      stream_type: DomainEvent::STREAM_USER,
+      event_type: DomainEvent::EVENT_USER_EMAIL_CHANGED,
+      payload: { "email_address" => "second@example.com" },
+      sequence: 2,
+      created_at: Time.zone.parse("2026-11-30 09:00:00"),
+      updated_at: Time.zone.parse("2026-11-30 09:00:00")
+    )
+    assert created_event.id < DomainEvent.where(stream_id: "ordered").maximum(:id)
+
+    ReplayNewEvents.call(name: "read_replica")
+
+    user = User.find_by!(stream_id: "ordered")
+    assert_equal "second@example.com", user.email_address
+    assert_equal 9_000_031, user.id
+  end
+
+  private
+    def user_created_event(stream_id:, email_address:, user_id:, created_at:)
+      DomainEvent.create!(
+        stream_id: stream_id,
+        stream_type: DomainEvent::STREAM_USER,
+        event_type: DomainEvent::EVENT_USER_CREATED,
+        payload: {
+          "id" => user_id,
+          "email_address" => email_address,
+          "password_digest" => "digest"
+        },
+        sequence: 1,
+        created_at: created_at,
+        updated_at: created_at
+      )
+    end
+end
