@@ -4,7 +4,7 @@ A signed-in user can add an account, open it, and record entries on it. The home
 
 Saving an entry from that form updates the balance, the entries list, and the form in place with a Turbo Stream. The first entry replaces "No entries yet." with the table, and the form is blank again. A request that is not a Turbo Stream still redirects back to the account page. A validation error still re-renders the page with the messages.
 
-The same save also publishes `entry.created` after commit. `EventHandlers::EntryCreated::AccountPageRefresh` refreshes the balance and the entries list on that account's stream. The account page subscribes to that stream, so every other open tab on the account updates. The form on those tabs is left alone. The entries list renders from the entries passed into the partial, which is what the broadcast has available.
+The same save also publishes `entry.created` after commit. `EventHandlers::EntryCreated::AccountPageRefresh` enqueues a background job that refreshes the balance and the entries list on that account's stream. The account page subscribes to that stream, so every other open tab on the account updates when the job runs. The form on those tabs is left alone. The entries list renders from the entries passed into the partial, which is what the broadcast has available.
 
 The account list, account page, and entry form use Tailwind. Text fields are full width, and the account list and entry table are readable.
 
