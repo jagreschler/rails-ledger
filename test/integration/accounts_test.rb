@@ -32,6 +32,43 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_select "li", "Name can't be blank"
   end
 
+  test "adding an entry as a turbo stream replaces the balance with the new amount" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "125.40" }
+    }, as: :turbo_stream
+
+    assert_turbo_stream action: "replace", target: dom_id(account, :balance) do
+      assert_select "template .balance", text: "Balance: $125.40"
+    end
+
+    assert_turbo_stream action: "replace", target: dom_id(account, :entry_form) do
+      assert_select "template input[name=?]", "entry[description]" do |inputs|
+        assert inputs.first["value"].blank?
+      end
+      assert_select "template input[name=?]", "entry[amount]" do |inputs|
+        assert inputs.first["value"].blank?
+      end
+    end
+  end
+
+  test "the first entry replaces the empty message with the entry table" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "10.00" }
+    }, as: :turbo_stream
+
+    assert_turbo_stream action: "replace", target: dom_id(account, :entries) do
+      assert_select "template p", text: "No entries yet.", count: 0
+      assert_select "template td", text: "Paycheck"
+      assert_select "template td", text: "$10.00"
+    end
+  end
+
   test "a user can record an entry and the balance shows the new total" do
     sign_in_as users(:one)
     account = accounts(:checking)

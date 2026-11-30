@@ -1,0 +1,11 @@
+<%= turbo_stream.replace dom_id(@account, :balance) do %>
+  <%= render "accounts/balance", account: @account %>
+<% end %>
+
+<%= turbo_stream.replace dom_id(@account, :entries) do %>
+  <%= render "accounts/entries", account: @account, entries: @entries %>
+<% end %>
+
+<%= turbo_stream.replace dom_id(@account, :entry_form) do %>
+  <%= render "entries/form", account: @account, entry: @entry %>
+<% end %>

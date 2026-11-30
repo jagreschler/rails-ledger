@@ -43,3 +43,9 @@ Chose Tailwind through the `tailwindcss-rails` gem because it is the Rails 8 sta
 ## 2026-11-29
 
 README is the one place for how to run the app, so nobody has to dig through closed PRs.
+
+## 2026-11-29
+
+Saving an entry on the account page responds with Turbo Streams. The response replaces the balance line, the entries section, and the form. The entries section includes the empty message and the table, so the first entry swaps "No entries yet." for the table. The form is replaced with a blank one.
+
+A normal HTML request still redirects back to the account page. That fallback stays so the save works when the browser does not ask for a Turbo Stream. The validation failure path is unchanged: it re-renders the account page with the errors.
