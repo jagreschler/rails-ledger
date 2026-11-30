@@ -17,7 +17,7 @@ class AccountBalanceCheckpoint
     @interval = interval
   end
 
-  def record(stream_id)
+  def persist(stream_id)
     @snapshots.record(
       stream_id: stream_id,
       stream_type: LedgerEvent::STREAM_ACCOUNT,
@@ -38,9 +38,9 @@ class AccountBalanceCheckpoint
     sequence_gap = event_sequence - snapshot_sequence
 
     if sequence_gap >= @threshold
-      record(stream_id)
+      persist(stream_id)
     elsif snapshot.present? && sequence_gap >= 1 && snapshot.created_at <= Time.current - @interval
-      record(stream_id)
+      persist(stream_id)
     end
   end
 end

@@ -8,7 +8,7 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     store, snapshots, checkpoint = checkpoint_for(user)
     stream_id = "checking"
     append_deposit(store, stream_id)
-    checkpoint.record(stream_id)
+    checkpoint.persist(stream_id)
     snapshot_total = snapshot_count(user, stream_id)
 
     THRESHOLD.times { append_deposit(store, stream_id) }
@@ -24,7 +24,7 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     store = LedgerEventStore.new(user: user)
     stream_id = "checking"
     append_deposit(store, stream_id)
-    AccountBalanceCheckpoint.for_user(user).record(stream_id)
+    AccountBalanceCheckpoint.for_user(user).persist(stream_id)
     snapshot_total = snapshot_count(user, stream_id)
 
     travel_to(AccountBalanceCheckpoint::SNAPSHOT_INTERVAL.from_now, with_usec: true) do
@@ -39,7 +39,7 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     store, _snapshots, checkpoint = checkpoint_for(user)
     stream_id = "checking"
     append_deposit(store, stream_id)
-    checkpoint.record(stream_id)
+    checkpoint.persist(stream_id)
     snapshot_total = snapshot_count(user, stream_id)
 
     (THRESHOLD - 1).times { append_deposit(store, stream_id) }

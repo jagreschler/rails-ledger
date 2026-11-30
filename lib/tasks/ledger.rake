@@ -6,7 +6,7 @@ namespace :ledger do
     store = LedgerEventStore.new(user: user)
     snapshots = LedgerSnapshotStore.new(user: user)
     projection = AccountBalanceProjection.new(event_store: store, snapshots: snapshots)
-    AccountBalanceCheckpoint.new(event_store: store, snapshots: snapshots, projection: projection).record(stream_id)
+    AccountBalanceCheckpoint.new(event_store: store, snapshots: snapshots, projection: projection).persist(stream_id)
   end
 
   desc "Print an account balance rebuilt from its events"
