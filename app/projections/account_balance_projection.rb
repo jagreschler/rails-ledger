@@ -1,11 +1,11 @@
 class AccountBalanceProjection
-  def initialize(event_store:, snapshots:)
+  def initialize(event_store:, snapshot_store:)
     @event_store = event_store
-    @snapshots = snapshots
+    @snapshot_store = snapshot_store
   end
 
   def balance_cents(stream_id)
-    snapshot = @snapshots.latest(stream_id: stream_id, stream_type: DomainEvent::STREAM_ACCOUNT)
+    snapshot = @snapshot_store.latest(stream_id: stream_id, stream_type: DomainEvent::STREAM_ACCOUNT)
     events = @event_store.read(
       stream_id: stream_id,
       stream_type: DomainEvent::STREAM_ACCOUNT,

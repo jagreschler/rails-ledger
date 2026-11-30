@@ -22,16 +22,16 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
   end
 
   test "replaying events rebuilds the balance" do
-    store = DomainEventStore.new(user: users(:one))
-    projection = AccountBalanceProjection.new(event_store: store, snapshots: BlankSnapshots.new)
+    event_store = DomainEventStore.new(user: users(:one))
+    projection = AccountBalanceProjection.new(event_store: event_store, snapshot_store: BlankSnapshots.new)
 
-    store.append(
+    event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 1000 }
     )
-    store.append(
+    event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_WITHDRAWN,
@@ -42,34 +42,34 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
   end
 
   test "a snapshot matches a full replay and only later events are applied" do
-    store = DomainEventStore.new(user: users(:one))
-    snapshots = DomainSnapshotStore.new(user: users(:one))
+    event_store = DomainEventStore.new(user: users(:one))
+    snapshot_store = DomainSnapshotStore.new(user: users(:one))
     stream_id = "checking"
-    projection = AccountBalanceProjection.new(event_store: store, snapshots: snapshots)
+    projection = AccountBalanceProjection.new(event_store: event_store, snapshot_store: snapshot_store)
 
-    store.append(
+    event_store.append(
       stream_id: stream_id,
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 1000 }
     )
-    store.append(
+    event_store.append(
       stream_id: stream_id,
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_WITHDRAWN,
       payload: { amount_cents: 250 }
     )
-    AccountBalanceCheckpoint.new(event_store: store, snapshots: snapshots, projection: projection).persist(stream_id)
-    store.append(
+    AccountBalanceCheckpoint.new(event_store: event_store, snapshot_store: snapshot_store, projection: projection).persist(stream_id)
+    event_store.append(
       stream_id: stream_id,
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 100 }
     )
 
-    probe = SequenceProbe.new(store)
-    with_snapshot = AccountBalanceProjection.new(event_store: probe, snapshots: snapshots)
-    without_snapshot = AccountBalanceProjection.new(event_store: store, snapshots: BlankSnapshots.new)
+    probe = SequenceProbe.new(event_store)
+    with_snapshot = AccountBalanceProjection.new(event_store: probe, snapshot_store: snapshot_store)
+    without_snapshot = AccountBalanceProjection.new(event_store: event_store, snapshot_store: BlankSnapshots.new)
 
     assert_equal 850, without_snapshot.balance_cents(stream_id)
     assert_equal 850, with_snapshot.balance_cents(stream_id)

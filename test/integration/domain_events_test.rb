@@ -9,12 +9,12 @@ class DomainEventsTest < ActionDispatch::IntegrationTest
 
   test "the feed returns events after a timestamp in created_at then id order" do
     sign_in_as users(:one)
-    store = DomainEventStore.new(user: users(:one))
+    event_store = DomainEventStore.new(user: users(:one))
     first = nil
     second = nil
 
     travel_to Time.zone.parse("2026-11-30 12:00:00") do
-      store.append(
+      event_store.append(
         stream_id: "checking",
         stream_type: DomainEvent::STREAM_ACCOUNT,
         event_type: DomainEvent::EVENT_DEPOSITED,
@@ -23,13 +23,13 @@ class DomainEventsTest < ActionDispatch::IntegrationTest
     end
 
     travel_to Time.zone.parse("2026-11-30 15:00:00") do
-      first = store.append(
+      first = event_store.append(
         stream_id: "checking",
         stream_type: DomainEvent::STREAM_ACCOUNT,
         event_type: DomainEvent::EVENT_DEPOSITED,
         payload: { amount_cents: 20 }
       )
-      second = store.append(
+      second = event_store.append(
         stream_id: "checking",
         stream_type: DomainEvent::STREAM_ACCOUNT,
         event_type: DomainEvent::EVENT_WITHDRAWN,
@@ -48,14 +48,14 @@ class DomainEventsTest < ActionDispatch::IntegrationTest
 
   test "the feed can be limited to one event type" do
     sign_in_as users(:one)
-    store = DomainEventStore.new(user: users(:one))
-    store.append(
+    event_store = DomainEventStore.new(user: users(:one))
+    event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 10 }
     )
-    store.append(
+    event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_WITHDRAWN,
@@ -70,14 +70,14 @@ class DomainEventsTest < ActionDispatch::IntegrationTest
 
   test "the feed can be limited to one stream type" do
     sign_in_as users(:one)
-    store = DomainEventStore.new(user: users(:one))
-    store.append(
+    event_store = DomainEventStore.new(user: users(:one))
+    event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 10 }
     )
-    store.append(
+    event_store.append(
       stream_id: "9",
       stream_type: "entry",
       event_type: DomainEvent::EVENT_DEPOSITED,

@@ -95,3 +95,5 @@ The `Ledger` prefix became `Domain` because the log will hold user and account e
 The event store stays hand-built. We skip the Rails Event Store gem for now, so every line stays small and explainable while learning the pattern.
 
 `ledger:snapshot` and `ledger:balance` stay. They checkpoint and print an account balance. A `domain_events:` task name would read as work on the log itself.
+
+Store variables are named `event_store` and `snapshot_store` so each says which store it holds.
