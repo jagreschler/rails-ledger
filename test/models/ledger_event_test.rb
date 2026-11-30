@@ -3,6 +3,7 @@ require "test_helper"
 class LedgerEventTest < ActiveSupport::TestCase
   test "a saved event cannot be changed" do
     event = LedgerEvent.create!(
+      user: users(:one),
       stream_id: "checking",
       stream_type: LedgerEvent::STREAM_ACCOUNT,
       event_type: LedgerEvent::EVENT_DEPOSITED,
@@ -19,6 +20,7 @@ class LedgerEventTest < ActiveSupport::TestCase
 
   test "a saved event cannot be destroyed" do
     event = LedgerEvent.create!(
+      user: users(:one),
       stream_id: "checking",
       stream_type: LedgerEvent::STREAM_ACCOUNT,
       event_type: LedgerEvent::EVENT_DEPOSITED,

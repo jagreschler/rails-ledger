@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_031425) do
   end
 
   create_table "ledger_events", force: :cascade do |t|
+    t.integer "user_id", null: false
     t.string "stream_id", null: false
     t.string "stream_type", null: false
     t.string "event_type", null: false
@@ -37,17 +38,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_031425) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_at", "id"], name: "index_ledger_events_on_created_at_and_id"
-    t.index ["stream_type", "stream_id", "sequence"], name: "index_ledger_events_on_stream_type_and_stream_id_and_sequence", unique: true
+    t.index ["user_id", "stream_type", "stream_id", "sequence"], name: "index_ledger_events_on_user_and_stream_sequence", unique: true
+    t.index ["user_id"], name: "index_ledger_events_on_user_id"
   end
 
   create_table "ledger_snapshots", force: :cascade do |t|
+    t.integer "user_id", null: false
     t.string "stream_id", null: false
     t.string "stream_type", null: false
     t.integer "balance_cents", null: false
     t.integer "sequence", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["stream_type", "stream_id", "sequence"], name: "idx_on_stream_type_stream_id_sequence_6c55146eae", unique: true
+    t.index ["user_id", "stream_type", "stream_id", "sequence"], name: "index_ledger_snapshots_on_user_and_stream_sequence", unique: true
+    t.index ["user_id"], name: "index_ledger_snapshots_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -69,5 +73,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_031425) do
 
   add_foreign_key "accounts", "users"
   add_foreign_key "entries", "accounts"
+  add_foreign_key "ledger_events", "users"
+  add_foreign_key "ledger_snapshots", "users"
   add_foreign_key "sessions", "users"
 end

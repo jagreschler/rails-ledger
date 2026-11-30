@@ -2,21 +2,21 @@
 
 Sample ledger app using Ruby on Rails
 
-## Running the app
+## Setup and server
 
-First-time setup installs gems, prepares the database, and starts the server. Add `--skip-server` to skip starting the server.
+Install gems and prepare the database. Add `--skip-server` to stop before the server starts.
 
 ```sh
 bin/setup
 ```
 
-Start the server (Rails and the Tailwind watcher), then open http://localhost:3000.
+Run the app locally. `bin/dev` starts Rails and the Tailwind watcher, so CSS reloads on its own. Open http://localhost:3000.
 
 ```sh
 bin/dev
 ```
 
-There is no sign-up page yet. Open the console and create a login:
+There is no sign-up page. Create a login in the console:
 
 ```sh
 bin/rails console
@@ -26,10 +26,36 @@ bin/rails console
 User.create!(email_address: "you@example.com", password: "your-password")
 ```
 
-Run the tests:
+## Tests and lint
 
 ```sh
 bin/rails test
+bin/rubocop
+bin/herb lint
+bin/rails zeitwerk:check
+bin/ci
 ```
 
-Lint HTML+ERB views with `bin/herb lint`.
+`bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+
+## Event-sourced ledger
+
+`USER_ID` is the user's id. `STREAM_ID` is that user's account stream id.
+
+Record a snapshot of the balance:
+
+```sh
+bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"
+```
+
+Print the balance rebuilt from that user's events. A snapshot is used when one exists:
+
+```sh
+bin/rails "ledger:balance[USER_ID,STREAM_ID]"
+```
+
+Call the tail feed while signed in. `after` is a `created_at` timestamp. `event_type` and `stream_type` are optional. The response is that user's events only.
+
+```sh
+curl -b "session_id=<signed session cookie>" "http://localhost:3000/ledger_events?after=2026-11-30T00:00:00Z&event_type=account.deposited&stream_type=account"
+```

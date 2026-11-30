@@ -9,7 +9,7 @@ class LedgerEventsTest < ActionDispatch::IntegrationTest
 
   test "the feed returns events after a timestamp in created_at then id order" do
     sign_in_as users(:one)
-    store = LedgerEventStore.new
+    store = LedgerEventStore.new(user: users(:one))
     first = nil
     second = nil
 
@@ -48,7 +48,7 @@ class LedgerEventsTest < ActionDispatch::IntegrationTest
 
   test "the feed can be limited to one event type" do
     sign_in_as users(:one)
-    store = LedgerEventStore.new
+    store = LedgerEventStore.new(user: users(:one))
     store.append(
       stream_id: "checking",
       stream_type: LedgerEvent::STREAM_ACCOUNT,
@@ -70,7 +70,7 @@ class LedgerEventsTest < ActionDispatch::IntegrationTest
 
   test "the feed can be limited to one stream type" do
     sign_in_as users(:one)
-    store = LedgerEventStore.new
+    store = LedgerEventStore.new(user: users(:one))
     store.append(
       stream_id: "checking",
       stream_type: LedgerEvent::STREAM_ACCOUNT,
@@ -79,14 +79,35 @@ class LedgerEventsTest < ActionDispatch::IntegrationTest
     )
     store.append(
       stream_id: "9",
-      stream_type: LedgerEvent::STREAM_ENTRY,
-      event_type: LedgerEvent::EVENT_RECORDED,
+      stream_type: "entry",
+      event_type: LedgerEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 10 }
     )
 
-    get ledger_events_path, params: { stream_type: LedgerEvent::STREAM_ENTRY }, as: :json
+    get ledger_events_path, params: { stream_type: "entry" }, as: :json
 
     stream_types = JSON.parse(response.body).map { |row| row["stream_type"] }
-    assert_equal [ LedgerEvent::STREAM_ENTRY ], stream_types
+    assert_equal [ "entry" ], stream_types
+  end
+
+  test "the feed hides another user's events" do
+    sign_in_as users(:one)
+    LedgerEventStore.new(user: users(:one)).append(
+      stream_id: "checking",
+      stream_type: LedgerEvent::STREAM_ACCOUNT,
+      event_type: LedgerEvent::EVENT_DEPOSITED,
+      payload: { amount_cents: 10 }
+    )
+    LedgerEventStore.new(user: users(:two)).append(
+      stream_id: "savings",
+      stream_type: LedgerEvent::STREAM_ACCOUNT,
+      event_type: LedgerEvent::EVENT_DEPOSITED,
+      payload: { amount_cents: 99 }
+    )
+
+    get ledger_events_path, as: :json
+
+    amounts = JSON.parse(response.body).map { |row| row["payload"]["amount_cents"] }
+    assert_equal [ 10 ], amounts
   end
 end

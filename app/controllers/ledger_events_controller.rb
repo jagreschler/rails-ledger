@@ -1,6 +1,7 @@
 class LedgerEventsController < ApplicationController
   def index
     events = LedgerEventFeed.new(
+      user: Current.user,
       after: params[:after],
       event_type: params[:event_type],
       stream_type: params[:stream_type]

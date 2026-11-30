@@ -1,8 +1,28 @@
 require "test_helper"
 
 class AccountBalanceProjectionTest < ActiveSupport::TestCase
+  class SequenceProbe
+    attr_reader :after_sequences
+
+    def initialize(event_store)
+      @event_store = event_store
+      @after_sequences = []
+    end
+
+    def read(stream_id:, stream_type:, after_sequence:)
+      @after_sequences << after_sequence
+      @event_store.read(stream_id: stream_id, stream_type: stream_type, after_sequence: after_sequence)
+    end
+  end
+
+  class BlankSnapshots
+    def latest(stream_id:, stream_type:)
+      nil
+    end
+  end
+
   test "replaying events rebuilds the balance" do
-    store = LedgerEventStore.new
+    store = LedgerEventStore.new(user: users(:one))
     projection = AccountBalanceProjection.new(event_store: store, snapshots: BlankSnapshots.new)
 
     store.append(
@@ -22,8 +42,8 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
   end
 
   test "a snapshot matches a full replay and only later events are applied" do
-    store = LedgerEventStore.new
-    snapshots = LedgerSnapshotStore.new
+    store = LedgerEventStore.new(user: users(:one))
+    snapshots = LedgerSnapshotStore.new(user: users(:one))
     stream_id = "checking"
     projection = AccountBalanceProjection.new(event_store: store, snapshots: snapshots)
 
@@ -54,25 +74,5 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
     assert_equal 850, without_snapshot.balance_cents(stream_id)
     assert_equal 850, with_snapshot.balance_cents(stream_id)
     assert_equal [ 2 ], probe.after_sequences
-  end
-end
-
-class SequenceProbe
-  attr_reader :after_sequences
-
-  def initialize(event_store)
-    @event_store = event_store
-    @after_sequences = []
-  end
-
-  def read(stream_id:, stream_type:, after_sequence:)
-    @after_sequences << after_sequence
-    @event_store.read(stream_id: stream_id, stream_type: stream_type, after_sequence: after_sequence)
-  end
-end
-
-class BlankSnapshots
-  def latest(stream_id:, stream_type:)
-    nil
   end
 end

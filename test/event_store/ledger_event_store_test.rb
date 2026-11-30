@@ -2,7 +2,7 @@ require "test_helper"
 
 class LedgerEventStoreTest < ActiveSupport::TestCase
   test "each stream gets its own sequence and can be read after a position" do
-    store = LedgerEventStore.new
+    store = LedgerEventStore.new(user: users(:one))
 
     store.append(
       stream_id: "checking",
