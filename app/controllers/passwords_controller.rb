@@ -18,7 +18,10 @@ class PasswordsController < ApplicationController
   end
 
   def update
-    if @user.update(params.permit(:password, :password_confirmation))
+    password = params[:password]
+    confirmation = params[:password_confirmation]
+    if password == confirmation
+      ChangeUserPassword.call(user: @user, password: password)
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "Password has been reset."
     else

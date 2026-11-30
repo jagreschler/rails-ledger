@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_181000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_190000) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.integer "user_id", null: false
@@ -20,7 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_181000) do
   end
 
   create_table "domain_events", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.integer "user_id"
     t.string "stream_id", null: false
     t.string "stream_type", null: false
     t.string "event_type", null: false
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_181000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_at", "id"], name: "index_domain_events_on_created_at_and_id"
+    t.index ["stream_type", "stream_id", "sequence"], name: "index_domain_events_on_user_stream_sequence", unique: true, where: "stream_type = 'user'"
     t.index ["user_id", "stream_type", "stream_id", "sequence"], name: "index_domain_events_on_user_and_stream_sequence", unique: true
     t.index ["user_id"], name: "index_domain_events_on_user_id"
   end
@@ -68,7 +69,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_181000) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "stream_id", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["stream_id"], name: "index_users_on_stream_id", unique: true
   end
 
   add_foreign_key "accounts", "users"

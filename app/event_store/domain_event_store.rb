@@ -31,6 +31,11 @@ class DomainEventStore
 
   private
     def events_for(stream_id, stream_type)
-      DomainEvent.where(user: @user, stream_id: stream_id, stream_type: stream_type)
+      scope = DomainEvent.where(stream_id: stream_id, stream_type: stream_type)
+      if stream_type == DomainEvent::STREAM_USER
+        scope
+      else
+        scope.where(user: @user)
+      end
     end
 end

@@ -111,3 +111,17 @@ The method is now `persist_if_due`, to match `persist`.
 The publication on this branch uses the Domain names, `event_store`, and `snapshot_store`. The checkpoint test assigns those stores on separate lines. `ledger:snapshot` calls `AccountBalanceCheckpoint.for_user`.
 
 The snapshot check uses the appended event's own sequence, so each append does one read (the latest snapshot) instead of two. Caching the last snapshot time in Solid Cache was considered and rejected, because Solid Cache is database-backed and would add a stale second copy.
+
+## 2026-11-30
+
+User changes are now domain events, so the `users` table can be rebuilt by replaying a user stream. This is the first step toward rebuilding the whole read model from `domain_events` into an empty database. Account balances were already a fold of events. A person was still a row written directly, so a replay had nothing to rebuild them from.
+
+`CreateUser`, `ChangeUserEmail`, and `ChangeUserPassword` are the commands. Each takes keyword arguments and appends one event: `user.created`, `user.email_changed`, or `user.password_changed`, on `DomainEvent::STREAM_USER`. `user.created` stores `email_address` and `password_digest`. `user.email_changed` stores `email_address`. `user.password_changed` stores `password_digest`. The plain password is hashed with the same `User` password setter the sign-in form uses, and it is not put in the payload.
+
+The users table is a projection. `DomainEventPublication` sends a user-stream event to `EventHandlers::DomainEventPublication::ProjectUser`, which only calls `UserProjection#apply`. That projection inserts the row on `user.created` and updates email or `password_digest` on the later events. The command does not call `User.create` or `User#update`. Password reset now calls `ChangeUserPassword` instead of updating the user in the controller. There is still no sign-up page. The console command for a first login is `CreateUser.call`.
+
+`user.created` has to be stored before the row exists, and `domain_events.user_id` is a foreign key, so that column is now nullable. The creation event's `user_id` is null. Its `stream_id` is a new id, and the projection copies that id onto `users.stream_id`. Email and password events use the same stream. The sequence for a user stream is counted on `stream_id`, not on `user_id`, so the creation event is sequence 1 and later changes continue from there. A partial unique index keeps that sequence unique. Account streams are still counted per user, because two people can both have a stream id like `checking`.
+
+The signed-in feed still returns that person's events. It also returns their `user.created` event, the one with a null `user_id`, matched by `stream_id`. Without that, a replica would miss the event that creates the person. People who already had a row get `stream_id` set from their id and have no `user.created` event. Replaying their later changes needs the row to exist already. A person created through `CreateUser` can be deleted and rebuilt from the stream: apply `user.created`, then the email and password events, and sign-in matches again.
+
+Account publication still checkpoints only `STREAM_ACCOUNT`. A user stream does not write an account snapshot.

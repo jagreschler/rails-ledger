@@ -4,6 +4,6 @@ A visitor who is not signed in is sent to the sign-in page. A user with the righ
 
 The sign-in, forgot-password, and reset-password pages use Tailwind. Email and password fields are full width, with a label on each field, and flash messages are readable.
 
-There is no sign-up page. To try the app locally, create a user in the Rails console with `User.create!(email_address: "you@example.com", password: "...")`, then sign in at `/session/new`. Do not commit that password.
+There is no sign-up page. To try the app locally, create a user in the Rails console with `CreateUser.call(email_address: "you@example.com", password: "...")`, then sign in at `/session/new`. That writes a `user.created` event, and the users table is updated from the event. Do not commit that password. A password reset uses `ChangeUserPassword`.
 
 Main files: `app/controllers/sessions_controller.rb`, `app/controllers/passwords_controller.rb`, `app/controllers/concerns/authentication.rb`, `app/models/user.rb`, `app/models/session.rb`, `app/models/current.rb`, `app/views/sessions/new.html.erb`, `app/views/home/show.html.erb`, `test/integration/sign_in_test.rb`, `test/fixtures/users.yml`.

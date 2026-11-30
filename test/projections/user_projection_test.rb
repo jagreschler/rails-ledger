@@ -1,0 +1,51 @@
+require "test_helper"
+
+class UserProjectionTest < ActiveSupport::TestCase
+  test "replaying the user stream rebuilds a person who can sign in" do
+    password = "second-secret"
+    user = CreateUser.call(email_address: "Replay@Example.com", password: "first-secret")
+    assert user.present?
+
+    ChangeUserEmail.call(user: user, email_address: "After@Example.com")
+    ChangeUserPassword.call(user: user, password: password)
+    saved_events = saved_user_events(user)
+
+    DomainEvent.where(user_id: user.id).delete_all
+    DomainEvent.where(stream_id: user.stream_id, stream_type: DomainEvent::STREAM_USER).delete_all
+    user.delete
+
+    projection = UserProjection.new
+    saved_events.each do |saved_event|
+      domain_event = DomainEvent.create!(
+        user: nil,
+        stream_id: saved_event["stream_id"],
+        stream_type: saved_event["stream_type"],
+        event_type: saved_event["event_type"],
+        payload: saved_event["payload"],
+        sequence: saved_event["sequence"]
+      )
+      projection.apply(domain_event)
+    end
+
+    signed_in_user = User.authenticate_by(email_address: "after@example.com", password: password)
+    assert signed_in_user.present?
+    previous_password_user = User.authenticate_by(email_address: "after@example.com", password: "first-secret")
+    assert_nil previous_password_user
+    previous_email_user = User.authenticate_by(email_address: "replay@example.com", password: password)
+    assert_nil previous_email_user
+  end
+
+  private
+    def saved_user_events(user)
+      events = DomainEvent.where(stream_id: user.stream_id, stream_type: DomainEvent::STREAM_USER).order(:sequence, :id)
+      events.map do |domain_event|
+        {
+          "stream_id" => domain_event.stream_id,
+          "stream_type" => domain_event.stream_type,
+          "event_type" => domain_event.event_type,
+          "payload" => domain_event.payload,
+          "sequence" => domain_event.sequence
+        }
+      end
+    end
+end

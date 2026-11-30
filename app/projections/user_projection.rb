@@ -1,0 +1,44 @@
+class UserProjection
+  def apply(domain_event)
+    if domain_event.stream_type == DomainEvent::STREAM_USER
+      apply_user_event(domain_event)
+    end
+  end
+
+  private
+    def apply_user_event(domain_event)
+      if domain_event.event_type == DomainEvent::EVENT_USER_CREATED
+        apply_created(domain_event)
+      elsif domain_event.event_type == DomainEvent::EVENT_USER_EMAIL_CHANGED
+        apply_email_changed(domain_event)
+      elsif domain_event.event_type == DomainEvent::EVENT_USER_PASSWORD_CHANGED
+        apply_password_changed(domain_event)
+      end
+    end
+
+    def apply_created(domain_event)
+      user = User.find_by(stream_id: domain_event.stream_id)
+      if user.nil?
+        user = User.new
+        user.stream_id = domain_event.stream_id
+      end
+      user.email_address = domain_event.payload["email_address"]
+      user.password_digest = domain_event.payload["password_digest"]
+      user.save!(validate: false)
+      user
+    end
+
+    def apply_email_changed(domain_event)
+      user = User.find_by!(stream_id: domain_event.stream_id)
+      user.email_address = domain_event.payload["email_address"]
+      user.save!(validate: false)
+      user
+    end
+
+    def apply_password_changed(domain_event)
+      user = User.find_by!(stream_id: domain_event.stream_id)
+      user.password_digest = domain_event.payload["password_digest"]
+      user.save!(validate: false)
+      user
+    end
+end
