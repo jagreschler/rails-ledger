@@ -52,7 +52,7 @@ A normal HTML request still redirects back to the account page. That fallback st
 
 ## 2026-11-29
 
-Creating an entry publishes `entry.created` after the row commits. `AccountPageBroadcast` subscribes to that event and sends the live update. The entry model does not render or broadcast. This is the first downstream effect of saving an entry, which is why the event exists now: the earlier decision was to wait until a save had a real side effect. The handler is a separate object so the broadcast can change without the model taking on that work.
+Creating an entry publishes `entry.created` after the row commits. `AccountPageBroadcast` subscribes to that event and sends the live update. The entry model does not render or broadcast. This is the first downstream effect of saving an entry, which is why the event exists now: the earlier decision was to wait until a save had a real side effect. The handler is a separate object so the broadcast can change without the model taking on that work. Event subscriptions live in `config/initializers/events/`, one file per event.
 
 The account page subscribes with `turbo_stream_from` to that account only. The broadcast reuses the balance partial and the entries partial, and replaces those two elements for every other open tab on the account. The entries helpers take the entries collection that the partial already receives, so the same partial renders during a broadcast, outside a controller, where `@entries` is not set.
 

@@ -10,4 +10,4 @@ The account list, account page, and entry form use Tailwind. Text fields are ful
 
 The balance is the sum of the account's entries, shown as dollars. Amounts are stored as integer cents and may be positive or negative. A user only sees and changes their own accounts. Opening another user's account is not found.
 
-Main files: `app/models/account.rb`, `app/models/entry.rb`, `app/subscribers/account_page_broadcast.rb`, `config/initializers/entry_created.rb`, `app/controllers/accounts_controller.rb`, `app/controllers/entries_controller.rb`, `app/views/accounts/`, `app/views/entries/_form.html.erb`, `app/views/entries/create.turbo_stream.erb`, `test/integration/accounts_test.rb`, `test/fixtures/accounts.yml`.
+Main files: `app/models/account.rb`, `app/models/entry.rb`, `app/subscribers/account_page_broadcast.rb`, `config/initializers/events/entry_created.rb`, `app/controllers/accounts_controller.rb`, `app/controllers/entries_controller.rb`, `app/views/accounts/`, `app/views/entries/_form.html.erb`, `app/views/entries/create.turbo_stream.erb`, `test/integration/accounts_test.rb`, `test/fixtures/accounts.yml`.
