@@ -5,3 +5,4 @@ This folder holds one tiny note per feature: what it does, key rules, and the ma
 - [Home page](home.md)
 - [Sign in](sign-in.md)
 - [Accounts and entries](accounts.md)
+- [Event-sourced ledger](event-sourcing.md)
