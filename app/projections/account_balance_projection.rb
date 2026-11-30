@@ -1,14 +1,14 @@
 class AccountBalanceProjection
-  def initialize(event_store:, snapshots:)
+  def initialize(event_store:, snapshot_store:)
     @event_store = event_store
-    @snapshots = snapshots
+    @snapshot_store = snapshot_store
   end
 
   def balance_cents(stream_id)
-    snapshot = @snapshots.latest(stream_id: stream_id, stream_type: LedgerEvent::STREAM_ACCOUNT)
+    snapshot = @snapshot_store.latest(stream_id: stream_id, stream_type: DomainEvent::STREAM_ACCOUNT)
     events = @event_store.read(
       stream_id: stream_id,
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
       after_sequence: sequence_for(snapshot)
     )
     events.reduce(balance_for(snapshot)) { |balance, event| apply_event(balance, event) }
@@ -33,9 +33,9 @@ class AccountBalanceProjection
 
     def apply_event(balance_cents, event)
       amount_cents = event.payload["amount_cents"].to_i
-      if event.event_type == LedgerEvent::EVENT_DEPOSITED
+      if event.event_type == DomainEvent::EVENT_DEPOSITED
         balance_cents + amount_cents
-      elsif event.event_type == LedgerEvent::EVENT_WITHDRAWN
+      elsif event.event_type == DomainEvent::EVENT_WITHDRAWN
         balance_cents - amount_cents
       else
         balance_cents

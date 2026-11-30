@@ -87,3 +87,13 @@ The tail feed returns only the signed-in user's events. `bin/rails "ledger:snaps
 `AccountBalanceCheckpoint#record` was renamed to `persist` at Jason's request.
 
 `LedgerSnapshotStore#record` was renamed to `persist` to match the checkpoint.
+
+## 2026-11-30
+
+The `Ledger` prefix became `Domain` because the log will hold user and account events too. The event row, the snapshot row, the store, the feed, the controller, and `GET /domain_events` use that name. One migration renames both tables, so the indexes and foreign keys follow.
+
+The event store stays hand-built. We skip the Rails Event Store gem for now, so every line stays small and explainable while learning the pattern.
+
+`ledger:snapshot` and `ledger:balance` stay. They checkpoint and print an account balance. A `domain_events:` task name would read as work on the log itself.
+
+Store variables are named `event_store` and `snapshot_store` so each says which store it holds.
