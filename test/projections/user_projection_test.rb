@@ -5,6 +5,7 @@ class UserProjectionTest < ActiveSupport::TestCase
     password = "second-secret"
     user = CreateUser.call(email_address: "Replay@Example.com", password: "first-secret")
     assert user.present?
+    original_user_id = user.id
 
     ChangeUserEmail.call(user: user, email_address: "After@Example.com")
     ChangeUserPassword.call(user: user, password: password)
@@ -28,8 +29,10 @@ class UserProjectionTest < ActiveSupport::TestCase
       rebuilt_user = projection.apply(domain_event)
     end
 
+    assert_equal original_user_id, rebuilt_user.id
     signed_in_user = User.authenticate_by(email_address: "after@example.com", password: password)
     assert_equal rebuilt_user, signed_in_user
+    assert_equal original_user_id, signed_in_user.id
     previous_password_user = User.authenticate_by(email_address: "after@example.com", password: "first-secret")
     assert_nil previous_password_user
     previous_email_user = User.authenticate_by(email_address: "replay@example.com", password: password)

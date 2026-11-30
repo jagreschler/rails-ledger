@@ -21,9 +21,7 @@ class UserProjection
       if user.nil?
         user = User.new
         user.stream_id = domain_event.stream_id
-        if domain_event.user_id.present?
-          user.id = domain_event.user_id
-        end
+        user.id = domain_event.payload["id"]
       end
       user.email_address = domain_event.payload["email_address"]
       user.password_digest = domain_event.payload["password_digest"]

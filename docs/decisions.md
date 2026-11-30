@@ -136,4 +136,6 @@ The handler was renamed to UpdateUserRecord because the previous name read like 
 
 ## 2026-11-30
 
-`CreateUser` no longer inserts a users row before `user.created`. `user_id` is optional, so the command appends that event with no user. The publication handler calls `UserProjection`, which inserts the row from the event. The signed-in feed returns events whose `user_id` is the current person, and events on that person's own user stream, so `user.created` still shows up. The id is chosen when the projection inserts the row. A replay that applies a `user.created` event with no `user_id` builds a person who can sign in. It does not copy an id off the event.
+`CreateUser` no longer inserts a users row before `user.created`. `user_id` is optional, so the command appends that event with no user. The publication handler calls `UserProjection`, which inserts the row from the event. The signed-in feed returns events whose `user_id` is the current person, and events on that person's own user stream, so `user.created` still shows up. Another person's feed does not include that event.
+
+`user.created` stores the id the users row will get, under `payload["id"]`. `UserProjection` copies that id onto the new row. A replay into an empty table rebuilds the same id, which is the id accounts and other user foreign keys point at. The event's own `user_id` stays null, because the row does not exist yet and the foreign key cannot point at it.
