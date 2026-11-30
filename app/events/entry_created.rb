@@ -3,7 +3,9 @@ module EntryCreated
     ActiveSupport::Notifications.unsubscribe(Entry::EVENT_CREATED)
 
     ActiveSupport::Notifications.subscribe(Entry::EVENT_CREATED) do |event|
-      EventHandlers::EntryCreated::AccountPageRefresh.call(event.payload[:entry])
+      entry = event.payload[:entry]
+      EventHandlers::EntryCreated::BalanceCacheExpiry.call(entry)
+      EventHandlers::EntryCreated::AccountPageRefresh.call(entry)
     end
   end
 end
