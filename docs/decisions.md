@@ -175,3 +175,7 @@ Do not chain through associations more than one level deep (e.g. user.accounts.o
 ## 2026-11-30
 
 `Entries::CreateEntry` appends `entry.created` on its own entry stream. That is the same name as the in-process notification, and both use `DomainEvent::EVENT_ENTRY_CREATED`. The notification still fires from the entry row's `after_create_commit`, after `EntryProjection` inserts the row, so cache expiry and the account page refresh stay on that path. The domain event is the stored log, not a second notification. The accounts page calls `Entries::CreateEntry`. `ReplayNewEvents` applies `EntryProjection` to `ReplicaEntry` and ignores other streams. `GenerateFakeData` now creates two entries on each account through that command.
+
+## 2026-11-30
+
+**Future work: QA database with checkpoints.** Explore a QA environment whose database can be copied from a production snapshot and rolled back to a chosen checkpoint after test changes (for example, testing a third-party import), instead of reloading a full SQL dump each time. Event sourcing makes this practical: every change is a stored event, so state can be rebuilt by replaying history up to a chosen event, the same way the replica database is built today. A checkpoint is just an event position, and a reset means dropping later events and replaying projections to that point. Not built yet; recorded on 2026-11-30.
