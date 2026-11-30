@@ -1,0 +1,2 @@
+class EventSubscriberPosition < ApplicationRecord
+end

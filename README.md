@@ -56,6 +56,12 @@ Print the balance rebuilt from that user's events. A snapshot is used when one e
 bin/rails "ledger:balance[USER_ID,STREAM_ID]"
 ```
 
+Apply new domain events onto the read model and remember the last event id. Run it again and it applies nothing new. Account balances are still rebuilt when read.
+
+```sh
+bin/rails events:replay_new
+```
+
 Call the tail feed while signed in. `after` is a `created_at` timestamp. `event_type` and `stream_type` are optional. The response is that user's events, including events on their own user stream.
 
 ```sh
