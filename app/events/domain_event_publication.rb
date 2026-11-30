@@ -8,7 +8,7 @@ module DomainEventPublication
         EventHandlers::DomainEventPublication::CreateBalanceSnapshot.call(domain_event)
       end
       if domain_event.stream_type == DomainEvent::STREAM_USER
-        EventHandlers::DomainEventPublication::ProjectUser.call(domain_event)
+        EventHandlers::DomainEventPublication::UpdateUserRecord.call(domain_event)
       end
     end
   end
