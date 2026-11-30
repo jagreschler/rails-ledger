@@ -9,8 +9,9 @@ class ChangeUserEmail
   end
 
   def call
-    draft = User.new(email_address: @email_address)
-    payload = { "email_address" => draft.email_address }
+    @user.email_address = @email_address
+    @user.validate!
+    payload = { "email_address" => @user.email_address }
 
     User.transaction do
       DomainEventStore.new(user: @user).append(

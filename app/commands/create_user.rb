@@ -10,6 +10,8 @@ class CreateUser
 
   def call
     draft = User.new(email_address: @email_address, password: @password)
+    draft.validate!(:create)
+
     payload = {
       "email_address" => draft.email_address,
       "password_digest" => draft.password_digest
@@ -17,13 +19,24 @@ class CreateUser
     stream_id = SecureRandom.uuid
 
     User.transaction do
-      DomainEventStore.new(user: nil).append(
+      reserved_user = UserProjection.new.apply(creation_event(stream_id, payload))
+      DomainEventStore.new(user: reserved_user).append(
         stream_id: stream_id,
         stream_type: DomainEvent::STREAM_USER,
         event_type: DomainEvent::EVENT_USER_CREATED,
         payload: payload
       )
-      User.find_by!(stream_id: stream_id)
+      reserved_user
     end
   end
+
+  private
+    def creation_event(stream_id, payload)
+      DomainEvent.new(
+        stream_id: stream_id,
+        stream_type: DomainEvent::STREAM_USER,
+        event_type: DomainEvent::EVENT_USER_CREATED,
+        payload: payload
+      )
+    end
 end

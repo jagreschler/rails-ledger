@@ -15,16 +15,17 @@ class UserProjectionTest < ActiveSupport::TestCase
     user.delete
 
     projection = UserProjection.new
+    rebuilt_user = nil
     saved_events.each do |saved_event|
-      domain_event = DomainEvent.create!(
-        user: nil,
+      domain_event = DomainEvent.new(
+        user: rebuilt_user,
         stream_id: saved_event["stream_id"],
         stream_type: saved_event["stream_type"],
         event_type: saved_event["event_type"],
         payload: saved_event["payload"],
         sequence: saved_event["sequence"]
       )
-      projection.apply(domain_event)
+      rebuilt_user = projection.apply(domain_event)
     end
 
     signed_in_user = User.authenticate_by(email_address: "after@example.com", password: password)

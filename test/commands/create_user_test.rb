@@ -16,4 +16,59 @@ class CreateUserTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "the creation event belongs to the new person" do
+    user = CreateUser.call(email_address: "Owned@Example.com", password: "secret-pass")
+    domain_event = DomainEvent.find_by(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
+
+    assert_equal user, domain_event.user
+  end
+
+  test "a blank email is rejected before any event" do
+    assert_no_difference -> { DomainEvent.count } do
+      assert_no_difference -> { User.count } do
+        assert_raises(ActiveRecord::RecordInvalid) do
+          CreateUser.call(email_address: "", password: "secret-pass")
+        end
+      end
+    end
+  end
+
+  test "an email without an address form is rejected before any event" do
+    assert_no_difference -> { DomainEvent.count } do
+      assert_no_difference -> { User.count } do
+        assert_raises(ActiveRecord::RecordInvalid) do
+          CreateUser.call(email_address: "not-an-email", password: "secret-pass")
+        end
+      end
+    end
+  end
+
+  test "a duplicate email is rejected before any event" do
+    CreateUser.call(email_address: "taken@example.com", password: "secret-pass")
+
+    assert_no_difference -> { DomainEvent.count } do
+      assert_no_difference -> { User.count } do
+        assert_raises(ActiveRecord::RecordInvalid) do
+          CreateUser.call(email_address: "Taken@Example.com", password: "other-pass")
+        end
+      end
+    end
+
+    other_password_user = User.authenticate_by(email_address: "taken@example.com", password: "other-pass")
+    assert_nil other_password_user
+  end
+
+  test "a blank password is rejected before any event" do
+    assert_no_difference -> { DomainEvent.count } do
+      assert_no_difference -> { User.count } do
+        assert_raises(ActiveRecord::RecordInvalid) do
+          CreateUser.call(email_address: "person@example.com", password: "")
+        end
+      end
+    end
+
+    signed_in_user = User.authenticate_by(email_address: "person@example.com", password: "")
+    assert_nil signed_in_user
+  end
 end

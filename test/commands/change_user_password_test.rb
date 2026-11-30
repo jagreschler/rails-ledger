@@ -17,4 +17,17 @@ class ChangeUserPasswordTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "a blank password is rejected before any event" do
+    user = users(:one)
+
+    assert_no_difference -> { DomainEvent.count } do
+      assert_raises(ActiveRecord::RecordInvalid) do
+        ChangeUserPassword.call(user: user, password: "")
+      end
+    end
+
+    signed_in_user = User.authenticate_by(email_address: "one@example.com", password: "password")
+    assert signed_in_user.present?
+  end
 end

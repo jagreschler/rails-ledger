@@ -21,15 +21,21 @@ class PasswordsController < ApplicationController
     password = params[:password]
     confirmation = params[:password_confirmation]
     if password == confirmation
-      ChangeUserPassword.call(user: @user, password: password)
-      @user.sessions.destroy_all
-      redirect_to new_session_path, notice: "Password has been reset."
+      reset_password(password)
     else
       redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
     end
   end
 
   private
+    def reset_password(password)
+      ChangeUserPassword.call(user: @user, password: password)
+      @user.sessions.destroy_all
+      redirect_to new_session_path, notice: "Password has been reset."
+    rescue ActiveRecord::RecordInvalid
+      redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
+    end
+
     def set_user_by_token
       @user = User.find_by_password_reset_token!(params[:token])
     rescue ActiveSupport::MessageVerifier::InvalidSignature
