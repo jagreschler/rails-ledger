@@ -97,3 +97,17 @@ The event store stays hand-built. We skip the Rails Event Store gem for now, so 
 `ledger:snapshot` and `ledger:balance` stay. They checkpoint and print an account balance. A `domain_events:` task name would read as work on the log itself.
 
 Store variables are named `event_store` and `snapshot_store` so each says which store it holds.
+
+## 2026-11-30
+
+A snapshot is also recorded on its own after each append. `DomainEventStore` publishes `domain_event.published` (`DomainEventStore::EVENT_PUBLICATION`). `DomainEventPublication.subscribe` wires that to `EventHandlers::DomainEventPublication::CreateBalanceSnapshot`, whose `call` only invokes `AccountBalanceCheckpoint#persist_if_due`. There is no scheduler. The check runs on the appended event.
+
+`AccountBalanceCheckpoint::SNAPSHOT_BATCH_SIZE` is 500. That is the default count, and a caller can inject a smaller one. `persist_if_due` records when the events since the last snapshot reach that count. The count bounds replay cost per read without snapshotting on every write.
+
+`AccountBalanceCheckpoint::SNAPSHOT_INTERVAL` is 1 hour. It is injected the same way. `persist_if_due` also records when the latest snapshot's `created_at` is at least that old and a newer event exists. The time check keeps quiet streams from going stale between snapshots. It is named SNAPSHOT_INTERVAL because it reads as a duration next to SNAPSHOT_BATCH_SIZE.
+
+The method is now `persist_if_due`, to match `persist`.
+
+The publication on this branch uses the Domain names, `event_store`, and `snapshot_store`. The checkpoint test assigns those stores on separate lines. `ledger:snapshot` calls `AccountBalanceCheckpoint.for_user`.
+
+The snapshot check uses the appended event's own sequence, so each append does one read (the latest snapshot) instead of two. Caching the last snapshot time in Solid Cache was considered and rejected, because Solid Cache is database-backed and would add a stale second copy.

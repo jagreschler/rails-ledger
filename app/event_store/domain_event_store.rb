@@ -1,10 +1,12 @@
 class DomainEventStore
+  EVENT_PUBLICATION = "domain_event.published"
+
   def initialize(user:)
     @user = user
   end
 
   def append(stream_id:, stream_type:, event_type:, payload:)
-    DomainEvent.transaction do
+    domain_event = DomainEvent.transaction do
       DomainEvent.create!(
         user: @user,
         stream_id: stream_id,
@@ -14,6 +16,9 @@ class DomainEventStore
         sequence: latest_sequence(stream_id: stream_id, stream_type: stream_type) + 1
       )
     end
+
+    ActiveSupport::Notifications.instrument(EVENT_PUBLICATION, domain_event: domain_event)
+    domain_event
   end
 
   def read(stream_id:, stream_type:, after_sequence: 0)
