@@ -4,7 +4,7 @@ module DomainEventPublication
 
     ActiveSupport::Notifications.subscribe(DomainEventStore::EVENT_PUBLICATION) do |event|
       domain_event = event.payload[:domain_event]
-      EventHandlers::DomainEventPublication::BalanceSnapshot.call(domain_event)
+      EventHandlers::DomainEventPublication::CreateBalanceSnapshot.call(domain_event)
     end
   end
 end

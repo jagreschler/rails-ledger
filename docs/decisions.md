@@ -100,7 +100,7 @@ Store variables are named `event_store` and `snapshot_store` so each says which 
 
 ## 2026-11-30
 
-A snapshot is also recorded on its own after each append. `DomainEventStore` publishes `domain_event.published` (`DomainEventStore::EVENT_PUBLICATION`). `DomainEventPublication.subscribe` wires that to `EventHandlers::DomainEventPublication::BalanceSnapshot`, whose `call` only invokes `AccountBalanceCheckpoint#persist_if_due`. There is no scheduler. The check runs on the appended event.
+A snapshot is also recorded on its own after each append. `DomainEventStore` publishes `domain_event.published` (`DomainEventStore::EVENT_PUBLICATION`). `DomainEventPublication.subscribe` wires that to `EventHandlers::DomainEventPublication::CreateBalanceSnapshot`, whose `call` only invokes `AccountBalanceCheckpoint#persist_if_due`. There is no scheduler. The check runs on the appended event.
 
 `AccountBalanceCheckpoint::SNAPSHOT_BATCH_SIZE` is 500. That is the default count, and a caller can inject a smaller one. `persist_if_due` records when the events since the last snapshot reach that count. The count bounds replay cost per read without snapshotting on every write.
 
