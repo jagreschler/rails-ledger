@@ -14,7 +14,7 @@ class AccountsController < ApplicationController
   end
 
   def create
-    @account = CreateAccount.call(user: Current.user, name: account_params[:name])
+    @account = Accounts::CreateAccount.call(user: Current.user, name: account_params[:name])
     redirect_to @account
   rescue ActiveRecord::RecordInvalid => error
     @account = error.record

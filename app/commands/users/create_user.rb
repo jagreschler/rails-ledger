@@ -1,4 +1,4 @@
-class CreateUser
+class Users::CreateUser
   def self.call(email_address:, password:)
     new(email_address: email_address, password: password).call
   end
@@ -20,7 +20,8 @@ class CreateUser
         "email_address" => draft.email_address,
         "password_digest" => draft.password_digest
       }
-      DomainEventStore.new(user: nil).append(
+      store = DomainEventStore.new(user: nil)
+      store.append(
         stream_id: stream_id,
         stream_type: DomainEvent::STREAM_USER,
         event_type: DomainEvent::EVENT_USER_CREATED,

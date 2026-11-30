@@ -1,4 +1,4 @@
-class ChangeUserPassword
+class Users::ChangeUserPassword
   def self.call(user:, password:)
     new(user: user, password: password).call
   end
@@ -18,7 +18,8 @@ class ChangeUserPassword
     payload = { "password_digest" => draft.password_digest }
 
     User.transaction do
-      DomainEventStore.new(user: @user).append(
+      store = DomainEventStore.new(user: @user)
+      store.append(
         stream_id: @user.stream_id,
         stream_type: DomainEvent::STREAM_USER,
         event_type: DomainEvent::EVENT_USER_PASSWORD_CHANGED,

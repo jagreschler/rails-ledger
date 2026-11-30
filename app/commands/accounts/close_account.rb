@@ -1,4 +1,4 @@
-class CloseAccount
+class Accounts::CloseAccount
   def self.call(account:)
     new(account: account).call
   end

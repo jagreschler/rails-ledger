@@ -1,4 +1,4 @@
-class CreateAccount
+class Accounts::CreateAccount
   def self.call(user:, name:)
     new(user: user, name: name).call
   end

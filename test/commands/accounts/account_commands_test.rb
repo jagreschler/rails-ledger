@@ -2,7 +2,7 @@ require "test_helper"
 
 class AccountCommandsTest < ActiveSupport::TestCase
   test "creating an account publishes account.created and builds the account" do
-    account = CreateAccount.call(user: users(:one), name: "Emergency fund")
+    account = Accounts::CreateAccount.call(user: users(:one), name: "Emergency fund")
 
     assert_equal "Emergency fund", account.name
     assert_equal users(:one), account.user
@@ -15,16 +15,16 @@ class AccountCommandsTest < ActiveSupport::TestCase
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { Account.count } do
         assert_raises(ActiveRecord::RecordInvalid) do
-          CreateAccount.call(user: users(:one), name: "")
+          Accounts::CreateAccount.call(user: users(:one), name: "")
         end
       end
     end
   end
 
   test "renaming an account publishes account.renamed" do
-    account = CreateAccount.call(user: users(:one), name: "Emergency fund")
+    account = Accounts::CreateAccount.call(user: users(:one), name: "Emergency fund")
 
-    renamed_account = RenameAccount.call(account: account, name: "Rainy day")
+    renamed_account = Accounts::RenameAccount.call(account: account, name: "Rainy day")
 
     assert_equal "Rainy day", renamed_account.name
     domain_event = DomainEvent.find_by!(stream_id: account.stream_id, event_type: DomainEvent::EVENT_ACCOUNT_RENAMED)
@@ -32,9 +32,9 @@ class AccountCommandsTest < ActiveSupport::TestCase
   end
 
   test "closing an account publishes account.closed" do
-    account = CreateAccount.call(user: users(:one), name: "Emergency fund")
+    account = Accounts::CreateAccount.call(user: users(:one), name: "Emergency fund")
 
-    closed_account = CloseAccount.call(account: account)
+    closed_account = Accounts::CloseAccount.call(account: account)
 
     assert closed_account.closed_at.present?
     domain_event = DomainEvent.find_by!(stream_id: account.stream_id, event_type: DomainEvent::EVENT_ACCOUNT_CLOSED)
