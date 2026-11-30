@@ -143,3 +143,7 @@ The handler was renamed to UpdateUserRecord because the previous name read like 
 ## 2026-11-30
 
 A read replica does not pull events over HTTP. Replicas are our own infrastructure, so they read `domain_events` from the database. `ReplayNewEvents.call(name:)` loads the row in `event_subscriber_positions` for that name, applies each later event in `id` order through `UserProjection`, and stores the new `last_event_id`. A second run with no newer events changes nothing. `bin/rails events:replay_new` runs that command for the `read_replica` position. An id cursor does not skip a later event that shares a timestamp. Kafka could replace the table as the source later. The command would still apply events and store a position. Account balances stay a fold of the account stream on read. This subscriber does not project account events yet.
+
+## 2026-11-30
+
+The per-user JSON feed is gone. `GET /domain_events`, `DomainEventsController`, and `DomainEventFeed` were removed. Replicas read the events table through `ReplayNewEvents`, and nothing else uses the feed.
