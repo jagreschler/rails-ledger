@@ -1,4 +1,5 @@
 <div id="<%= dom_id(account, :entries) %>">
+  <% entries = account.entries_newest_first %>
   <% if show_empty_entries_message?(entries) %>
     <p class="text-center my-10">No entries yet.</p>
   <% end %>

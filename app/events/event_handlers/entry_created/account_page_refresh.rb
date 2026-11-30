@@ -13,7 +13,6 @@ module EventHandlers
 
       def call
         account = @entry.account
-        entries = account.entries.order(created_at: :desc).to_a
 
         Turbo::StreamsChannel.broadcast_replace_later_to(
           account,
@@ -26,7 +25,7 @@ module EventHandlers
           account,
           target: dom_id(account, :entries),
           partial: "accounts/entries",
-          locals: { account: account, entries: entries }
+          locals: { account: account }
         )
       end
     end

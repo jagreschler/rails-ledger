@@ -5,7 +5,6 @@ class AccountsController < ApplicationController
 
   def show
     @account = find_account
-    @entries = @account.entries.order(created_at: :desc)
     @entry = @account.entries.new
   end
 

@@ -4,7 +4,6 @@ class EntriesController < ApplicationController
     @entry = @account.entries.new(entry_params)
 
     if @entry.save
-      @entries = @account.entries.order(created_at: :desc)
       @entry = @account.entries.new
 
       respond_to do |format|
@@ -12,7 +11,6 @@ class EntriesController < ApplicationController
         format.html { redirect_to @account }
       end
     else
-      @entries = @account.entries.order(created_at: :desc)
       render "accounts/show", status: :unprocessable_entity
     end
   end
