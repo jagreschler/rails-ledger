@@ -13,8 +13,11 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     checkpoint.persist(stream_id)
     snapshot_total = snapshot_count(user, stream_id)
 
-    THRESHOLD.times { append_deposit(event_store, stream_id) }
-    checkpoint.persist_if_due(stream_id)
+    domain_event = nil
+    THRESHOLD.times do
+      domain_event = append_deposit(event_store, stream_id)
+    end
+    checkpoint.persist_if_due(stream_id, event_sequence: domain_event.sequence)
 
     assert_equal snapshot_total + 1, snapshot_count(user, stream_id)
     snapshot = snapshot_store.latest(stream_id: stream_id, stream_type: DomainEvent::STREAM_ACCOUNT)
@@ -46,8 +49,11 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     checkpoint.persist(stream_id)
     snapshot_total = snapshot_count(user, stream_id)
 
-    (THRESHOLD - 1).times { append_deposit(event_store, stream_id) }
-    checkpoint.persist_if_due(stream_id)
+    domain_event = nil
+    (THRESHOLD - 1).times do
+      domain_event = append_deposit(event_store, stream_id)
+    end
+    checkpoint.persist_if_due(stream_id, event_sequence: domain_event.sequence)
 
     assert_equal snapshot_total, snapshot_count(user, stream_id)
   end

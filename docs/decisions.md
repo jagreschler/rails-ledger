@@ -109,3 +109,5 @@ A snapshot is also recorded on its own after each append. `DomainEventStore` pub
 The method is now `persist_if_due`, to match `persist`.
 
 The publication on this branch uses the Domain names, `event_store`, and `snapshot_store`. The checkpoint test assigns those stores on separate lines. `ledger:snapshot` calls `AccountBalanceCheckpoint.for_user`.
+
+The snapshot check uses the appended event's own sequence, so each append does one read (the latest snapshot) instead of two. Caching the last snapshot time in Solid Cache was considered and rejected, because Solid Cache is database-backed and would add a stale second copy.

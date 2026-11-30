@@ -26,9 +26,8 @@ class AccountBalanceCheckpoint
     )
   end
 
-  def persist_if_due(stream_id)
+  def persist_if_due(stream_id, event_sequence:)
     stream_type = DomainEvent::STREAM_ACCOUNT
-    event_sequence = @event_store.latest_sequence(stream_id: stream_id, stream_type: stream_type)
     snapshot = @snapshot_store.latest(stream_id: stream_id, stream_type: stream_type)
     if snapshot.nil?
       snapshot_sequence = 0
