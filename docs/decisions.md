@@ -49,3 +49,13 @@ README is the one place for how to run the app, so nobody has to dig through clo
 Saving an entry on the account page responds with Turbo Streams. The response replaces the balance line, the entries section, and the form. The entries section includes the empty message and the table, so the first entry swaps "No entries yet." for the table. The form is replaced with a blank one.
 
 A normal HTML request still redirects back to the account page. That fallback stays so the save works when the browser does not ask for a Turbo Stream. The validation failure path is unchanged: it re-renders the account page with the errors.
+
+## 2026-11-29
+
+Creating an entry publishes `entry.created` after the row commits. `AccountPageBroadcast` subscribes to that event and sends the live update. The entry model does not render or broadcast. This is the first downstream effect of saving an entry, which is why the event exists now: the earlier decision was to wait until a save had a real side effect. The handler is a separate object so the broadcast can change without the model taking on that work.
+
+The account page subscribes with `turbo_stream_from` to that account only. The broadcast reuses the balance partial and the entries partial, and replaces those two elements for every other open tab on the account. The entries helpers take the entries collection that the partial already receives, so the same partial renders during a broadcast, outside a controller, where `@entries` is not set.
+
+The form is not broadcast. The tab that saved the entry already gets a blank form in its Turbo Stream response. Another tab may be halfway through typing an entry, and replacing that form would wipe it.
+
+`config/cable.yml` already matches a stock Rails 8 app. Development uses the async adapter, which delivers to connections in the same process. `bin/dev` runs one web process, so two browser tabs on that server see the update, and the run instructions stay the same. Test uses the test adapter. Production uses Solid Cable, the Rails 8 default, with the cable database. Async does not cross processes, so production keeps Solid Cable. Development stays on async because that is the stock single-process setup and it is enough for local tabs.

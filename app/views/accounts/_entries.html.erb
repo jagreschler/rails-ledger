@@ -1,9 +1,9 @@
 <div id="<%= dom_id(account, :entries) %>">
-  <% if show_empty_entries_message? %>
+  <% if show_empty_entries_message?(entries) %>
     <p class="text-center my-10">No entries yet.</p>
   <% end %>
 
-  <% if show_entry_list? %>
+  <% if show_entry_list?(entries) %>
     <table class="w-full mt-4 text-left">
       <thead>
         <tr class="border-b border-gray-300">

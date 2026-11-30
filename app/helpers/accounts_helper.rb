@@ -11,11 +11,11 @@ module AccountsHelper
     account.errors.present?
   end
 
-  def show_empty_entries_message?
+  def show_empty_entries_message?(entries)
     entries.blank?
   end
 
-  def show_entry_list?
+  def show_entry_list?(entries)
     entries.present?
   end
 
@@ -30,10 +30,6 @@ module AccountsHelper
   private
     def accounts
       @accounts
-    end
-
-    def entries
-      @entries
     end
 
     def cents_in_dollars(cents)

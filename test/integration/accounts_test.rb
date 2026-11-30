@@ -152,6 +152,53 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_select ".balance", "Balance: $0.00"
   end
 
+  test "creating an entry broadcasts the balance and entries for that account" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    other_account = accounts(:savings)
+    clear_messages other_account.to_gid_param
+
+    streams = nil
+
+    assert_no_turbo_stream_broadcasts other_account do
+      assert_turbo_stream_broadcasts account, count: 2 do
+        post account_entries_path(account), params: {
+          entry: { description: "Paycheck", amount: "20.00" }
+        }, as: :turbo_stream
+
+        streams = capture_turbo_stream_broadcasts(account)
+      end
+    end
+
+    balance = streams.find { |stream| stream["target"] == dom_id(account, :balance) }
+    assert_equal "replace", balance["action"]
+    assert_select balance, "template .balance"
+
+    entries = streams.find { |stream| stream["target"] == dom_id(account, :entries) }
+    assert_equal "replace", entries["action"]
+    assert_select entries, "template table"
+
+    form = streams.find { |stream| stream["target"] == dom_id(account, :entry_form) }
+    assert_nil form
+
+    get account_path(account)
+    source = css_select("turbo-cable-stream-source").sole
+    assert_equal "Turbo::StreamsChannel", source["channel"]
+    assert_equal account.to_gid_param, Turbo.signed_stream_verifier.verified(source["signed-stream-name"])
+  end
+
+  test "a rejected entry does not broadcast to the account" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    clear_messages account.to_gid_param
+
+    assert_no_turbo_stream_broadcasts account do
+      post account_entries_path(account), params: {
+        entry: { description: "", amount: "10.00" }
+      }, as: :turbo_stream
+    end
+  end
+
   test "an amount that is not a number is rejected" do
     sign_in_as users(:one)
     account = accounts(:checking)
