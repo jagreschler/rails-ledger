@@ -12,7 +12,8 @@ class CloseAccount
     payload = { "closed_at" => closed_at.iso8601 }
 
     Account.transaction do
-      DomainEventStore.new(user: @account.user).append(
+      store = DomainEventStore.new(user: @account.user)
+      store.append(
         stream_id: @account.stream_id,
         stream_type: DomainEvent::STREAM_ACCOUNT,
         event_type: DomainEvent::EVENT_ACCOUNT_CLOSED,

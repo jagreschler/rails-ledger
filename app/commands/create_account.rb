@@ -20,7 +20,8 @@ class CreateAccount
         "name" => draft.name,
         "user_id" => @user.id
       }
-      DomainEventStore.new(user: @user).append(
+      store = DomainEventStore.new(user: @user)
+      store.append(
         stream_id: stream_id,
         stream_type: DomainEvent::STREAM_ACCOUNT,
         event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
