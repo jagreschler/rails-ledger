@@ -24,7 +24,8 @@ class ReplayNewEvents
     def projections
       [
         UserProjection.new(record: ReplicaUser),
-        AccountProjection.new(record: ReplicaAccount)
+        AccountProjection.new(record: ReplicaAccount),
+        EntryProjection.new(record: ReplicaEntry)
       ]
     end
 end

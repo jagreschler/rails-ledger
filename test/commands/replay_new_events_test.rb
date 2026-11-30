@@ -104,6 +104,34 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     assert_nil ReplicaAccount.find_by(stream_id: user_event.stream_id)
   end
 
+  test "replaying an entry event lands the entry on the replica and an account event does not" do
+    DomainEvent.create!(
+      user: users(:one),
+      stream_id: "entry-stream",
+      stream_type: DomainEvent::STREAM_ENTRY,
+      event_type: DomainEvent::EVENT_ENTRY_CREATED,
+      payload: {
+        "id" => 9_000_201,
+        "description" => "Paycheck",
+        "amount_cents" => 1250,
+        "account_id" => accounts(:checking).id
+      },
+      sequence: 1,
+      created_at: Time.zone.parse("2026-11-30 12:00:00"),
+      updated_at: Time.zone.parse("2026-11-30 12:00:00")
+    )
+
+    ReplayNewEvents.call(name: "read_replica")
+
+    entry = ReplicaEntry.find_by(stream_id: "entry-stream")
+    assert entry.present?
+    assert_equal "Paycheck", entry.description
+    assert_equal 1250, entry.amount_cents
+    assert_equal 9_000_201, entry.id
+    assert_equal accounts(:checking).id, entry.account_id
+    assert_nil ReplicaEntry.find_by(stream_id: "account-stream")
+  end
+
   private
     def user_created_event(stream_id:, email_address:, user_id:, created_at:)
       DomainEvent.create!(

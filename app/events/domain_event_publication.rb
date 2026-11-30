@@ -11,6 +11,9 @@ module DomainEventPublication
       if domain_event.stream_type == DomainEvent::STREAM_USER
         EventHandlers::DomainEventPublication::UpdateUserRecord.call(domain_event)
       end
+      if domain_event.stream_type == DomainEvent::STREAM_ENTRY
+        EventHandlers::DomainEventPublication::UpdateEntryRecord.call(domain_event)
+      end
     end
   end
 end

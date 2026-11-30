@@ -7,14 +7,16 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     entry_count = Entry.count
     user_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_USER_CREATED).count
     account_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ACCOUNT_CREATED).count
+    entry_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
     result = GenerateFakeData.call(user_count: 1, account_count: 2)
 
     assert_equal user_count + 1, User.count
     assert_equal account_count + 2, Account.count
-    assert_equal entry_count, Entry.count
+    assert_equal entry_count + 4, Entry.count
     assert_equal user_event_count + 1, DomainEvent.where(event_type: DomainEvent::EVENT_USER_CREATED).count
     assert_equal account_event_count + 2, DomainEvent.where(event_type: DomainEvent::EVENT_ACCOUNT_CREATED).count
+    assert_equal entry_event_count + 4, DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
     users = result.users
     assert_equal 1, users.size

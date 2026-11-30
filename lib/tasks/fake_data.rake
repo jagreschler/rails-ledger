@@ -6,7 +6,8 @@ namespace :fake_data do
     result = GenerateFakeData.call(user_count: user_count, account_count: account_count)
     users = result.users
     accounts = result.accounts
-    puts "Created #{users.size} users and #{accounts.size} accounts."
+    entries = result.entries
+    puts "Created #{users.size} users, #{accounts.size} accounts, and #{entries.size} entries."
     puts "Password: #{GenerateFakeData::PASSWORD}"
     users.each do |user|
       puts user.email_address

@@ -5,7 +5,7 @@ class AccountBalanceCacheTest < ActiveSupport::TestCase
     with_memory_cache do
       account = accounts(:checking)
       cache = AccountBalanceCache.new(account)
-      entry = account.entries.create!(description: "Paycheck", amount: "8.00")
+      entry = account.entries.create!(description: "Paycheck", amount: "8.00", stream_id: SecureRandom.uuid)
       summed_cents = account.entries.sum(:amount_cents)
 
       assert_equal summed_cents, cache.read

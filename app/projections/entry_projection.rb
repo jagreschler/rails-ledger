@@ -1,0 +1,32 @@
+class EntryProjection
+  def initialize(record: Entry)
+    @record = record
+  end
+
+  def apply(domain_event)
+    if domain_event.stream_type == DomainEvent::STREAM_ENTRY
+      apply_entry_event(domain_event)
+    end
+  end
+
+  private
+    def apply_entry_event(domain_event)
+      if domain_event.event_type == DomainEvent::EVENT_ENTRY_CREATED
+        apply_created(domain_event)
+      end
+    end
+
+    def apply_created(domain_event)
+      entry = @record.find_by(stream_id: domain_event.stream_id)
+      if entry.nil?
+        entry = @record.new
+        entry.stream_id = domain_event.stream_id
+        entry.id = domain_event.payload["id"]
+        entry.account_id = domain_event.payload["account_id"]
+      end
+      entry.description = domain_event.payload["description"]
+      entry.amount_cents = domain_event.payload["amount_cents"]
+      entry.save!(validate: false)
+      entry
+    end
+end

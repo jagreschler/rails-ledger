@@ -1,20 +1,23 @@
 class EntriesController < ApplicationController
   def create
     @account = find_account
-    @entry = @account.entries.new(entry_params)
+    submitted_entry = entry_params
+    Entries::CreateEntry.call(
+      account: @account,
+      description: submitted_entry[:description],
+      amount: submitted_entry[:amount]
+    )
+    @entries = @account.newest_entries
+    @entry = @account.entries.new
 
-    if @entry.save
-      @entries = @account.newest_entries
-      @entry = @account.entries.new
-
-      respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to @account }
-      end
-    else
-      @entries = @account.newest_entries
-      render "accounts/show", status: :unprocessable_entity
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to @account }
     end
+  rescue ActiveRecord::RecordInvalid => error
+    @entry = error.record
+    @entries = @account.newest_entries
+    render "accounts/show", status: :unprocessable_entity
   end
 
   private
