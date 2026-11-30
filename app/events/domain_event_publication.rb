@@ -4,7 +4,12 @@ module DomainEventPublication
 
     ActiveSupport::Notifications.subscribe(DomainEventStore::EVENT_PUBLICATION) do |event|
       domain_event = event.payload[:domain_event]
-      EventHandlers::DomainEventPublication::CreateBalanceSnapshot.call(domain_event)
+      if domain_event.stream_type == DomainEvent::STREAM_ACCOUNT
+        EventHandlers::DomainEventPublication::CreateBalanceSnapshot.call(domain_event)
+      end
+      if domain_event.stream_type == DomainEvent::STREAM_USER
+        EventHandlers::DomainEventPublication::UpdateUserRecord.call(domain_event)
+      end
     end
   end
 end

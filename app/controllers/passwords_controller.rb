@@ -18,15 +18,25 @@ class PasswordsController < ApplicationController
   end
 
   def update
-    if @user.update(params.permit(:password, :password_confirmation))
-      @user.sessions.destroy_all
-      redirect_to new_session_path, notice: "Password has been reset."
+    password = params[:password]
+    confirmation = params[:password_confirmation]
+    if password == confirmation
+      reset_password(password)
     else
       redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
     end
   end
 
   private
+    def reset_password(password)
+      ChangeUserPassword.call(user: @user, password: password)
+      @user.sessions.destroy_all
+      redirect_to new_session_path, notice: "Password has been reset."
+    rescue ActiveRecord::RecordInvalid => validation_error
+      alert_message = validation_error.record.errors.full_messages.to_sentence
+      redirect_to edit_password_path(params[:token]), alert: alert_message
+    end
+
     def set_user_by_token
       @user = User.find_by_password_reset_token!(params[:token])
     rescue ActiveSupport::MessageVerifier::InvalidSignature

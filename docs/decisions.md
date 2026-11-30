@@ -111,3 +111,21 @@ The method is now `persist_if_due`, to match `persist`.
 The publication on this branch uses the Domain names, `event_store`, and `snapshot_store`. The checkpoint test assigns those stores on separate lines. `ledger:snapshot` calls `AccountBalanceCheckpoint.for_user`.
 
 The snapshot check uses the appended event's own sequence, so each append does one read (the latest snapshot) instead of two. Caching the last snapshot time in Solid Cache was considered and rejected, because Solid Cache is database-backed and would add a stale second copy.
+
+## 2026-11-30
+
+User changes are now domain events, so the `users` table can be rebuilt by replaying a user stream. This is the first step toward rebuilding the whole read model from `domain_events` into an empty database. Account balances were already a fold of events. A person was still a row written directly, so a replay had nothing to rebuild them from.
+
+`CreateUser`, `ChangeUserEmail`, and `ChangeUserPassword` are the commands. Each takes keyword arguments and appends one event: `user.created`, `user.email_changed`, or `user.password_changed`, on `DomainEvent::STREAM_USER`. `user.created` stores `email_address` and `password_digest`. `user.email_changed` stores `email_address`. `user.password_changed` stores `password_digest`. The plain password is hashed with the same `User` password setter the sign-in form uses, and it is not put in the payload.
+
+The users table is a projection. `DomainEventPublication` sends a user-stream event to `EventHandlers::DomainEventPublication::UpdateUserRecord`, which only calls `UserProjection#apply`. That projection inserts the row on `user.created` and updates email or `password_digest` on the later events. Password reset calls `ChangeUserPassword`. There is still no sign-up page. The console command for a first login is `CreateUser.call`.
+
+A command validates the draft `User` before it appends. Email is required, has to match an address shape, and has to be unique after `User` strips and downcases it. `CreateUser` and `ChangeUserPassword` reject a blank password. The failure is `ActiveRecord::RecordInvalid`. No event is written. Password reset rescues that and redirects back to the form. A blank password shows "Password can't be blank". A confirmation that does not match still shows "Passwords did not match."
+
+`UserProjection` saves with `validate: false`. The event is already a checked fact, and the projection only copies it onto the row. When the users row is missing, `apply_created` inserts it with `id` set from `domain_event.user_id`, so a replay into an empty table keeps the id that accounts and events point at.
+
+`user.created` carries `user_id`, like every other event. `CreateUser` inserts the users row through `UserProjection` before appending `user.created`, because every event carries a `user_id` and the foreign key has to be satisfied. The insert and the append run in one transaction. The publication handler applies the same event again, which finds the row and writes the same email and digest, a no-op. That is a trade-off against pure event-first ordering, and it is accepted so the store and the feed keep one rule. `DomainEventStore#events_for` always reads that user's stream. The feed is that user's rows. The migration adds `users.stream_id` for that stream. A person created through `CreateUser` can be removed and signed in again, with the same id, after the saved stream is applied: `user.created`, then the email and password events.
+
+Account publication still checkpoints only `STREAM_ACCOUNT`. A user stream does not write an account snapshot.
+
+The handler was renamed to UpdateUserRecord because the previous name read like a noun, and command/handler classes are verb phrases that say what they do.

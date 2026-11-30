@@ -23,8 +23,10 @@ bin/rails console
 ```
 
 ```ruby
-User.create!(email_address: "you@example.com", password: "your-password")
+CreateUser.call(email_address: "you@example.com", password: "your-password")
 ```
+
+That records a `user.created` event. The users table is updated from the event. Change an email or password the same way, with `ChangeUserEmail.call(user:, email_address:)` and `ChangeUserPassword.call(user:, password:)`.
 
 ## Tests and lint
 
