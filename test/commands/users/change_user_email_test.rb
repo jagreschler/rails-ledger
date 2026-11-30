@@ -3,7 +3,7 @@ require "test_helper"
 class ChangeUserEmailTest < ActiveSupport::TestCase
   test "sign-in follows an email change" do
     user = users(:one)
-    ChangeUserEmail.call(user: user, email_address: "Moved@Example.com")
+    Users::ChangeUserEmail.call(user: user, email_address: "Moved@Example.com")
 
     signed_in_user = User.authenticate_by(email_address: "moved@example.com", password: "password")
     assert signed_in_user.present?
@@ -16,7 +16,7 @@ class ChangeUserEmailTest < ActiveSupport::TestCase
 
     assert_no_difference -> { DomainEvent.count } do
       assert_raises(ActiveRecord::RecordInvalid) do
-        ChangeUserEmail.call(user: user, email_address: "not-an-email")
+        Users::ChangeUserEmail.call(user: user, email_address: "not-an-email")
       end
     end
 
@@ -29,7 +29,7 @@ class ChangeUserEmailTest < ActiveSupport::TestCase
 
     assert_no_difference -> { DomainEvent.count } do
       assert_raises(ActiveRecord::RecordInvalid) do
-        ChangeUserEmail.call(user: user, email_address: "TWO@example.com")
+        Users::ChangeUserEmail.call(user: user, email_address: "TWO@example.com")
       end
     end
 
@@ -42,7 +42,7 @@ class ChangeUserEmailTest < ActiveSupport::TestCase
 
     assert_no_difference -> { DomainEvent.count } do
       assert_raises(ActiveRecord::RecordInvalid) do
-        ChangeUserEmail.call(user: user, email_address: "")
+        Users::ChangeUserEmail.call(user: user, email_address: "")
       end
     end
 

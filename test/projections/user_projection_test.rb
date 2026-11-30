@@ -3,12 +3,12 @@ require "test_helper"
 class UserProjectionTest < ActiveSupport::TestCase
   test "replaying the user stream rebuilds a person who can sign in" do
     password = "second-secret"
-    user = CreateUser.call(email_address: "Replay@Example.com", password: "first-secret")
+    user = Users::CreateUser.call(email_address: "Replay@Example.com", password: "first-secret")
     assert user.present?
     original_user_id = user.id
 
-    ChangeUserEmail.call(user: user, email_address: "After@Example.com")
-    ChangeUserPassword.call(user: user, password: password)
+    Users::ChangeUserEmail.call(user: user, email_address: "After@Example.com")
+    Users::ChangeUserPassword.call(user: user, password: password)
     saved_events = saved_user_events(user)
 
     DomainEvent.where(user_id: user.id).delete_all

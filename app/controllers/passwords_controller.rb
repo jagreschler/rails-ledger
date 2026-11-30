@@ -29,7 +29,7 @@ class PasswordsController < ApplicationController
 
   private
     def reset_password(password)
-      ChangeUserPassword.call(user: @user, password: password)
+      Users::ChangeUserPassword.call(user: @user, password: password)
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "Password has been reset."
     rescue ActiveRecord::RecordInvalid => validation_error

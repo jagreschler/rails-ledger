@@ -3,7 +3,7 @@ require "test_helper"
 class CreateUserTest < ActiveSupport::TestCase
   test "a new person can sign in and the plain password is not kept" do
     password = "plain-secret"
-    CreateUser.call(email_address: "Safe@Example.com", password: password)
+    Users::CreateUser.call(email_address: "Safe@Example.com", password: password)
 
     signed_in_user = User.authenticate_by(email_address: "safe@example.com", password: password)
     assert signed_in_user.present?
@@ -19,7 +19,7 @@ class CreateUserTest < ActiveSupport::TestCase
 
   test "creating a user publishes user.created and builds the user record" do
     password = "secret-pass"
-    user = CreateUser.call(email_address: "Owned@Example.com", password: password)
+    user = Users::CreateUser.call(email_address: "Owned@Example.com", password: password)
 
     signed_in_user = User.authenticate_by(email_address: "owned@example.com", password: password)
     assert_equal user, signed_in_user
@@ -32,7 +32,7 @@ class CreateUserTest < ActiveSupport::TestCase
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { User.count } do
         assert_raises(ActiveRecord::RecordInvalid) do
-          CreateUser.call(email_address: "", password: "secret-pass")
+          Users::CreateUser.call(email_address: "", password: "secret-pass")
         end
       end
     end
@@ -42,19 +42,19 @@ class CreateUserTest < ActiveSupport::TestCase
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { User.count } do
         assert_raises(ActiveRecord::RecordInvalid) do
-          CreateUser.call(email_address: "not-an-email", password: "secret-pass")
+          Users::CreateUser.call(email_address: "not-an-email", password: "secret-pass")
         end
       end
     end
   end
 
   test "a duplicate email is rejected before any event" do
-    CreateUser.call(email_address: "taken@example.com", password: "secret-pass")
+    Users::CreateUser.call(email_address: "taken@example.com", password: "secret-pass")
 
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { User.count } do
         assert_raises(ActiveRecord::RecordInvalid) do
-          CreateUser.call(email_address: "Taken@Example.com", password: "other-pass")
+          Users::CreateUser.call(email_address: "Taken@Example.com", password: "other-pass")
         end
       end
     end
@@ -67,7 +67,7 @@ class CreateUserTest < ActiveSupport::TestCase
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { User.count } do
         assert_raises(ActiveRecord::RecordInvalid) do
-          CreateUser.call(email_address: "person@example.com", password: "")
+          Users::CreateUser.call(email_address: "person@example.com", password: "")
         end
       end
     end

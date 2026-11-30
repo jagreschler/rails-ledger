@@ -1,4 +1,4 @@
-class RenameAccount
+class Accounts::RenameAccount
   def self.call(account:, name:)
     new(account: account, name: name).call
   end

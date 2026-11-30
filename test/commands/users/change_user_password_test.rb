@@ -4,7 +4,7 @@ class ChangeUserPasswordTest < ActiveSupport::TestCase
   test "sign-in follows a password change and the plain password is not kept" do
     user = users(:one)
     password = "replacement-secret"
-    ChangeUserPassword.call(user: user, password: password)
+    Users::ChangeUserPassword.call(user: user, password: password)
 
     signed_in_user = User.authenticate_by(email_address: "one@example.com", password: password)
     assert signed_in_user.present?
@@ -23,7 +23,7 @@ class ChangeUserPasswordTest < ActiveSupport::TestCase
 
     assert_no_difference -> { DomainEvent.count } do
       assert_raises(ActiveRecord::RecordInvalid) do
-        ChangeUserPassword.call(user: user, password: "")
+        Users::ChangeUserPassword.call(user: user, password: "")
       end
     end
 
