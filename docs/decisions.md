@@ -85,3 +85,5 @@ A snapshot is a checkpoint, not a second source of truth. `AccountBalanceCheckpo
 The tail feed returns only the signed-in user's events. `bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"` persists a checkpoint for that user and stream, and `bin/rails "ledger:balance[USER_ID,STREAM_ID]"` prints the balance rebuilt from their events. README lists setup, `bin/dev`, tests, lint, those tasks, and the tail feed.
 
 `AccountBalanceCheckpoint#record` was renamed to `persist` at Jason's request.
+
+`LedgerSnapshotStore#record` was renamed to `persist` to match the checkpoint.
