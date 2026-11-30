@@ -1,0 +1,2 @@
+class LedgerSnapshot < ApplicationRecord
+end
