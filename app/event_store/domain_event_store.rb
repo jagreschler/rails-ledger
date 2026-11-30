@@ -1,11 +1,11 @@
-class LedgerEventStore
+class DomainEventStore
   def initialize(user:)
     @user = user
   end
 
   def append(stream_id:, stream_type:, event_type:, payload:)
-    LedgerEvent.transaction do
-      LedgerEvent.create!(
+    DomainEvent.transaction do
+      DomainEvent.create!(
         user: @user,
         stream_id: stream_id,
         stream_type: stream_type,
@@ -26,6 +26,6 @@ class LedgerEventStore
 
   private
     def events_for(stream_id, stream_type)
-      LedgerEvent.where(user: @user, stream_id: stream_id, stream_type: stream_type)
+      DomainEvent.where(user: @user, stream_id: stream_id, stream_type: stream_type)
     end
 end

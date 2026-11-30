@@ -22,19 +22,19 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
   end
 
   test "replaying events rebuilds the balance" do
-    store = LedgerEventStore.new(user: users(:one))
+    store = DomainEventStore.new(user: users(:one))
     projection = AccountBalanceProjection.new(event_store: store, snapshots: BlankSnapshots.new)
 
     store.append(
       stream_id: "checking",
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
-      event_type: LedgerEvent::EVENT_DEPOSITED,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
+      event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 1000 }
     )
     store.append(
       stream_id: "checking",
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
-      event_type: LedgerEvent::EVENT_WITHDRAWN,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
+      event_type: DomainEvent::EVENT_WITHDRAWN,
       payload: { amount_cents: 250 }
     )
 
@@ -42,28 +42,28 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
   end
 
   test "a snapshot matches a full replay and only later events are applied" do
-    store = LedgerEventStore.new(user: users(:one))
-    snapshots = LedgerSnapshotStore.new(user: users(:one))
+    store = DomainEventStore.new(user: users(:one))
+    snapshots = DomainSnapshotStore.new(user: users(:one))
     stream_id = "checking"
     projection = AccountBalanceProjection.new(event_store: store, snapshots: snapshots)
 
     store.append(
       stream_id: stream_id,
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
-      event_type: LedgerEvent::EVENT_DEPOSITED,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
+      event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 1000 }
     )
     store.append(
       stream_id: stream_id,
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
-      event_type: LedgerEvent::EVENT_WITHDRAWN,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
+      event_type: DomainEvent::EVENT_WITHDRAWN,
       payload: { amount_cents: 250 }
     )
     AccountBalanceCheckpoint.new(event_store: store, snapshots: snapshots, projection: projection).persist(stream_id)
     store.append(
       stream_id: stream_id,
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
-      event_type: LedgerEvent::EVENT_DEPOSITED,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
+      event_type: DomainEvent::EVENT_DEPOSITED,
       payload: { amount_cents: 100 }
     )
 

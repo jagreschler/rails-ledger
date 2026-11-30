@@ -1,6 +1,6 @@
-class LedgerEventsController < ApplicationController
+class DomainEventsController < ApplicationController
   def index
-    events = LedgerEventFeed.new(
+    events = DomainEventFeed.new(
       user: Current.user,
       after: params[:after],
       event_type: params[:event_type],

@@ -8,9 +8,9 @@ class AccountBalanceCheckpoint
   def persist(stream_id)
     @snapshots.persist(
       stream_id: stream_id,
-      stream_type: LedgerEvent::STREAM_ACCOUNT,
+      stream_type: DomainEvent::STREAM_ACCOUNT,
       balance_cents: @projection.balance_cents(stream_id),
-      sequence: @event_store.latest_sequence(stream_id: stream_id, stream_type: LedgerEvent::STREAM_ACCOUNT)
+      sequence: @event_store.latest_sequence(stream_id: stream_id, stream_type: DomainEvent::STREAM_ACCOUNT)
     )
   end
 end

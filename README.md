@@ -38,7 +38,7 @@ bin/ci
 
 `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
 
-## Event-sourced ledger
+## Domain events
 
 `USER_ID` is the user's id. `STREAM_ID` is that user's account stream id.
 
@@ -57,5 +57,5 @@ bin/rails "ledger:balance[USER_ID,STREAM_ID]"
 Call the tail feed while signed in. `after` is a `created_at` timestamp. `event_type` and `stream_type` are optional. The response is that user's events only.
 
 ```sh
-curl -b "session_id=<signed session cookie>" "http://localhost:3000/ledger_events?after=2026-11-30T00:00:00Z&event_type=account.deposited&stream_type=account"
+curl -b "session_id=<signed session cookie>" "http://localhost:3000/domain_events?after=2026-11-30T00:00:00Z&event_type=account.deposited&stream_type=account"
 ```

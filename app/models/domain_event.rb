@@ -1,4 +1,4 @@
-class LedgerEvent < ApplicationRecord
+class DomainEvent < ApplicationRecord
   EVENT_DEPOSITED = "account.deposited"
   EVENT_WITHDRAWN = "account.withdrawn"
 
