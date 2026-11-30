@@ -12,7 +12,7 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     snapshot_total = snapshot_count(user, stream_id)
 
     THRESHOLD.times { append_deposit(store, stream_id) }
-    checkpoint.record_if_due(stream_id)
+    checkpoint.persist_if_due(stream_id)
 
     assert_equal snapshot_total + 1, snapshot_count(user, stream_id)
     snapshot = snapshots.latest(stream_id: stream_id, stream_type: LedgerEvent::STREAM_ACCOUNT)
@@ -43,7 +43,7 @@ class AccountBalanceCheckpointTest < ActiveSupport::TestCase
     snapshot_total = snapshot_count(user, stream_id)
 
     (THRESHOLD - 1).times { append_deposit(store, stream_id) }
-    checkpoint.record_if_due(stream_id)
+    checkpoint.persist_if_due(stream_id)
 
     assert_equal snapshot_total, snapshot_count(user, stream_id)
   end

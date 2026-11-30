@@ -26,7 +26,7 @@ class AccountBalanceCheckpoint
     )
   end
 
-  def record_if_due(stream_id)
+  def persist_if_due(stream_id)
     stream_type = LedgerEvent::STREAM_ACCOUNT
     event_sequence = @event_store.latest_sequence(stream_id: stream_id, stream_type: stream_type)
     snapshot = @snapshots.latest(stream_id: stream_id, stream_type: stream_type)
