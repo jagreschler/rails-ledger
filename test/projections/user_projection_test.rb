@@ -5,6 +5,7 @@ class UserProjectionTest < ActiveSupport::TestCase
     password = "second-secret"
     user = CreateUser.call(email_address: "Replay@Example.com", password: "first-secret")
     assert user.present?
+    original_user_id = user.id
 
     ChangeUserEmail.call(user: user, email_address: "After@Example.com")
     ChangeUserPassword.call(user: user, password: password)
@@ -18,7 +19,7 @@ class UserProjectionTest < ActiveSupport::TestCase
     rebuilt_user = nil
     saved_events.each do |saved_event|
       domain_event = DomainEvent.new(
-        user: rebuilt_user,
+        user_id: saved_event["user_id"],
         stream_id: saved_event["stream_id"],
         stream_type: saved_event["stream_type"],
         event_type: saved_event["event_type"],
@@ -28,8 +29,10 @@ class UserProjectionTest < ActiveSupport::TestCase
       rebuilt_user = projection.apply(domain_event)
     end
 
+    assert_equal original_user_id, rebuilt_user.id
     signed_in_user = User.authenticate_by(email_address: "after@example.com", password: password)
     assert signed_in_user.present?
+    assert_equal original_user_id, signed_in_user.id
     previous_password_user = User.authenticate_by(email_address: "after@example.com", password: "first-secret")
     assert_nil previous_password_user
     previous_email_user = User.authenticate_by(email_address: "replay@example.com", password: password)
@@ -41,6 +44,7 @@ class UserProjectionTest < ActiveSupport::TestCase
       events = DomainEvent.where(stream_id: user.stream_id, stream_type: DomainEvent::STREAM_USER).order(:sequence, :id)
       events.map do |domain_event|
         {
+          "user_id" => domain_event.user_id,
           "stream_id" => domain_event.stream_id,
           "stream_type" => domain_event.stream_type,
           "event_type" => domain_event.event_type,

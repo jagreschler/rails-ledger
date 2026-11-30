@@ -32,8 +32,9 @@ class PasswordsController < ApplicationController
       ChangeUserPassword.call(user: @user, password: password)
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "Password has been reset."
-    rescue ActiveRecord::RecordInvalid
-      redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
+    rescue ActiveRecord::RecordInvalid => validation_error
+      alert_message = validation_error.record.errors.full_messages.to_sentence
+      redirect_to edit_password_path(params[:token]), alert: alert_message
     end
 
     def set_user_by_token
