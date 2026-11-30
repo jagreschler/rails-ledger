@@ -13,12 +13,16 @@ class AccountsTest < ActionDispatch::IntegrationTest
     post accounts_path, params: { account: { name: "Emergency fund" } }
 
     created_account = users(:one).accounts.find_by!(name: "Emergency fund")
+    label = "#{created_account.name} (#{created_account.id})"
     assert_redirected_to account_path(created_account)
+
+    follow_redirect!
+    assert_select "h1", label
 
     get accounts_path
     assert_response :success
     assert_select "li", text: /Emergency fund/ do
-      assert_select "a", "Emergency fund"
+      assert_select "a", label
       assert_select ".balance", "$0.00"
     end
   end

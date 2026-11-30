@@ -4,6 +4,10 @@ class Account < ApplicationRecord
 
   validates :name, presence: true
 
+  def label
+    "#{name} (#{id})"
+  end
+
   def balance_cents
     AccountBalanceCache.new(self).read
   end

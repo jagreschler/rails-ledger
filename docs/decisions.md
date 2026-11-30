@@ -159,3 +159,7 @@ Creating an account used to insert the row directly, and there was no rename or 
 ## 2026-11-30
 
 Account commands now live in `app/commands/accounts/` as `Accounts::CreateAccount`, `Accounts::RenameAccount`, and `Accounts::CloseAccount`. User commands live in `app/commands/users/` as `Users::CreateUser`, `Users::ChangeUserEmail`, and `Users::ChangeUserPassword`. The full class name stays in the file so a search for `CreateAcc` still finds the account command. The folders group commands by the object they change. `ReplayNewEvents` stays in `app/commands/` because it applies every stream, not one object. There is no alias for the old top-level names.
+
+## 2026-11-30
+
+Two accounts can share a name. `Account#label` shows the name with the id in parentheses, such as "Checking (3)", and the account list and account page use that label. The name field on the new-account form stays the name alone.

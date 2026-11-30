@@ -11,7 +11,7 @@
   <ul class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
     <% @accounts.each do |account| %>
       <li class="flex justify-between items-center gap-4 py-4">
-        <%= link_to account.name, account_path(account), class: "text-blue-600 underline font-medium" %>
+        <%= link_to account.label, account_path(account), class: "text-blue-600 underline font-medium" %>
         <span class="balance"><%= account_balance_in_dollars(account) %></span>
       </li>
     <% end %>
