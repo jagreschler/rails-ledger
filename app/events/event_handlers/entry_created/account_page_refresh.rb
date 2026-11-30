@@ -1,8 +1,6 @@
 module EventHandlers
   module EntryCreated
     class AccountPageRefresh
-      include ActionView::RecordIdentifier
-
       def self.call(entry)
         new(entry).call
       end
@@ -12,21 +10,7 @@ module EventHandlers
       end
 
       def call
-        account = @entry.account
-
-        Turbo::StreamsChannel.broadcast_replace_later_to(
-          account,
-          target: dom_id(account, :balance),
-          partial: "accounts/balance",
-          locals: { account: account }
-        )
-
-        Turbo::StreamsChannel.broadcast_replace_later_to(
-          account,
-          target: dom_id(account, :entries),
-          partial: "accounts/entries",
-          locals: { account: account }
-        )
+        AccountPageRefreshJob.perform_later(@entry.account)
       end
     end
   end

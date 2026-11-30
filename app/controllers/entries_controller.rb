@@ -4,6 +4,7 @@ class EntriesController < ApplicationController
     @entry = @account.entries.new(entry_params)
 
     if @entry.save
+      @entries = @account.load_newest_entries
       @entry = @account.entries.new
 
       respond_to do |format|
@@ -11,6 +12,7 @@ class EntriesController < ApplicationController
         format.html { redirect_to @account }
       end
     else
+      @entries = @account.load_newest_entries
       render "accounts/show", status: :unprocessable_entity
     end
   end

@@ -8,7 +8,7 @@ class Account < ApplicationRecord
     entries.sum(:amount_cents)
   end
 
-  def entries_newest_first
+  def load_newest_entries
     entries.order(created_at: :desc)
   end
 end

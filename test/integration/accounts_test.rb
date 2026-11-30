@@ -159,7 +159,7 @@ class AccountsTest < ActionDispatch::IntegrationTest
     clear_messages other_account.to_gid_param
     clear_messages account.to_gid_param
 
-    assert_enqueued_jobs 2, only: Turbo::Streams::ActionBroadcastJob do
+    assert_enqueued_jobs 1, only: AccountPageRefreshJob do
       post account_entries_path(account), params: {
         entry: { description: "Paycheck", amount: "20.00" }
       }, as: :turbo_stream
@@ -198,7 +198,7 @@ class AccountsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     account = accounts(:checking)
 
-    assert_enqueued_jobs 2, only: Turbo::Streams::ActionBroadcastJob do
+    assert_enqueued_jobs 1, only: AccountPageRefreshJob do
       post account_entries_path(account), params: {
         entry: { description: "Paycheck", amount: "20.00" }
       }, as: :turbo_stream
@@ -224,7 +224,7 @@ class AccountsTest < ActionDispatch::IntegrationTest
     account = accounts(:checking)
     clear_messages account.to_gid_param
 
-    assert_no_enqueued_jobs only: Turbo::Streams::ActionBroadcastJob do
+    assert_no_enqueued_jobs only: AccountPageRefreshJob do
       assert_no_turbo_stream_broadcasts account do
         post account_entries_path(account), params: {
           entry: { description: "", amount: "10.00" }
