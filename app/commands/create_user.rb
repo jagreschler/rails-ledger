@@ -19,24 +19,13 @@ class CreateUser
     stream_id = SecureRandom.uuid
 
     User.transaction do
-      reserved_user = UserProjection.new.apply(creation_event(stream_id, payload))
-      DomainEventStore.new(user: reserved_user).append(
+      DomainEventStore.new(user: nil).append(
         stream_id: stream_id,
         stream_type: DomainEvent::STREAM_USER,
         event_type: DomainEvent::EVENT_USER_CREATED,
         payload: payload
       )
-      reserved_user
+      User.find_by!(stream_id: stream_id)
     end
   end
-
-  private
-    def creation_event(stream_id, payload)
-      DomainEvent.new(
-        stream_id: stream_id,
-        stream_type: DomainEvent::STREAM_USER,
-        event_type: DomainEvent::EVENT_USER_CREATED,
-        payload: payload
-      )
-    end
 end
