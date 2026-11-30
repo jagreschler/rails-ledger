@@ -8,7 +8,7 @@ class DomainEvent < ApplicationRecord
   STREAM_ACCOUNT = "account"
   STREAM_USER = "user"
 
-  belongs_to :user
+  belongs_to :user, optional: true
 
   def readonly?
     persisted?
