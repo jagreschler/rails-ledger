@@ -163,3 +163,7 @@ Account commands now live in `app/commands/accounts/` as `Accounts::CreateAccoun
 ## 2026-11-30
 
 Two accounts can share a name. `account_label` in the accounts helper shows the name with the id in parentheses, such as "Checking (3)", and the account list and account page use that label. The id tells duplicates apart everywhere. The account page also shows `account_created_on`, such as "Created Nov 30, 2026", as human context on that detail page. The list stays the name and id. The name field on the new-account form stays the name alone. Both helpers sit next to `account_balance_in_dollars`.
+
+## 2026-11-30
+
+`bin/rails fake_data:generate` calls `GenerateFakeData`, which creates users and accounts only through `Users::CreateUser` and `Accounts::CreateAccount`. That writes real domain events, so `bin/rails events:replay_new` can copy them onto `storage/development_replica.sqlite3`. The first two accounts for each user are both named Checking, so the name-and-id label has duplicates to tell apart. Entries are skipped because entry events do not exist yet. The task refuses to run in production. `USERS` and `ACCOUNTS` set the counts. The default is 3 users and 2 accounts each. The shared password is `password`.

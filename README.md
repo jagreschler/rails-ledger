@@ -36,6 +36,21 @@ That records a `user.created` event. The users table is updated from the event. 
 
 Create, rename, or close an account with `Accounts::CreateAccount.call(user:, name:)`, `Accounts::RenameAccount.call(account:, name:)`, and `Accounts::CloseAccount.call(account:)`. Each one appends an account event. The accounts page uses `Accounts::CreateAccount`.
 
+Simulate local data without clicking through the app. `GenerateFakeData` creates users with `Users::CreateUser` and accounts with `Accounts::CreateAccount`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice. It does not create entries.
+
+```sh
+bin/rails fake_data:generate
+bin/rails events:replay_new
+```
+
+`USERS` and `ACCOUNTS` are optional. The defaults are 3 users and 2 accounts each.
+
+```sh
+bin/rails fake_data:generate USERS=3 ACCOUNTS=2
+```
+
+Then look at `storage/development_replica.sqlite3`. `events:replay_new` copies the new users and accounts onto that replica.
+
 ## Tests and lint
 
 ```sh
