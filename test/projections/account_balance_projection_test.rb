@@ -15,7 +15,7 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
     end
   end
 
-  class BlankSnapshots
+  class BlankSnapshotStore
     def latest(stream_id:, stream_type:)
       nil
     end
@@ -23,7 +23,7 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
 
   test "replaying events rebuilds the balance" do
     event_store = DomainEventStore.new(user: users(:one))
-    projection = AccountBalanceProjection.new(event_store: event_store, snapshot_store: BlankSnapshots.new)
+    projection = AccountBalanceProjection.new(event_store: event_store, snapshot_store: BlankSnapshotStore.new)
 
     event_store.append(
       stream_id: "checking",
@@ -69,7 +69,7 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
 
     probe = SequenceProbe.new(event_store)
     with_snapshot = AccountBalanceProjection.new(event_store: probe, snapshot_store: snapshot_store)
-    without_snapshot = AccountBalanceProjection.new(event_store: event_store, snapshot_store: BlankSnapshots.new)
+    without_snapshot = AccountBalanceProjection.new(event_store: event_store, snapshot_store: BlankSnapshotStore.new)
 
     assert_equal 850, without_snapshot.balance_cents(stream_id)
     assert_equal 850, with_snapshot.balance_cents(stream_id)
