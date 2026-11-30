@@ -1,7 +1,7 @@
 class GenerateFakeData
   PASSWORD = "password"
 
-  Result = Struct.new(:users, :accounts, keyword_init: true)
+  Result = Struct.new(:users, :accounts, :entries, keyword_init: true)
 
   def self.call(user_count:, account_count:, environment: Rails.env)
     new(user_count: user_count, account_count: account_count, environment: environment).call
@@ -20,6 +20,7 @@ class GenerateFakeData
 
     users = []
     accounts = []
+    entries = []
 
     @user_count.times do |user_index|
       email_address = email_address_for(user_index)
@@ -27,9 +28,13 @@ class GenerateFakeData
       users << user
       user_accounts = accounts_for(user)
       accounts.concat(user_accounts)
+      user_accounts.each do |account|
+        account_entries = entries_for(account)
+        entries.concat(account_entries)
+      end
     end
 
-    Result.new(users: users, accounts: accounts)
+    Result.new(users: users, accounts: accounts, entries: entries)
   end
 
   private
@@ -48,6 +53,26 @@ class GenerateFakeData
       end
 
       created_accounts
+    end
+
+    def entries_for(account)
+      created_entries = []
+      sample_entries.each do |sample_entry|
+        entry = Entries::CreateEntry.call(
+          account: account,
+          description: sample_entry[:description],
+          amount: sample_entry[:amount]
+        )
+        created_entries << entry
+      end
+      created_entries
+    end
+
+    def sample_entries
+      [
+        { description: "Paycheck", amount: "10.00" },
+        { description: "Groceries", amount: "-4.25" }
+      ]
     end
 
     def account_name_for(account_index)

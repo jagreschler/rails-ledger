@@ -239,7 +239,7 @@ class AccountsTest < ActionDispatch::IntegrationTest
       }, as: :turbo_stream
     end
 
-    account.entries.create!(description: "Import", amount: "5.00")
+    account.entries.create!(description: "Import", amount: "5.00", stream_id: SecureRandom.uuid)
 
     streams = nil
     assert_turbo_stream_broadcasts account do

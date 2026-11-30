@@ -171,3 +171,7 @@ Two accounts can share a name. `account_label` in the accounts helper shows the 
 ## 2026-11-30
 
 Do not chain through associations more than one level deep (e.g. user.accounts.order). One occurrence is acceptable; if the same chain appears in more than one place, wrap it in a scope or a method on the model. Views and callers should not reach through associations. That keeps callers from depending on how models are linked (Law of Demeter), and `Account#newest_entries` is the existing example.
+
+## 2026-11-30
+
+`Entries::CreateEntry` appends `entry.created` on its own entry stream. That is the same name as the in-process notification. The notification still fires from the entry row's `after_create_commit`, after `EntryProjection` inserts the row, so cache expiry and the account page refresh stay on that path. The domain event is the stored log, not a second notification. The accounts page calls `Entries::CreateEntry`. `ReplayNewEvents` applies `EntryProjection` to `ReplicaEntry` and ignores other streams. `GenerateFakeData` now creates two entries on each account through that command.

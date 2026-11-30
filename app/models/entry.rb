@@ -1,5 +1,5 @@
 class Entry < ApplicationRecord
-  EVENT_CREATED = "entry.created"
+  EVENT_CREATED = DomainEvent::EVENT_ENTRY_CREATED
 
   belongs_to :account
 
