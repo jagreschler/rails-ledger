@@ -83,3 +83,11 @@ A snapshot is a checkpoint, not a second source of truth. `AccountBalanceCheckpo
 `app/models` is only for database-backed ActiveRecord models. `LedgerEvent` and `LedgerSnapshot` stay there. Classes that are not tables live in a folder named for the job, with tests in the matching folder under `test/`: `app/event_store/` (`LedgerEventStore`, `LedgerEventFeed`), `app/projections/` (`AccountBalanceProjection`), and `app/snapshots/` (`LedgerSnapshotStore`, `AccountBalanceCheckpoint`).
 
 The tail feed returns only the signed-in user's events. `bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"` records a checkpoint for that user and stream, and `bin/rails "ledger:balance[USER_ID,STREAM_ID]"` prints the balance rebuilt from their events. README lists setup, `bin/dev`, tests, lint, those tasks, and the tail feed.
+
+## 2026-11-30
+
+A snapshot is also recorded on its own after each append. `LedgerEventStore` publishes `ledger_event.published` (`LedgerEventStore::EVENT_PUBLICATION`). `LedgerEventPublication.subscribe` wires that to `EventHandlers::LedgerEventPublication::BalanceSnapshot`, whose `call` only invokes `AccountBalanceCheckpoint#record_if_due`. There is no scheduler. The check runs on the appended event.
+
+`AccountBalanceCheckpoint::SNAPSHOT_BATCH_SIZE` is 500. That is the default count, and a caller can inject a smaller one. `record_if_due` records when the events since the last snapshot reach that count. The count bounds replay cost per read without snapshotting on every write.
+
+`AccountBalanceCheckpoint::SNAPSHOT_INTERVAL` is 1 hour. It is injected the same way. `record_if_due` also records when the latest snapshot's `created_at` is at least that old and a newer event exists. The time check keeps quiet streams from going stale between snapshots. It is named SNAPSHOT_INTERVAL because it reads as a duration next to SNAPSHOT_BATCH_SIZE.

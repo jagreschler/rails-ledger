@@ -42,7 +42,7 @@ bin/ci
 
 `USER_ID` is the user's id. `STREAM_ID` is that user's account stream id.
 
-Record a snapshot of the balance:
+Record a snapshot of the balance. One is also recorded after an append once 500 events have built up since the last snapshot, or once that snapshot is an hour old and a newer event exists:
 
 ```sh
 bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"

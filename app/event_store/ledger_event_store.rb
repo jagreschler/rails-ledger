@@ -1,10 +1,12 @@
 class LedgerEventStore
+  EVENT_PUBLICATION = "ledger_event.published"
+
   def initialize(user:)
     @user = user
   end
 
   def append(stream_id:, stream_type:, event_type:, payload:)
-    LedgerEvent.transaction do
+    ledger_event = LedgerEvent.transaction do
       LedgerEvent.create!(
         user: @user,
         stream_id: stream_id,
@@ -14,6 +16,9 @@ class LedgerEventStore
         sequence: latest_sequence(stream_id: stream_id, stream_type: stream_type) + 1
       )
     end
+
+    ActiveSupport::Notifications.instrument(EVENT_PUBLICATION, ledger_event: ledger_event)
+    ledger_event
   end
 
   def read(stream_id:, stream_type:, after_sequence: 0)
