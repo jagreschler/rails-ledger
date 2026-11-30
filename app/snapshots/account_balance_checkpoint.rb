@@ -5,7 +5,7 @@ class AccountBalanceCheckpoint
     @projection = projection
   end
 
-  def record(stream_id)
+  def persist(stream_id)
     @snapshots.record(
       stream_id: stream_id,
       stream_type: LedgerEvent::STREAM_ACCOUNT,

@@ -59,7 +59,7 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
       event_type: LedgerEvent::EVENT_WITHDRAWN,
       payload: { amount_cents: 250 }
     )
-    AccountBalanceCheckpoint.new(event_store: store, snapshots: snapshots, projection: projection).record(stream_id)
+    AccountBalanceCheckpoint.new(event_store: store, snapshots: snapshots, projection: projection).persist(stream_id)
     store.append(
       stream_id: stream_id,
       stream_type: LedgerEvent::STREAM_ACCOUNT,

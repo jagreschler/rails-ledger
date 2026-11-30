@@ -42,7 +42,7 @@ bin/ci
 
 `USER_ID` is the user's id. `STREAM_ID` is that user's account stream id.
 
-Record a snapshot of the balance:
+Persist a snapshot of the balance:
 
 ```sh
 bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"
