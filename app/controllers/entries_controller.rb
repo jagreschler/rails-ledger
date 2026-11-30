@@ -2,7 +2,7 @@ class EntriesController < ApplicationController
   def create
     @account = find_account
     submitted_entry = entry_params
-    @entry = Entries::CreateEntry.call(
+    Entries::CreateEntry.call(
       account: @account,
       description: submitted_entry[:description],
       amount: submitted_entry[:amount]
