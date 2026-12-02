@@ -36,13 +36,13 @@ module AccountsHelper
     cents_in_dollars(entry.amount_cents)
   end
 
+  def cents_in_dollars(cents)
+    dollars = cents.to_d / 100
+    number_to_currency(dollars)
+  end
+
   private
     def accounts
       @accounts
-    end
-
-    def cents_in_dollars(cents)
-      dollars = cents.to_d / 100
-      number_to_currency(dollars)
     end
 end

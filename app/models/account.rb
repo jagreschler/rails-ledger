@@ -14,6 +14,19 @@ class Account < ApplicationRecord
     collect_entry_groups(saved_entries, ids_by_stream_id)
   end
 
+  def running_balances(entry_groups)
+    oldest_first = entry_groups.reverse
+    running_cents = 0
+    balances_oldest_first = []
+
+    oldest_first.each do |group|
+      running_cents = add_group_amounts(running_cents, group)
+      balances_oldest_first << running_cents
+    end
+
+    balances_oldest_first.reverse
+  end
+
   private
     def collect_entry_groups(saved_entries, ids_by_stream_id)
       members_by_group_id = {}
@@ -53,5 +66,12 @@ class Account < ApplicationRecord
       else
         ids_by_stream_id[original_stream_id]
       end
+    end
+
+    def add_group_amounts(running_cents, group)
+      group.each do |entry|
+        running_cents = running_cents + entry.amount_cents
+      end
+      running_cents
     end
 end

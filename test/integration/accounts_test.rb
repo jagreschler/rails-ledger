@@ -116,6 +116,32 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_select ".balance", "Balance: $24.75"
   end
 
+  test "each row shows the running balance and the newest matches the account" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "40.00" }
+    }
+    post account_entries_path(account), params: {
+      entry: { description: "Groceries", amount: "-15.25" }
+    }
+
+    get account_path(account)
+
+    assert_select "th", "Balance"
+    assert_select "p.balance", "Balance: $24.75"
+
+    rows = css_select("tr.entry-line")
+    groceries_row = rows.find { |row| row.text.include?("Groceries") }
+    paycheck_row = rows.find { |row| row.text.include?("Paycheck") }
+    assert_equal "$24.75", groceries_row.css(".entry-balance").sole.text.strip
+    assert_equal "$40.00", paycheck_row.css(".entry-balance").sole.text.strip
+
+    top_balance = css_select(".entry-balance").first.text.strip
+    assert_equal "Balance: #{top_balance}", css_select("p.balance").sole.text
+  end
+
   test "a user cannot see or change another user's account" do
     sign_in_as users(:one)
     other_account = accounts(:savings)

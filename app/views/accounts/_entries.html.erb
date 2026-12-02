@@ -4,6 +4,7 @@
   <% end %>
 
   <% if show_entry_list?(entry_groups) %>
+    <% balance_cents_list = account.running_balances(entry_groups) %>
     <table class="w-full table-fixed mt-4 text-left">
       <%= render "accounts/entry_columns" %>
       <thead>
@@ -12,17 +13,19 @@
           <th scope="col" class="py-2 pr-4 font-medium">Date</th>
           <th scope="col" class="py-2 pr-4 font-medium">Description</th>
           <th scope="col" class="py-2 font-medium text-right">Amount</th>
+          <th scope="col" class="py-2 font-medium text-right">Balance</th>
           <th scope="col" class="py-2 font-medium text-right"></th>
         </tr>
       </thead>
       <% entry_groups.each_with_index do |group, group_index| %>
         <% stripe_class = choose_entry_group_stripe(group_index) %>
+        <% balance_cents = balance_cents_list[group_index] %>
         <% if show_collapsed_pair?(group) %>
-          <%= render "accounts/entry_pair", account: account, group: group, stripe_class: stripe_class %>
+          <%= render "accounts/entry_pair", account: account, group: group, stripe_class: stripe_class, balance_cents: balance_cents %>
         <% else %>
           <% entry = group.first %>
           <tbody class="<%= stripe_class %>">
-            <%= render "accounts/entry_line", account: account, entry: entry, stripe_class: stripe_class %>
+            <%= render "accounts/entry_line", account: account, entry: entry, stripe_class: stripe_class, balance_cents: balance_cents %>
           </tbody>
         <% end %>
       <% end %>
