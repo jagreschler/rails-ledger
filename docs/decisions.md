@@ -229,3 +229,7 @@ The summary stands in for the original. Opening a pair shows only the reversal r
 ## 2026-12-02
 
 The entries table shows a running balance so a person can see how the account total was reached. The top row matches the balance on the page. `Account#running_balances` folds the groups from `grouped_entries` in memory, oldest group first. A reversed pair sums to zero, so the summary line and the reversal row show that same balance. The page already loaded those rows, so the fold does not query.
+
+## 2026-12-02
+
+The add-entry form sits above the entries list. A long list was pushing that form to the bottom of the account page. The table is in a fixed-height box that scrolls on its own, and the header row sticks to the top of the box with a solid background so rows do not show through. The box is the wrapper around the table in the entries partial, so the account page, the create Turbo Stream, and `AccountPageRefreshJob` still replace the same entries target. The form target is unchanged. There is no pagination, no JavaScript, and no new gem.

@@ -14,10 +14,10 @@
   <%= link_to "All accounts", accounts_path, class: "text-blue-600 underline" %>
 </p>
 
-<h2 class="font-bold text-2xl mt-8">Entries</h2>
-
-<%= render "accounts/entries", account: @account, entry_groups: @entry_groups %>
-
 <h2 class="font-bold text-2xl mt-8">Add an entry</h2>
 
 <%= render "entries/form", account: @account, entry: @entry %>
+
+<h2 class="font-bold text-2xl mt-8">Entries</h2>
+
+<%= render "accounts/entries", account: @account, entry_groups: @entry_groups %>
