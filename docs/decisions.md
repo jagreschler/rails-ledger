@@ -228,4 +228,4 @@ The summary stands in for the original. Opening a pair shows only the reversal r
 
 ## 2026-12-02
 
-The entries table shows a running balance so a person can see how the account total was reached. The top row matches the balance on the page. `RunningEntryBalances` folds the groups from `Account#grouped_entries` in memory, oldest group first. A reversed pair sums to zero, so the summary line and the reversal row show that same balance. The page already loaded those rows, so the fold does not query.
+The entries table shows a running balance so a person can see how the account total was reached. The top row matches the balance on the page. `Account#running_balances` folds the groups from `grouped_entries` in memory, oldest group first. A reversed pair sums to zero, so the summary line and the reversal row show that same balance. The page already loaded those rows, so the fold does not query.

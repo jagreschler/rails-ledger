@@ -4,7 +4,7 @@
   <% end %>
 
   <% if show_entry_list?(entry_groups) %>
-    <% balance_cents_list = compute_running_balances(entry_groups) %>
+    <% balance_cents_list = account.running_balances(entry_groups) %>
     <table class="w-full table-fixed mt-4 text-left">
       <%= render "accounts/entry_columns" %>
       <thead>
