@@ -13,6 +13,8 @@ class EntryProjection
     def apply_entry_event(domain_event)
       if domain_event.event_type == DomainEvent::EVENT_ENTRY_CREATED
         apply_created(domain_event)
+      elsif domain_event.event_type == DomainEvent::EVENT_ENTRY_REVERSED
+        apply_reversed(domain_event)
       end
     end
 
@@ -28,5 +30,29 @@ class EntryProjection
         entry.save!(validate: false)
       end
       entry
+    end
+
+    def apply_reversed(domain_event)
+      reversal = reversal_row(domain_event)
+      original = @record.find_by!(id: domain_event.payload["reversal_of_id"])
+      original.reversal_initiated_at = domain_event.payload["reversal_initiated_at"]
+      original.save!(validate: false)
+      reversal
+    end
+
+    def reversal_row(domain_event)
+      reversal = @record.find_by(stream_id: domain_event.stream_id)
+      if reversal.nil?
+        reversal = @record.new
+        reversal.stream_id = domain_event.stream_id
+        reversal.id = domain_event.payload["id"]
+        reversal.account_id = domain_event.payload["account_id"]
+        reversal.description = domain_event.payload["description"]
+        reversal.amount_cents = domain_event.payload["amount_cents"]
+      end
+      reversal.reversal_of_id = domain_event.payload["reversal_of_id"]
+      reversal.reversal_initiated_at = domain_event.payload["reversal_initiated_at"]
+      reversal.save!(validate: false)
+      reversal
     end
 end

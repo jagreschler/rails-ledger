@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_191001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_051246) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.integer "user_id", null: false
@@ -28,6 +28,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_191001) do
     t.string "stream_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "reversal_of_id"
+    t.datetime "reversal_initiated_at"
+    t.index ["reversal_of_id"], name: "index_entries_on_reversal_of_id"
     t.index ["stream_id"], name: "index_entries_on_stream_id", unique: true
   end
 
