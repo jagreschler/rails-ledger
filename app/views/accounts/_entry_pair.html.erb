@@ -1,5 +1,5 @@
-<% reversal = find_reversal_entry(group) %>
-<% original = find_original_entry(group) %>
+<% reversal = group.first %>
+<% original = group.last %>
 <tbody class="<%= stripe_class %>">
   <tr class="entry-pair-summary border-b border-gray-200 <%= stripe_class %>">
     <td colspan="5" class="p-0 <%= stripe_class %>">
@@ -18,7 +18,6 @@
           <%= render "accounts/entry_columns" %>
           <tbody>
             <%= render "accounts/entry_line", account: account, entry: reversal, stripe_class: stripe_class %>
-            <%= render "accounts/entry_line", account: account, entry: original, stripe_class: stripe_class %>
           </tbody>
         </table>
       </details>

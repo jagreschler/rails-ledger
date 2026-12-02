@@ -17,11 +17,12 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select ".balance", "Balance: $0.00"
-    assert_select "td", "Paycheck"
+    assert_select "summary", text: /Paycheck/
     assert_select "td", "Reversal of: Paycheck"
-    assert_select "td", "$10.00"
+    assert_select "summary", text: /\$10\.00/
     assert_select "td", "-$10.00"
-    assert_select "td", text: "Reversed", count: 2
+    assert_select "summary", text: /Reversed/
+    assert_select "td", text: "Reversed", count: 1
     assert_select "button", text: "Reverse", count: 0
   end
 
@@ -58,7 +59,8 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     descriptions = css_select("tr.entry-line").map { |row| row.css("td.entry-description").text.strip }
-    assert_equal [ "Groceries", "Reversal of: Paycheck", "Paycheck" ], descriptions
+    assert_equal [ "Groceries", "Reversal of: Paycheck" ], descriptions
+    assert_select "summary", text: /Paycheck/
     assert_select "button", text: "Reverse", count: 1
     assert_select ".balance", "Balance: -$15.25"
   end
@@ -77,6 +79,23 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "th", "Date"
     assert_select "td", "Dec 2, 2026, 12:19 AM"
+  end
+
+  test "an expanded pair shows the original description once" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    post account_entries_path(account), params: {
+      entry: { description: "Groceries", amount: "-15.25" }
+    }
+    groceries = account.entries.find_by!(description: "Groceries")
+    post reverse_account_entry_path(account, groceries)
+    follow_redirect!
+
+    pair = css_select("details.entry-pair").sole
+    original_labels = pair.css("td.entry-description, span").select { |node| node.text.strip == "Groceries" }
+    reversal_labels = pair.css("td.entry-description").select { |node| node.text.strip == "Reversal of: Groceries" }
+    assert_equal 1, original_labels.size
+    assert_equal 1, reversal_labels.size
   end
 
   test "a reversed pair is collapsed and shares one stripe" do
@@ -102,7 +121,7 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     assert_not_includes summary.text, "Reversal of:"
 
     pair_rows = pair.css("tr.entry-line")
-    assert_equal 2, pair_rows.size
+    assert_equal 1, pair_rows.size
     pair_stripe = entry_group_stripe(pair_rows.first)
     assert pair_stripe.present?
     pair_rows.each do |row|
@@ -163,7 +182,7 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     assert_select entries_stream, "template details.entry-pair[open]", count: 0
 
     pair_rows = css_select(entries_stream, "template details.entry-pair tr.entry-line")
-    assert_equal 2, pair_rows.size
+    assert_equal 1, pair_rows.size
     pair_stripe = entry_group_stripe(pair_rows.first)
     assert pair_stripe.present?
     pair_rows.each do |row|

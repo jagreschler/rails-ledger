@@ -7,7 +7,7 @@ class EntriesController < ApplicationController
       description: submitted_entry[:description],
       amount: submitted_entry[:amount]
     )
-    @entries = @account.grouped_entries
+    @entry_groups = @account.grouped_entries
     @entry = @account.entries.new
 
     respond_to do |format|
@@ -16,7 +16,7 @@ class EntriesController < ApplicationController
     end
   rescue ActiveRecord::RecordInvalid => error
     @entry = error.record
-    @entries = @account.grouped_entries
+    @entry_groups = @account.grouped_entries
     render "accounts/show", status: :unprocessable_entity
   end
 
