@@ -6,7 +6,8 @@ class ReplayAllEventsTest < ActiveSupport::TestCase
     user = Users::CreateUser.call(email_address: "replay@example.com", password: "password")
     account = Accounts::CreateAccount.call(user: user, name: "Checking")
     Entries::CreateEntry.call(account: account, description: "Paycheck", amount: "12.50")
-    latest_event = DomainEvent.order(:id).last
+    events = DomainEvent.order(:id)
+    latest_event = events.last
     EventSubscriberPosition.create!(name: "full_replay", last_event_id: latest_event.id)
     ReplicaUser.create!(
       id: user.id,
