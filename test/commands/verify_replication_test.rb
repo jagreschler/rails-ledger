@@ -16,14 +16,4 @@ class VerifyReplicationTest < ActiveSupport::TestCase
     assert_includes mismatch, user.email_address
     assert_includes mismatch, "changed@example.com"
   end
-
-  private
-    def reset_primary_rows
-      Entry.delete_all
-      Account.delete_all
-      Session.delete_all
-      DomainSnapshot.delete_all
-      DomainEvent.delete_all
-      User.delete_all
-    end
 end

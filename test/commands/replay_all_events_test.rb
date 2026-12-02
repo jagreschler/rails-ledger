@@ -20,14 +20,4 @@ class ReplayAllEventsTest < ActiveSupport::TestCase
 
     assert_equal [], VerifyReplication.call
   end
-
-  private
-    def reset_primary_rows
-      Entry.delete_all
-      Account.delete_all
-      Session.delete_all
-      DomainSnapshot.delete_all
-      DomainEvent.delete_all
-      User.delete_all
-    end
 end
