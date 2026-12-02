@@ -9,11 +9,8 @@ class Users::CreateUser
   end
 
   def call
-    user = User.new(email_address: @email_address, password: @password)
-    user.validate!(:create)
-
     stream_id = SecureRandom.uuid
-    user.stream_id = stream_id
+    user = User.new(email_address: @email_address, password: @password, stream_id: stream_id)
 
     User.transaction do
       user.save!

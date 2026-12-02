@@ -10,11 +10,8 @@ class Entries::CreateEntry
   end
 
   def call
-    entry = @account.entries.new(description: @description, amount: @amount)
-    entry.validate!
-
     stream_id = SecureRandom.uuid
-    entry.stream_id = stream_id
+    entry = @account.entries.new(description: @description, amount: @amount, stream_id: stream_id)
     user = @account.user
 
     Entry.transaction do

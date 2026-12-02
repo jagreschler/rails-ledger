@@ -9,11 +9,8 @@ class Accounts::CreateAccount
   end
 
   def call
-    account = @user.accounts.new(name: @name)
-    account.validate!
-
     stream_id = SecureRandom.uuid
-    account.stream_id = stream_id
+    account = @user.accounts.new(name: @name, stream_id: stream_id)
 
     Account.transaction do
       account.save!

@@ -190,6 +190,6 @@ Renamed `stream_id` to `account_stream_id` in `ledger:snapshot` and `ledger:bala
 
 `Users::CreateUser` no longer picks an id with max+1. Two concurrent creates could compute the same id before either row existed. The database assigns the id when the row is inserted, and that id is still stored on the event so a replay rebuilds the same row. The command is the only writer of the primary row on create. If the row already exists, the projection's create step leaves it alone. Replaying into an empty table still inserts the row from the event. Tests assert behavior (distinct ids, event id matches row), not that max+1 is gone.
 
-`Accounts::CreateAccount`, `Entries::CreateEntry`, and `Users::CreateUser` each build one record, validate it, and save that same record. A second object only copied the validated fields onto the row that was saved. The errors, the returned record, and the event payload stay the same.
+`Accounts::CreateAccount`, `Entries::CreateEntry`, and `Users::CreateUser` each build one record with its stream id and save it, and `save!` raises `RecordInvalid` before any event when the record is invalid.
 
 **Future work: read-replica routing.** Explore sending read-only customer requests to the event-sourced replica database, served through Kamal, to spread load. Event and session reads stay on the main database. Before that can happen, the replica needs tables that cover every page it would serve, because today it only holds the projection tables. Not built yet; recorded on 2026-11-30.
