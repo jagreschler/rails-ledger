@@ -194,6 +194,6 @@ Renamed `stream_id` to `account_stream_id` in `ledger:snapshot` and `ledger:bala
 
 ## 2026-12-02
 
-`VERSION` is the app's semantic version. `1.0.0` is the first release to `main`. Bump that file by hand on the release branch. A pull request into `main` fails unless the new version is higher than `origin/main`, because a release can ship without a bump. A missing `VERSION` on `main` counts as `0.0.0`. The footer shows the version so an interviewer can see which release is running.
+`VERSION` is the app's semantic version. `1.0.0` is the first release to `main`. Bump that file by hand on the release branch. A pull request into `main` fails unless the new version is higher than `origin/main`, otherwise a release could ship without a bump. A missing `VERSION` on `main` counts as `0.0.0`. The footer shows the version so an interviewer can see which release is running.
 
 **Future work: read-replica routing.** Explore sending read-only customer requests to the event-sourced replica database, served through Kamal, to spread load. Event and session reads stay on the main database. Before that can happen, the replica needs tables that cover every page it would serve, because today it only holds the projection tables. Not built yet; recorded on 2026-11-30.
