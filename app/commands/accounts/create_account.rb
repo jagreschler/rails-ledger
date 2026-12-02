@@ -9,17 +9,14 @@ class Accounts::CreateAccount
   end
 
   def call
-    draft = @user.accounts.new(name: @name)
-    draft.validate!
-
     stream_id = SecureRandom.uuid
+    account = @user.accounts.new(name: @name, stream_id: stream_id)
 
     Account.transaction do
-      account = @user.accounts.new(name: draft.name, stream_id: stream_id)
       account.save!
       payload = {
         "id" => account.id,
-        "name" => draft.name,
+        "name" => account.name,
         "user_id" => @user.id
       }
       store = DomainEventStore.new(user: @user)
