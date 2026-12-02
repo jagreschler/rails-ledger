@@ -11,10 +11,12 @@ class ReplayNewEvents
     position = EventSubscriberPosition.find_or_create_by!(name: @name)
 
     DomainEvent.where("id > ?", position.last_event_id).order(:id).each do |domain_event|
-      projections.each do |projection|
-        projection.apply(domain_event)
+      EventSubscriberPosition.transaction do
+        projections.each do |projection|
+          projection.apply(domain_event)
+        end
+        position.update!(last_event_id: domain_event.id)
       end
-      position.update!(last_event_id: domain_event.id)
     end
 
     position

@@ -132,7 +132,43 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     assert_nil ReplicaEntry.find_by(stream_id: "account-stream")
   end
 
+  test "a failed projection does not advance the bookmark or keep a partial replica row" do
+    domain_event = user_created_event(
+      stream_id: "atomic-user",
+      email_address: "atomic@example.com",
+      user_id: 9_000_401,
+      created_at: Time.zone.parse("2026-11-30 12:00:00")
+    )
+    position = EventSubscriberPosition.create!(name: "atomic_replay", last_event_id: 0)
+
+    error = assert_raises(RuntimeError) do
+      with_failing_account_projection do
+        ReplayNewEvents.call(name: "atomic_replay")
+      end
+    end
+    assert_equal "projection failed", error.message
+
+    saved_position = position.reload
+    assert_equal 0, saved_position.last_event_id
+    assert_nil ReplicaUser.find_by(stream_id: domain_event.stream_id)
+  end
+
   private
+    def with_failing_account_projection
+      AccountProjection.class_eval do
+        alias_method :apply_before_failure, :apply
+        def apply(_domain_event)
+          raise "projection failed"
+        end
+      end
+      yield
+    ensure
+      AccountProjection.class_eval do
+        alias_method :apply, :apply_before_failure
+        remove_method :apply_before_failure
+      end
+    end
+
     def user_created_event(stream_id:, email_address:, user_id:, created_at:)
       DomainEvent.create!(
         stream_id: stream_id,
