@@ -81,6 +81,28 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     assert_select "td", "Dec 2, 2026, 12:19 AM"
   end
 
+  test "a reversed pair strikes through its amounts" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "40.00" }
+    }
+    post account_entries_path(account), params: {
+      entry: { description: "Groceries", amount: "-15.25" }
+    }
+    paycheck = account.entries.find_by!(description: "Paycheck")
+    post reverse_account_entry_path(account, paycheck)
+    follow_redirect!
+
+    pair = css_select("details.entry-pair").sole
+    struck_amounts = pair.css(".line-through").map { |node| node.text.strip }
+    assert_equal [ "$40.00", "-$40.00" ], struck_amounts
+
+    groceries_row = css_select("tr.entry-line").find { |row| row.text.include?("Groceries") }
+    groceries_amount = groceries_row.css("td")[3]
+    assert_not_includes groceries_amount["class"].to_s.split, "line-through"
+  end
+
   test "an expanded pair shows the original description once" do
     sign_in_as users(:one)
     account = accounts(:checking)

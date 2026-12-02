@@ -2,7 +2,7 @@
   <td class="py-3"></td>
   <td class="py-3 pr-4 whitespace-nowrap"><%= l(entry.created_at, format: :entry) %></td>
   <td class="entry-description py-3 pr-4"><%= entry.description %></td>
-  <td class="py-3 text-right"><%= entry_amount_in_dollars(entry) %></td>
+  <td class="py-3 text-right <%= entry_amount_class(entry) %>"><%= entry_amount_in_dollars(entry) %></td>
   <td class="py-3 text-right">
     <% if show_reverse_button?(entry) %>
       <%= button_to "Reverse", reverse_account_entry_path(account, entry), class: "text-blue-600 underline" %>

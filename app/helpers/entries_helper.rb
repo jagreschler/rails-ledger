@@ -13,6 +13,12 @@ module EntriesHelper
     entry.reversal_initiated_at.present?
   end
 
+  def entry_amount_class(entry)
+    if show_reversed_mark?(entry)
+      "line-through"
+    end
+  end
+
   def show_collapsed_pair?(group)
     group.length == 2
   end
