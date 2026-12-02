@@ -2,7 +2,7 @@ class GenerateFakeData
   PASSWORD = "password"
   DEFAULT_USER_COUNT = 3
   DEFAULT_ACCOUNT_COUNT = 2
-  ENTRIES_PER_ACCOUNT = 9
+  DEFAULT_ENTRY_COUNT = 9
 
   SAMPLE_TRANSACTIONS = [
     { description: "Paycheck", amount: "2450.00" },
@@ -15,14 +15,22 @@ class GenerateFakeData
 
   Result = Struct.new(:users, :accounts, :entries, keyword_init: true)
 
-  def self.call(user_count:, account_count:, environment: Rails.env)
-    new(user_count: user_count, account_count: account_count, environment: environment).call
+  def self.call(user_count:, account_count:, environment: Rails.env, email_address: nil, entry_count: DEFAULT_ENTRY_COUNT)
+    new(
+      user_count: user_count,
+      account_count: account_count,
+      environment: environment,
+      email_address: email_address,
+      entry_count: entry_count
+    ).call
   end
 
-  def initialize(user_count:, account_count:, environment:)
+  def initialize(user_count:, account_count:, environment:, email_address: nil, entry_count: DEFAULT_ENTRY_COUNT)
     @user_count = user_count
     @account_count = account_count
     @environment = environment
+    @email_address = email_address
+    @entry_count = entry_count
   end
 
   def call
@@ -30,14 +38,11 @@ class GenerateFakeData
       raise "GenerateFakeData refuses to run in production"
     end
 
-    users = []
+    users = collect_users
     accounts = []
     entries = []
 
-    @user_count.times do |user_index|
-      email_address = email_address_for(user_index)
-      user = Users::CreateUser.call(email_address: email_address, password: PASSWORD)
-      users << user
+    users.each do |user|
       user_accounts = accounts_for(user)
       accounts.concat(user_accounts)
       user_accounts.each do |account|
@@ -50,6 +55,32 @@ class GenerateFakeData
   end
 
   private
+    def collect_users
+      if @email_address.present?
+        user = find_user
+        return [ user ]
+      end
+
+      created_users = []
+
+      @user_count.times do |user_index|
+        email_address = email_address_for(user_index)
+        user = Users::CreateUser.call(email_address: email_address, password: PASSWORD)
+        created_users << user
+      end
+
+      created_users
+    end
+
+    def find_user
+      user = User.find_by(email_address: @email_address)
+      if user.nil?
+        raise "GenerateFakeData could not find a user with email address #{@email_address}"
+      end
+
+      user
+    end
+
     def email_address_for(user_index)
       suffix = SecureRandom.hex(4)
       "fake-user-#{user_index + 1}-#{suffix}@example.com"
@@ -71,7 +102,7 @@ class GenerateFakeData
       created_entries = []
       sample_count = SAMPLE_TRANSACTIONS.size
 
-      ENTRIES_PER_ACCOUNT.times do |entry_index|
+      @entry_count.times do |entry_index|
         sample_index = entry_index % sample_count
         sample_entry = SAMPLE_TRANSACTIONS[sample_index]
         description = sample_entry[:description]

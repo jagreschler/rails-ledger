@@ -215,3 +215,7 @@ The entries list groups each reversal with its original in memory, strictly newe
 Each entry row shows its `created_at` in `America/New_York` through the `:entry` time format (`l(created_at, format: :entry)`), for example "Dec 2, 2026, 12:19 AM".
 
 Reverse is shown for an entry that has not been reversed and is not itself a reversal. The reversed pair is marked Reversed. The account page lists entries through `grouped_entries`, including the live refresh.
+
+## 2026-12-02
+
+`bin/rails fake_data:generate` accepts optional `EMAIL` and `ENTRIES`. `EMAIL` looks up one existing user and adds the fake accounts and entries to that user, so a developer can sign in as themselves and see the sample. `GenerateFakeData` takes `email_address` and finds that user with one query. If no user has the email, it raises and creates nothing. Without `EMAIL`, the task still creates new users. `ENTRIES` is passed as `entry_count` and sets how many entries each account gets, so a developer can pass 50 or 100. The default is still 9. The constant is `DEFAULT_ENTRY_COUNT`, renamed from `ENTRIES_PER_ACCOUNT` to match `DEFAULT_USER_COUNT` and `DEFAULT_ACCOUNT_COUNT`.
