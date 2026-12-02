@@ -1,18 +1,22 @@
 namespace :ledger do
   desc "Record a balance snapshot for an account stream"
-  task :snapshot, [ :user_id, :stream_id ] => :environment do |_task, args|
+  task :snapshot, [ :user_id, :account_stream_id ] => :environment do |_task, args|
     user = User.find(args[:user_id])
-    AccountBalanceCheckpoint.for_user(user).persist(args[:stream_id])
+    account_stream_id = args[:account_stream_id]
+    checkpoint = AccountBalanceCheckpoint.for_user(user)
+    checkpoint.persist(account_stream_id)
   end
 
   desc "Print an account balance rebuilt from its events"
-  task :balance, [ :user_id, :stream_id ] => :environment do |_task, args|
+  task :balance, [ :user_id, :account_stream_id ] => :environment do |_task, args|
     user = User.find(args[:user_id])
+    account_stream_id = args[:account_stream_id]
     event_store = DomainEventStore.new(user: user)
+    snapshot_store = DomainSnapshotStore.new(user: user)
     projection = AccountBalanceProjection.new(
       event_store: event_store,
-      snapshot_store: DomainSnapshotStore.new(user: user)
+      snapshot_store: snapshot_store
     )
-    puts projection.balance_cents(args[:stream_id])
+    puts projection.balance_cents(account_stream_id)
   end
 end

@@ -1,4 +1,5 @@
 require "test_helper"
+require "rake"
 
 class LedgerRakeTest < ActiveSupport::TestCase
   setup do
@@ -16,8 +17,10 @@ class LedgerRakeTest < ActiveSupport::TestCase
       payload: { amount_cents: 1000 }
     )
 
-    Rake::Task["ledger:snapshot"].reenable
-    Rake::Task["ledger:snapshot"].invoke(user.id.to_s, "checking")
+    snapshot_task = Rake::Task["ledger:snapshot"]
+    assert_equal [ :user_id, :account_stream_id ], snapshot_task.arg_names
+    snapshot_task.reenable
+    snapshot_task.invoke(user.id.to_s, "checking")
 
     snapshot = DomainSnapshot.find_by!(user: user, stream_id: "checking")
     assert_equal 1000, snapshot.balance_cents
@@ -40,9 +43,12 @@ class LedgerRakeTest < ActiveSupport::TestCase
       payload: { amount_cents: 150 }
     )
 
+    balance_task = Rake::Task["ledger:balance"]
+    assert_equal [ :user_id, :account_stream_id ], balance_task.arg_names
+
     output = capture_io do
-      Rake::Task["ledger:balance"].reenable
-      Rake::Task["ledger:balance"].invoke(user.id.to_s, "checking")
+      balance_task.reenable
+      balance_task.invoke(user.id.to_s, "checking")
     end
 
     assert_equal "250\n", output.first

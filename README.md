@@ -65,18 +65,18 @@ bin/ci
 
 ## Domain events
 
-`USER_ID` is the user's id. `STREAM_ID` is that user's account stream id.
+`USER_ID` is the user's id. `ACCOUNT_STREAM_ID` is that user's account stream id.
 
 Persist a snapshot of the balance. One is also persisted after an append once 500 events have built up since the last snapshot, or once that snapshot is an hour old and a newer event exists:
 
 ```sh
-bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"
+bin/rails "ledger:snapshot[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
 Print the balance rebuilt from that user's events. A snapshot is used when one exists:
 
 ```sh
-bin/rails "ledger:balance[USER_ID,STREAM_ID]"
+bin/rails "ledger:balance[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
 Apply new domain events onto the replica database and remember the last event id there. Run it again and it applies nothing new. Account balances are still rebuilt when read.
