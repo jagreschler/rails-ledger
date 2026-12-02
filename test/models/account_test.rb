@@ -14,6 +14,6 @@ class AccountTest < ActiveSupport::TestCase
     reversal_index = descriptions.index("Reversal of: Paycheck")
     groceries_index = descriptions.index("Groceries")
     assert_equal paycheck_index + 1, reversal_index
-    assert groceries_index > reversal_index
+    assert groceries_index < paycheck_index
   end
 end

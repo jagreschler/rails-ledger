@@ -6,13 +6,13 @@ Saving an entry from that form updates the balance, the entries list, and the fo
 
 The same save also publishes `entry.created` after commit. `EventHandlers::EntryCreated::BalanceCacheExpiry` expires that account's cached balance, then `EventHandlers::EntryCreated::AccountPageRefresh` enqueues `AccountPageRefreshJob`. The expiry runs before the job, so the job renders the new balance. Our own job loads entries at run time via `Account#grouped_entries` so views only display and callers don't reach into entries. The account page subscribes to that account's stream, so every other open tab updates when the job runs. The form on those tabs is left alone.
 
-The entries list shows Reverse on an entry that has not been reversed and is not itself a reversal. A reversed entry and its reversal are marked Reversed and listed together. `Account#grouped_entries` sorts the rows already loaded for that account:
+The entries list shows Reverse on an entry that has not been reversed and is not itself a reversal. A reversed entry and its reversal are marked Reversed and listed together. Each row also shows when it was recorded, in the app time zone (Eastern), with the `:entry` time format, such as "Dec 2, 2026, 12:19 AM". `Account#grouped_entries` sorts the rows already loaded for that account:
 
 ```ruby
-entries.sort_by { |entry| [ entry.reversal_of_id || entry.id, entry.id ] }
+entries.sort_by { |entry| [ -(entry.reversal_of_id || entry.id), entry.id ] }
 ```
 
-The first number is the original entry's id: a reversal uses `reversal_of_id`, and every other entry uses its own id. The second number is the row's own id. Arrays compare element by element, so a reversal sorts immediately after its original, and another entry stays outside that pair. The comparison is integer, which keeps 99 before 105. A string key would compare character by character, so "105" would sort before "99" unless the numbers were zero-padded. Grouping uses this sort only. It does not run another query to find the partner.
+The first number is the original entry's id, negated: a reversal uses `reversal_of_id`, and every other entry uses its own id. Sort order is ascending, so negating that id puts a newer group (a larger id) before an older one. The list stays newest first, which is how it was ordered before grouping. The second number is the row's own id and is not negated, so within a group the reversal still sorts immediately after its original. Arrays compare element by element. The comparison is integer, which keeps 99 before 105 when the sign is the same. A string key would compare character by character, so "105" would sort before "99" unless the numbers were zero-padded. Grouping uses this sort only. It does not run another query to find the partner.
 
 `reversal_initiated_at` is written on both rows, and `reversal_of_id` is written only on the reversal, when `EntryProjection` applies `entry.reversed`. The page reads those columns from the rows it already loaded. The projection writes them once, at the time of the event, so opening the page does not look the status up again.
 

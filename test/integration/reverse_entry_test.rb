@@ -57,10 +57,26 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     post reverse_account_entry_path(account, paycheck)
     follow_redirect!
 
-    descriptions = css_select("tbody tr").map { |row| row.at_css("td").text.strip }
-    assert_equal [ "Paycheck", "Reversal of: Paycheck", "Groceries" ], descriptions
+    descriptions = css_select("tbody tr").map { |row| row.css("td")[1].text.strip }
+    assert_equal [ "Groceries", "Paycheck", "Reversal of: Paycheck" ], descriptions
     assert_select "button", text: "Reverse", count: 1
     assert_select ".balance", "Balance: -$15.25"
+  end
+
+  test "an entry shows the date and time it was recorded" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    recorded_at = Time.utc(2026, 12, 2, 5, 19, 0)
+
+    travel_to recorded_at do
+      post account_entries_path(account), params: {
+        entry: { description: "Paycheck", amount: "10.00" }
+      }
+    end
+
+    follow_redirect!
+    assert_select "th", "Date"
+    assert_select "td", "Dec 2, 2026, 12:19 AM"
   end
 
   test "a user cannot reverse another user's entry" do

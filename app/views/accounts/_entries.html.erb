@@ -7,6 +7,7 @@
     <table class="w-full mt-4 text-left">
       <thead>
         <tr class="border-b border-gray-300">
+          <th scope="col" class="py-2 pr-4 font-medium">Date</th>
           <th scope="col" class="py-2 pr-4 font-medium">Description</th>
           <th scope="col" class="py-2 font-medium text-right">Amount</th>
           <th scope="col" class="py-2 font-medium text-right"></th>
@@ -15,6 +16,7 @@
       <tbody>
         <% entries.each do |entry| %>
           <tr class="border-b border-gray-200">
+            <td class="py-3 pr-4"><%= l(entry.created_at, format: :entry) %></td>
             <td class="py-3 pr-4"><%= entry.description %></td>
             <td class="py-3 text-right"><%= entry_amount_in_dollars(entry) %></td>
             <td class="py-3 text-right">
