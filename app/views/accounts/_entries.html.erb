@@ -5,32 +5,39 @@
 
   <% if show_entry_list?(entry_groups) %>
     <% balance_cents_list = account.running_balances(entry_groups) %>
-    <div class="entries-scroll mt-4 max-h-96 overflow-y-auto">
-      <table class="w-full table-fixed text-left">
-        <%= render "accounts/entry_columns" %>
-        <thead>
-          <tr class="border-b border-gray-300">
-            <th scope="col" class="sticky top-0 z-10 bg-white py-2"></th>
-            <th scope="col" class="sticky top-0 z-10 bg-white py-2 pr-4 font-medium">Date</th>
-            <th scope="col" class="sticky top-0 z-10 bg-white py-2 pr-4 font-medium">Description</th>
-            <th scope="col" class="sticky top-0 z-10 bg-white py-2 font-medium text-right">Amount</th>
-            <th scope="col" class="sticky top-0 z-10 bg-white py-2 font-medium text-right">Balance</th>
-            <th scope="col" class="sticky top-0 z-10 bg-white py-2 font-medium text-right"></th>
-          </tr>
-        </thead>
-        <% entry_groups.each_with_index do |group, group_index| %>
-          <% stripe_class = choose_entry_group_stripe(group_index) %>
-          <% balance_cents = balance_cents_list[group_index] %>
-          <% if show_collapsed_pair?(group) %>
-            <%= render "accounts/entry_pair", account: account, group: group, stripe_class: stripe_class, balance_cents: balance_cents %>
-          <% else %>
-            <% entry = group.first %>
-            <tbody class="<%= stripe_class %>">
-              <%= render "accounts/entry_line", account: account, entry: entry, stripe_class: stripe_class, balance_cents: balance_cents %>
-            </tbody>
+    <div class="mt-4 overflow-hidden rounded-md border border-gray-200">
+      <div class="entries-header overflow-x-hidden overflow-y-hidden border-b border-gray-300 px-3 [scrollbar-gutter:stable]">
+        <table class="w-full table-fixed text-left">
+          <%= render "accounts/entry_columns" %>
+          <thead>
+            <tr>
+              <th scope="col" class="py-2 pl-3"></th>
+              <th scope="col" class="py-2 pr-4 font-medium">Date</th>
+              <th scope="col" class="py-2 pr-4 font-medium">Description</th>
+              <th scope="col" class="py-2 font-medium text-right">Amount</th>
+              <th scope="col" class="py-2 font-medium text-right">Balance</th>
+              <th scope="col" class="py-2 pr-3 font-medium text-right"></th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div class="entries-scroll max-h-[32rem] overflow-y-auto overflow-x-hidden px-3 [scrollbar-gutter:stable]">
+        <table class="w-full table-fixed text-left">
+          <%= render "accounts/entry_columns" %>
+          <% entry_groups.each_with_index do |group, group_index| %>
+            <% stripe_class = choose_entry_group_stripe(group_index) %>
+            <% balance_cents = balance_cents_list[group_index] %>
+            <% if show_collapsed_pair?(group) %>
+              <%= render "accounts/entry_pair", account: account, group: group, stripe_class: stripe_class, balance_cents: balance_cents %>
+            <% else %>
+              <% entry = group.first %>
+              <tbody class="<%= stripe_class %>">
+                <%= render "accounts/entry_line", account: account, entry: entry, stripe_class: stripe_class, balance_cents: balance_cents %>
+              </tbody>
+            <% end %>
           <% end %>
-        <% end %>
-      </table>
+        </table>
+      </div>
     </div>
   <% end %>
 </div>

@@ -13,7 +13,7 @@
           <span class="min-w-0 py-3 pr-4"><%= original.description %></span>
           <span class="py-3 text-right <%= choose_entry_amount_class(original) %>"><%= entry_amount_in_dollars(original) %></span>
           <span class="entry-balance py-3 text-right"><%= cents_in_dollars(balance_cents) %></span>
-          <span class="py-3 text-right text-gray-500">Reversed</span>
+          <span class="py-3 pr-3 text-right text-gray-500">Reversed</span>
         </summary>
         <table class="w-full table-fixed text-left">
           <%= render "accounts/entry_columns" %>
