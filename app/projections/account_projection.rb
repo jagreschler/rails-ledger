@@ -27,9 +27,9 @@ class AccountProjection
         account.stream_id = domain_event.stream_id
         account.id = domain_event.payload["id"]
         account.user_id = domain_event.payload["user_id"]
+        account.name = domain_event.payload["name"]
+        account.save!(validate: false)
       end
-      account.name = domain_event.payload["name"]
-      account.save!(validate: false)
       account
     end
 

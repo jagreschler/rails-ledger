@@ -186,4 +186,6 @@ Renamed `stream_id` to `account_stream_id` in `ledger:snapshot` and `ledger:bala
 
 `ReplayNewEvents` applies each event and advances `EventSubscriberPosition` in one transaction on the replica database. The projection rows and the bookmark live there together. If a projection raises, that event's replica rows roll back and the bookmark stays on the previous event.
 
+`Accounts::CreateAccount` and `Entries::CreateEntry` no longer pick an id with max+1. Two concurrent creates could compute the same id before either row existed. The database assigns the id when the row is inserted, and that id is still stored on the event so a replay rebuilds the same row. Tests assert behavior (distinct ids, event id matches row), not that max+1 is gone.
+
 **Future work: read-replica routing.** Explore sending read-only customer requests to the event-sourced replica database, served through Kamal, to spread load. Event and session reads stay on the main database. Before that can happen, the replica needs tables that cover every page it would serve, because today it only holds the projection tables. Not built yet; recorded on 2026-11-30.

@@ -23,10 +23,10 @@ class EntryProjection
         entry.stream_id = domain_event.stream_id
         entry.id = domain_event.payload["id"]
         entry.account_id = domain_event.payload["account_id"]
+        entry.description = domain_event.payload["description"]
+        entry.amount_cents = domain_event.payload["amount_cents"]
+        entry.save!(validate: false)
       end
-      entry.description = domain_event.payload["description"]
-      entry.amount_cents = domain_event.payload["amount_cents"]
-      entry.save!(validate: false)
       entry
     end
 end

@@ -15,8 +15,10 @@ class Accounts::CreateAccount
     stream_id = SecureRandom.uuid
 
     Account.transaction do
+      account = @user.accounts.new(name: draft.name, stream_id: stream_id)
+      account.save!
       payload = {
-        "id" => next_account_id,
+        "id" => account.id,
         "name" => draft.name,
         "user_id" => @user.id
       }
@@ -27,12 +29,7 @@ class Accounts::CreateAccount
         event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
         payload: payload
       )
-      Account.find_by!(stream_id: stream_id)
+      account
     end
   end
-
-  private
-    def next_account_id
-      (Account.maximum(:id) || 0) + 1
-    end
 end

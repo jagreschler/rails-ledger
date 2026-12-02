@@ -11,6 +11,17 @@ class AccountCommandsTest < ActiveSupport::TestCase
     assert_equal "Emergency fund", domain_event.payload["name"]
   end
 
+  test "two new accounts get different ids that match their created events" do
+    first_account = Accounts::CreateAccount.call(user: users(:one), name: "First checking")
+    second_account = Accounts::CreateAccount.call(user: users(:one), name: "Second checking")
+
+    assert_not_equal first_account.id, second_account.id
+    first_event = DomainEvent.find_by!(stream_id: first_account.stream_id, event_type: DomainEvent::EVENT_ACCOUNT_CREATED)
+    second_event = DomainEvent.find_by!(stream_id: second_account.stream_id, event_type: DomainEvent::EVENT_ACCOUNT_CREATED)
+    assert_equal first_account.id, first_event.payload["id"]
+    assert_equal second_account.id, second_event.payload["id"]
+  end
+
   test "a blank account name is rejected before any event" do
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { Account.count } do

@@ -17,8 +17,14 @@ class Entries::CreateEntry
     user = @account.user
 
     Entry.transaction do
+      entry = @account.entries.new(
+        description: draft.description,
+        amount_cents: draft.amount_cents,
+        stream_id: stream_id
+      )
+      entry.save!
       payload = {
-        "id" => next_entry_id,
+        "id" => entry.id,
         "description" => draft.description,
         "amount_cents" => draft.amount_cents,
         "account_id" => @account.id
@@ -30,12 +36,7 @@ class Entries::CreateEntry
         event_type: DomainEvent::EVENT_ENTRY_CREATED,
         payload: payload
       )
-      Entry.find_by!(stream_id: stream_id)
+      entry
     end
   end
-
-  private
-    def next_entry_id
-      (Entry.maximum(:id) || 0) + 1
-    end
 end
