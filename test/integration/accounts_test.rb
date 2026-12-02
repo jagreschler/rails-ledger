@@ -116,6 +116,26 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_select ".balance", "Balance: $24.75"
   end
 
+  test "the add entry form comes before the scrolling entries list" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "10.00" }
+    }
+
+    get account_path(account)
+
+    form_id = dom_id(account, :entry_form)
+    entries_id = dom_id(account, :entries)
+    page = response.body
+    form_at = page.index(%(id="#{form_id}"))
+    entries_at = page.index(%(id="#{entries_id}"))
+    assert_operator form_at, :<, entries_at
+
+    assert_select "##{entries_id} .entries-scroll table"
+  end
+
   test "each row shows the running balance and the newest matches the account" do
     sign_in_as users(:one)
     account = accounts(:checking)
