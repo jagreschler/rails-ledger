@@ -63,6 +63,16 @@ bin/ci
 
 `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
 
+## Version
+
+The version is the `VERSION` file at the repo root. The footer shows it on every page. `1.0.0` is the first release to `main`. Bump the file by hand on the release branch before opening the pull request into `main`.
+
+Check that the bump is higher than `origin/main`. A missing `VERSION` on `main` counts as `0.0.0`.
+
+```sh
+bin/rails version:check
+```
+
 ## Domain events
 
 `USER_ID` is the user's id. `ACCOUNT_STREAM_ID` is that user's account stream id.
