@@ -181,3 +181,7 @@ Do not chain through associations more than one level deep (e.g. user.accounts.o
 ## 2026-12-01
 
 Renamed `stream_id` to `account_stream_id` in `ledger:snapshot` and `ledger:balance` because both tasks only work on account streams.
+
+`ReplayAllEvents` clears the replica users, accounts, entries, and the named subscriber bookmark, then calls `ReplayNewEvents` so every domain event is applied from the start. That rebuilds a replica that has drifted without copying the projection loop. `events:replay_all` is the thin caller. `VerifyReplication` compares primary users, accounts, and entries to `ReplicaUser`, `ReplicaAccount`, and `ReplicaEntry`: the id and the fields each projection copies. `replication:verify` prints "Replica matches primary" or lists each mismatch and exits non-zero, so a changed replica row is visible before anyone reads from it. Verify is split into `missing_or_changed_on_replica` and `extra_on_replica` so those two checks stay explicit.
+
+**Future work: read-replica routing.** Explore sending read-only customer requests to the event-sourced replica database, served through Kamal, to spread load. Event and session reads stay on the main database. Before that can happen, the replica needs tables that cover every page it would serve, because today it only holds the projection tables. Not built yet; recorded on 2026-11-30.

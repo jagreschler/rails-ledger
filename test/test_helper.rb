@@ -19,5 +19,14 @@ module ActiveSupport
     ensure
       Rails.cache = previous_cache
     end
+
+    def reset_primary_rows
+      Entry.delete_all
+      Account.delete_all
+      Session.delete_all
+      DomainSnapshot.delete_all
+      DomainEvent.delete_all
+      User.delete_all
+    end
   end
 end

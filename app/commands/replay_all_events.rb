@@ -1,0 +1,20 @@
+class ReplayAllEvents
+  def self.call(name:)
+    new(name: name).call
+  end
+
+  def initialize(name:)
+    @name = name
+  end
+
+  def call
+    ReplicaEntry.delete_all
+    ReplicaAccount.delete_all
+    ReplicaUser.delete_all
+    position = EventSubscriberPosition.find_by(name: @name)
+    if position.present?
+      position.destroy!
+    end
+    ReplayNewEvents.call(name: @name)
+  end
+end
