@@ -67,6 +67,10 @@ bin/ci
 
 The version is the `VERSION` file at the repo root. The footer shows it on every page. `1.0.0` is the first release to `main`. Bump the file by hand on the release branch before opening the pull request into `main`.
 
+1. Merge the release branch into `main`.
+2. Tag that commit, for example `v1.0.0`.
+3. Merge the release branch back into `develop` so `develop` gets the bump.
+
 Check that the bump is higher than `origin/main`. A missing `VERSION` on `main` counts as `0.0.0`.
 
 ```sh
