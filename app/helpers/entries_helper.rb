@@ -13,7 +13,7 @@ module EntriesHelper
     entry.reversal_initiated_at.present?
   end
 
-  def entry_amount_class(entry)
+  def choose_entry_amount_class(entry)
     if show_reversed_mark?(entry)
       "line-through"
     end
