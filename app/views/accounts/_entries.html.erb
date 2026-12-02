@@ -4,32 +4,27 @@
   <% end %>
 
   <% if show_entry_list?(entries) %>
-    <table class="w-full mt-4 text-left">
+    <table class="w-full table-fixed mt-4 text-left">
+      <%= render "accounts/entry_columns" %>
       <thead>
         <tr class="border-b border-gray-300">
+          <th scope="col" class="py-2"></th>
           <th scope="col" class="py-2 pr-4 font-medium">Date</th>
           <th scope="col" class="py-2 pr-4 font-medium">Description</th>
           <th scope="col" class="py-2 font-medium text-right">Amount</th>
           <th scope="col" class="py-2 font-medium text-right"></th>
         </tr>
       </thead>
-      <tbody>
-        <% entries.each do |entry| %>
-          <tr class="border-b border-gray-200">
-            <td class="py-3 pr-4"><%= l(entry.created_at, format: :entry) %></td>
-            <td class="py-3 pr-4"><%= entry.description %></td>
-            <td class="py-3 text-right"><%= entry_amount_in_dollars(entry) %></td>
-            <td class="py-3 text-right">
-              <% if show_reverse_button?(entry) %>
-                <%= button_to "Reverse", reverse_account_entry_path(account, entry), class: "text-blue-600 underline" %>
-              <% end %>
-              <% if show_reversed_mark?(entry) %>
-                <span class="text-gray-500">Reversed</span>
-              <% end %>
-            </td>
-          </tr>
+      <% group_entries_for_display(entries).each_with_index do |group, group_index| %>
+        <% stripe_class = choose_entry_group_stripe(group_index) %>
+        <% if show_collapsed_pair?(group) %>
+          <%= render "accounts/entry_pair", account: account, group: group, stripe_class: stripe_class %>
+        <% else %>
+          <tbody class="<%= stripe_class %>">
+            <%= render "accounts/entry_line", account: account, entry: find_single_entry(group), stripe_class: stripe_class %>
+          </tbody>
         <% end %>
-      </tbody>
+      <% end %>
     </table>
   <% end %>
 </div>
