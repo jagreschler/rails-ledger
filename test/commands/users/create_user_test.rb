@@ -17,6 +17,17 @@ class CreateUserTest < ActiveSupport::TestCase
     end
   end
 
+  test "two new users get different ids that match their created events" do
+    first_user = Users::CreateUser.call(email_address: "first@example.com", password: "secret-pass")
+    second_user = Users::CreateUser.call(email_address: "second@example.com", password: "secret-pass")
+
+    assert_not_equal first_user.id, second_user.id
+    first_event = DomainEvent.find_by!(stream_id: first_user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
+    second_event = DomainEvent.find_by!(stream_id: second_user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
+    assert_equal first_user.id, first_event.payload["id"]
+    assert_equal second_user.id, second_event.payload["id"]
+  end
+
   test "creating a user publishes user.created and builds the user record" do
     password = "secret-pass"
     user = Users::CreateUser.call(email_address: "Owned@Example.com", password: password)

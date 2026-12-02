@@ -15,8 +15,14 @@ class Users::CreateUser
     stream_id = SecureRandom.uuid
 
     User.transaction do
+      user = User.new(
+        email_address: draft.email_address,
+        password_digest: draft.password_digest,
+        stream_id: stream_id
+      )
+      user.save!
       payload = {
-        "id" => next_user_id,
+        "id" => user.id,
         "email_address" => draft.email_address,
         "password_digest" => draft.password_digest
       }
@@ -27,12 +33,7 @@ class Users::CreateUser
         event_type: DomainEvent::EVENT_USER_CREATED,
         payload: payload
       )
-      User.find_by!(stream_id: stream_id)
+      user
     end
   end
-
-  private
-    def next_user_id
-      (User.maximum(:id) || 0) + 1
-    end
 end
