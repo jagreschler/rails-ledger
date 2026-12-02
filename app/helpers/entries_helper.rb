@@ -4,7 +4,7 @@ module EntriesHelper
   end
 
   def show_reverse_button?(entry)
-    entry.reversal_of_id.blank? && entry.reversal_initiated_at.blank?
+    entry.reversal_initiated_at.blank?
   end
 
   def show_reversed_mark?(entry)
