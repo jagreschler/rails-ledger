@@ -36,7 +36,7 @@ class Entries::CreateEntry
         event_type: DomainEvent::EVENT_ENTRY_CREATED,
         payload: payload
       )
-      Entry.find_by!(stream_id: stream_id)
+      entry
     end
   end
 end

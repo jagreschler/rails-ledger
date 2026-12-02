@@ -29,7 +29,7 @@ class Accounts::CreateAccount
         event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
         payload: payload
       )
-      Account.find_by!(stream_id: stream_id)
+      account
     end
   end
 end
