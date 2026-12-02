@@ -84,3 +84,15 @@ Apply new domain events onto the replica database and remember the last event id
 ```sh
 bin/rails events:replay_new
 ```
+
+Rebuild the replica from the first event. `ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `ReplayNewEvents` applies every domain event.
+
+```sh
+bin/rails events:replay_all
+```
+
+Check that those replica rows still match the primary. `VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
+
+```sh
+bin/rails replication:verify
+```
