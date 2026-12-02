@@ -26,10 +26,10 @@ class UserProjection
         user = @record.new
         user.stream_id = domain_event.stream_id
         user.id = domain_event.payload["id"]
+        user.email_address = domain_event.payload["email_address"]
+        user.password_digest = domain_event.payload["password_digest"]
+        user.save!(validate: false)
       end
-      user.email_address = domain_event.payload["email_address"]
-      user.password_digest = domain_event.payload["password_digest"]
-      user.save!(validate: false)
       user
     end
 
