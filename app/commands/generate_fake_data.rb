@@ -1,5 +1,17 @@
 class GenerateFakeData
   PASSWORD = "password"
+  DEFAULT_USER_COUNT = 3
+  DEFAULT_ACCOUNT_COUNT = 2
+  ENTRIES_PER_ACCOUNT = 9
+
+  SAMPLE_TRANSACTIONS = [
+    { description: "Paycheck", amount: "2450.00" },
+    { description: "Groceries", amount: "-86.42" },
+    { description: "Rent", amount: "-1500.00" },
+    { description: "Coffee", amount: "-4.75" },
+    { description: "Freelance payment", amount: "650.00" },
+    { description: "Electric bill", amount: "-92.18" }
+  ].freeze
 
   Result = Struct.new(:users, :accounts, :entries, keyword_init: true)
 
@@ -57,22 +69,22 @@ class GenerateFakeData
 
     def entries_for(account)
       created_entries = []
-      sample_entries.each do |sample_entry|
+      sample_count = SAMPLE_TRANSACTIONS.size
+
+      ENTRIES_PER_ACCOUNT.times do |entry_index|
+        sample_index = entry_index % sample_count
+        sample_entry = SAMPLE_TRANSACTIONS[sample_index]
+        description = sample_entry[:description]
+        amount = sample_entry[:amount]
         entry = Entries::CreateEntry.call(
           account: account,
-          description: sample_entry[:description],
-          amount: sample_entry[:amount]
+          description: description,
+          amount: amount
         )
         created_entries << entry
       end
-      created_entries
-    end
 
-    def sample_entries
-      [
-        { description: "Paycheck", amount: "10.00" },
-        { description: "Groceries", amount: "-4.25" }
-      ]
+      created_entries
     end
 
     def account_name_for(account_index)

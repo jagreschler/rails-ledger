@@ -1,8 +1,10 @@
 namespace :fake_data do
-  desc "Create fake users and accounts through domain commands. Optional USERS and ACCOUNTS. Refuses production."
+  desc "Create fake users, accounts, and entries through domain commands. Optional USERS and ACCOUNTS. Refuses production."
   task generate: :environment do
-    user_count = ENV.fetch("USERS", "3").to_i
-    account_count = ENV.fetch("ACCOUNTS", "2").to_i
+    default_user_count = GenerateFakeData::DEFAULT_USER_COUNT.to_s
+    default_account_count = GenerateFakeData::DEFAULT_ACCOUNT_COUNT.to_s
+    user_count = ENV.fetch("USERS", default_user_count).to_i
+    account_count = ENV.fetch("ACCOUNTS", default_account_count).to_i
     result = GenerateFakeData.call(user_count: user_count, account_count: account_count)
     users = result.users
     accounts = result.accounts
