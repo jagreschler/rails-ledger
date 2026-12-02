@@ -36,6 +36,10 @@ module AccountsHelper
     cents_in_dollars(entry.amount_cents)
   end
 
+  def format_entry_balance(cents)
+    cents_in_dollars(cents)
+  end
+
   private
     def accounts
       @accounts

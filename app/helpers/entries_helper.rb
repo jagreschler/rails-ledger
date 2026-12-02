@@ -28,4 +28,9 @@ module EntriesHelper
     stripe_index = group_index % stripe_count
     ENTRY_GROUP_STRIPE_CLASSES[stripe_index]
   end
+
+  def compute_running_balances(entry_groups)
+    balances = RunningEntryBalances.new(entry_groups)
+    balances.compute
+  end
 end

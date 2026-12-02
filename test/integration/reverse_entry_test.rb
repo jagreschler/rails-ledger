@@ -159,6 +159,65 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     assert_select "details.entry-pair tr.entry-line", text: /Groceries/, count: 0
   end
 
+  test "a reversed pair shows the balance after a net of zero" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    post account_entries_path(account), params: {
+      entry: { description: "Paycheck", amount: "100.00" }
+    }
+    post account_entries_path(account), params: {
+      entry: { description: "Groceries", amount: "-15.25" }
+    }
+    post account_entries_path(account), params: {
+      entry: { description: "Coffee", amount: "-4.50" }
+    }
+    paycheck = account.entries.find_by!(description: "Paycheck")
+    post reverse_account_entry_path(account, paycheck)
+    follow_redirect!
+
+    assert_select "p.balance", "Balance: -$19.75"
+    assert_select "th", "Balance"
+
+    coffee_row = css_select("tr.entry-line").find { |row| row.text.include?("Coffee") }
+    groceries_row = css_select("tr.entry-line").find { |row| row.text.include?("Groceries") }
+    assert_equal "-$19.75", coffee_row.css(".entry-balance").sole.text.strip
+    assert_equal "-$15.25", groceries_row.css(".entry-balance").sole.text.strip
+
+    pair = css_select("details.entry-pair").sole
+    summary_balance = pair.css("summary .entry-balance").sole.text.strip
+    reversal_row = pair.css("tr.entry-line").sole
+    assert_equal "$0.00", summary_balance
+    assert_equal "$0.00", reversal_row.css(".entry-balance").sole.text.strip
+
+    top_balance = css_select(".entry-balance").first.text.strip
+    assert_equal "Balance: #{top_balance}", css_select("p.balance").sole.text
+  end
+
+  test "running balances do not add a query per row" do
+    sign_in_as users(:one)
+    account = accounts(:checking)
+    post account_entries_path(account), params: {
+      entry: { description: "Rent", amount: "5.00" }
+    }
+    one_entry_queries = count_sql_queries { get account_path(account) }
+
+    post account_entries_path(account), params: {
+      entry: { description: "Groceries", amount: "-15.25" }
+    }
+    post account_entries_path(account), params: {
+      entry: { description: "Bonus", amount: "8.00" }
+    }
+    bonus = account.entries.find_by!(description: "Bonus")
+    post reverse_account_entry_path(account, bonus)
+
+    many_entry_queries = count_sql_queries { get account_path(account) }
+    assert_equal one_entry_queries, many_entry_queries
+
+    assert_select "th", "Balance"
+    top_balance = css_select(".entry-balance").first.text.strip
+    assert_equal "Balance: #{top_balance}", css_select("p.balance").sole.text
+  end
+
   test "showing more entries does not add a query per row" do
     sign_in_as users(:one)
     account = accounts(:checking)

@@ -225,3 +225,7 @@ Reverse is shown for an entry that has not been reversed and is not itself a rev
 The entries table stripes by group and collapses a reversed pair. A per-row stripe split a reversal from the entry it undoes, and a long list of cancelled pairs was hard to scan. `Account#grouped_entries` returns the groups, and the summary stands in for the original. `choose_entry_group_stripe` alternates the pair's background with the next group. Entries that are not reversed stay normal rows. There is no JavaScript and no new gem.
 
 The summary stands in for the original. Opening a pair shows only the reversal row, so the original description appears once. `Account#grouped_entries` returns those groups itself, a one-entry array or `[ reversal, original ]`, newest group first and the reversal first inside a pair. The helper no longer pairs the rows again. The account page, the create Turbo Stream, and `AccountPageRefreshJob` pass that return value into the entries partial. A reversed pair uses gray text, and both amounts use `line-through`, so the pair reads as cancelled without changing the stripe colors.
+
+## 2026-12-02
+
+The entries table shows a running balance so a person can see how the account total was reached. The top row matches the balance on the page. `RunningEntryBalances` folds the groups from `Account#grouped_entries` in memory, oldest group first. A reversed pair sums to zero, so the summary line and the reversal row show that same balance. The page already loaded those rows, so the fold does not query.
