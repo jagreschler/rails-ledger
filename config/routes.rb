@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
   resources :accounts, only: [ :index, :new, :create, :show ] do
-    resources :entries, only: [ :create ]
+    resources :entries, only: [ :create ] do
+      post :reverse, on: :member
+    end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

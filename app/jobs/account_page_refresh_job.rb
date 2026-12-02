@@ -4,7 +4,7 @@ class AccountPageRefreshJob < ApplicationJob
   queue_as :default
 
   def perform(account)
-    entries = account.newest_entries
+    entries = account.grouped_entries
 
     Turbo::StreamsChannel.broadcast_replace_to(
       account,

@@ -46,6 +46,13 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     recorded_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
     assert_equal entry_event_count + entries.size, recorded_event_count
 
+    entry_ids = entries.map { |entry| entry.id }
+    stored_entries = Entry.where(id: entry_ids)
+    stored_entries.each do |stored_entry|
+      assert_nil stored_entry.reversal_of_stream_id
+      assert_nil stored_entry.reversal_initiated_at
+    end
+
     accounts = result.accounts
     assert_operator accounts.size, :>, 1
     accounts.each do |account|
