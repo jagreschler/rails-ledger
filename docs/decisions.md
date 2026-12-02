@@ -237,3 +237,7 @@ The add-entry form sits above the entries list. A long list was pushing that for
 ## 2026-12-02
 
 The entries scroll box reserves scrollbar space so the scrollbar does not clip the last column. The header is its own table above the box, with the same gutter, so the scrollbar starts under the column names and the columns stay aligned.
+
+## 2026-12-02
+
+The shared layout is `max-w-7xl` so the entries table can spread out, and the entry form stays `max-w-3xl` so its fields stay a comfortable width.

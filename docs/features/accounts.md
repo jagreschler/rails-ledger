@@ -20,7 +20,7 @@ Each row has a Balance column. The number is the account total after that entry,
 
 `reversal_initiated_at` is written on both rows, and `reversal_of_stream_id` is written only on the reversal, when `EntryProjection` applies `entry.reversed`. The projection finds the original by `stream_id`. The page reads those columns from the rows it already loaded. The projection writes them once, at the time of the event, so opening the page does not look the status up again.
 
-The account list, account page, and entry form use Tailwind. Text fields are full width, and the account list and entry table are readable.
+The account list, account page, and entry form use Tailwind. The shared layout is `max-w-7xl` with `px-5`. The entry form stays `max-w-3xl`, so its fields stay a comfortable width while the entry table uses the wider page.
 
 The balance is the sum of the account's entries, shown as dollars. `Account#balance_cents` reads it through `AccountBalanceCache`, which keeps the sum in `Rails.cache` for that account. Creating an entry expires the cache, so the next read sums again. Amounts are stored as integer cents and may be positive or negative. A user only sees and changes their own accounts. Opening another user's account is not found.
 
