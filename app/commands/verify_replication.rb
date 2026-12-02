@@ -1,7 +1,7 @@
 class VerifyReplication
   USER_FIELDS = %w[email_address password_digest stream_id].freeze
   ACCOUNT_FIELDS = %w[name user_id stream_id closed_at].freeze
-  ENTRY_FIELDS = %w[description amount_cents account_id stream_id].freeze
+  ENTRY_FIELDS = %w[description amount_cents account_id stream_id reversal_of_stream_id reversal_initiated_at].freeze
 
   def self.call
     new.call

@@ -7,7 +7,7 @@ class EntriesController < ApplicationController
       description: submitted_entry[:description],
       amount: submitted_entry[:amount]
     )
-    @entries = @account.newest_entries
+    @entries = @account.grouped_entries
     @entry = @account.entries.new
 
     respond_to do |format|
@@ -16,8 +16,17 @@ class EntriesController < ApplicationController
     end
   rescue ActiveRecord::RecordInvalid => error
     @entry = error.record
-    @entries = @account.newest_entries
+    @entries = @account.grouped_entries
     render "accounts/show", status: :unprocessable_entity
+  end
+
+  def reverse
+    account = find_account
+    entry = account.entries.find(params[:id])
+    Entries::ReverseEntry.call(entry: entry, user: Current.user)
+    redirect_to account
+  rescue Entries::ReverseEntry::Refused => refusal
+    redirect_to account, alert: refusal.message
   end
 
   private
