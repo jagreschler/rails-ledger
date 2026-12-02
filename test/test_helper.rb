@@ -20,19 +20,6 @@ module ActiveSupport
       Rails.cache = previous_cache
     end
 
-    def with_stale_maximum(model)
-      model.singleton_class.class_eval do
-        alias_method :maximum_before_stub, :maximum
-        define_method(:maximum) { |_column| 7 }
-      end
-      yield
-    ensure
-      model.singleton_class.class_eval do
-        alias_method :maximum, :maximum_before_stub
-        remove_method :maximum_before_stub
-      end
-    end
-
     def reset_primary_rows
       Entry.delete_all
       Account.delete_all
