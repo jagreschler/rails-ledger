@@ -14,7 +14,7 @@ class Entries::ReverseEntry
     Entry.transaction do
       current_entry = Entry.lock.find(@entry.id)
       refuse_when_not_allowed(current_entry)
-      record_reversal(current_entry)
+      persist_reversal(current_entry)
     end
   end
 
@@ -38,7 +38,7 @@ class Entries::ReverseEntry
       end
     end
 
-    def record_reversal(entry)
+    def persist_reversal(entry)
       account = entry.account
       stream_id = SecureRandom.uuid
       initiated_at = Time.current
