@@ -133,7 +133,15 @@ class AccountsTest < ActionDispatch::IntegrationTest
     entries_at = page.index(%(id="#{entries_id}"))
     assert_operator form_at, :<, entries_at
 
-    assert_select "##{entries_id} .entries-scroll table"
+    header_at = page.index("entries-header")
+    scroll_at = page.index("entries-scroll")
+    assert_operator header_at, :<, scroll_at
+
+    assert_select "##{entries_id} .entries-header th", text: "Date"
+    assert_select "##{entries_id} .entries-header col", count: 6
+    assert_select "##{entries_id} .entries-scroll th", count: 0
+    assert_select "##{entries_id} .entries-scroll tr.entry-line"
+    assert_select "##{entries_id} .entries-scroll > table > colgroup > col", count: 6
   end
 
   test "each row shows the running balance and the newest matches the account" do

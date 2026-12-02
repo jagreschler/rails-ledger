@@ -233,3 +233,7 @@ The entries table shows a running balance so a person can see how the account to
 ## 2026-12-02
 
 The add-entry form sits above the entries list. A long list was pushing that form to the bottom of the account page. The table is in a fixed-height box that scrolls on its own, and the header row sticks to the top of the box with a solid background so rows do not show through. The box is the wrapper around the table in the entries partial, so the account page, the create Turbo Stream, and `AccountPageRefreshJob` still replace the same entries target. The form target is unchanged. There is no pagination, no JavaScript, and no new gem.
+
+## 2026-12-02
+
+The entries scroll box reserves scrollbar space so the scrollbar does not clip the last column. The header is its own table above the box, with the same gutter, so the scrollbar starts under the column names and the columns stay aligned.
