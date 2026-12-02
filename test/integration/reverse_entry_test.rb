@@ -58,7 +58,7 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     descriptions = css_select("tbody tr").map { |row| row.css("td")[1].text.strip }
-    assert_equal [ "Groceries", "Paycheck", "Reversal of: Paycheck" ], descriptions
+    assert_equal [ "Groceries", "Reversal of: Paycheck", "Paycheck" ], descriptions
     assert_select "button", text: "Reverse", count: 1
     assert_select ".balance", "Balance: -$15.25"
   end

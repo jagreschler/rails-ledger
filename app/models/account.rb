@@ -10,6 +10,6 @@ class Account < ApplicationRecord
 
   def grouped_entries
     saved_entries = entries.select { |entry| entry.persisted? }
-    saved_entries.sort_by { |entry| [ -(entry.reversal_of_id || entry.id), entry.id ] }
+    saved_entries.sort_by { |entry| [ -(entry.reversal_of_id || entry.id), -entry.id ] }
   end
 end
