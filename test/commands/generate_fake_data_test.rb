@@ -10,7 +10,7 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     entry_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
     result = GenerateFakeData.call(user_count: 1, account_count: 2)
-    expected_entry_count = 2 * GenerateFakeData::ENTRIES_PER_ACCOUNT
+    expected_entry_count = 2 * GenerateFakeData::DEFAULT_ENTRY_COUNT
 
     assert_equal user_count + 1, User.count
     assert_equal account_count + 2, Account.count
@@ -63,6 +63,80 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
       balance_cents = account.balance_cents
       assert_equal summed_cents, balance_cents
     end
+  end
+
+  test "it adds accounts and entries to an existing user and creates no users" do
+    user = users(:one)
+    user_count = User.count
+    user_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_USER_CREATED).count
+    account_count = Account.where(user_id: user.id).count
+    entry_count = Entry.count
+    added_account_count = 2
+    expected_entry_count = added_account_count * GenerateFakeData::DEFAULT_ENTRY_COUNT
+
+    result = GenerateFakeData.call(
+      user_count: 3,
+      account_count: added_account_count,
+      email_address: user.email_address
+    )
+
+    assert_equal user_count, User.count
+    assert_equal user_event_count, DomainEvent.where(event_type: DomainEvent::EVENT_USER_CREATED).count
+    stored_account_count = Account.where(user_id: user.id).count
+    assert_equal account_count + added_account_count, stored_account_count
+    assert_equal entry_count + expected_entry_count, Entry.count
+
+    users = result.users
+    assert_equal 1, users.size
+    assert_equal user, users.first
+    accounts = result.accounts
+    assert_equal added_account_count, accounts.size
+    account_ids = []
+    accounts.each do |account|
+      assert_equal user.id, account.user_id
+      account_ids << account.id
+    end
+    entries = result.entries
+    assert_equal expected_entry_count, entries.size
+    entries.each do |entry|
+      assert_includes account_ids, entry.account_id
+    end
+  end
+
+  test "an entry count of 50 gives each account 50 entries" do
+    entry_count = 50
+    account_count = 2
+
+    result = GenerateFakeData.call(
+      user_count: 1,
+      account_count: account_count,
+      entry_count: entry_count
+    )
+
+    accounts = result.accounts
+    assert_equal account_count, accounts.size
+    accounts.each do |account|
+      account_entries = Entry.where(account_id: account.id)
+      assert_equal entry_count, account_entries.count
+    end
+    entries = result.entries
+    assert_equal account_count * entry_count, entries.size
+  end
+
+  test "it raises when no user has that email address" do
+    user_count = User.count
+    account_count = Account.count
+    entry_count = Entry.count
+    email_address = "missing@example.com"
+
+    error = assert_raises(RuntimeError) do
+      GenerateFakeData.call(user_count: 1, account_count: 2, email_address: email_address)
+    end
+    assert_equal "GenerateFakeData could not find a user with email address #{email_address}", error.message
+
+    assert_equal user_count, User.count
+    assert_equal account_count, Account.count
+    assert_equal entry_count, Entry.count
   end
 
   test "it refuses to run in production" do
