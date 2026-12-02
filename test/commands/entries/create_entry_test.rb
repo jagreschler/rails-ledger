@@ -17,6 +17,17 @@ class CreateEntryTest < ActiveSupport::TestCase
     assert_equal account.id, domain_event.payload["account_id"]
   end
 
+  test "two entries get different ids when the max id is stale" do
+    account = accounts(:checking)
+
+    with_stale_maximum(Entry) do
+      first_entry = Entries::CreateEntry.call(account: account, description: "Paycheck", amount: "10.00")
+      second_entry = Entries::CreateEntry.call(account: account, description: "Groceries", amount: "-3.00")
+
+      assert_not_equal first_entry.id, second_entry.id
+    end
+  end
+
   test "a blank description is rejected before any event" do
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { Entry.count } do

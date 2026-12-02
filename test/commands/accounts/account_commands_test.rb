@@ -11,6 +11,15 @@ class AccountCommandsTest < ActiveSupport::TestCase
     assert_equal "Emergency fund", domain_event.payload["name"]
   end
 
+  test "two accounts get different ids when the max id is stale" do
+    with_stale_maximum(Account) do
+      first_account = Accounts::CreateAccount.call(user: users(:one), name: "First checking")
+      second_account = Accounts::CreateAccount.call(user: users(:one), name: "Second checking")
+
+      assert_not_equal first_account.id, second_account.id
+    end
+  end
+
   test "a blank account name is rejected before any event" do
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { Account.count } do
