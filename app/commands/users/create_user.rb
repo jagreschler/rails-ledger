@@ -9,22 +9,18 @@ class Users::CreateUser
   end
 
   def call
-    draft = User.new(email_address: @email_address, password: @password)
-    draft.validate!(:create)
+    user = User.new(email_address: @email_address, password: @password)
+    user.validate!(:create)
 
     stream_id = SecureRandom.uuid
+    user.stream_id = stream_id
 
     User.transaction do
-      user = User.new(
-        email_address: draft.email_address,
-        password_digest: draft.password_digest,
-        stream_id: stream_id
-      )
       user.save!
       payload = {
         "id" => user.id,
-        "email_address" => draft.email_address,
-        "password_digest" => draft.password_digest
+        "email_address" => user.email_address,
+        "password_digest" => user.password_digest
       }
       store = DomainEventStore.new(user: nil)
       store.append(

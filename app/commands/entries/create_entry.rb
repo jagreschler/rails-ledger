@@ -10,23 +10,19 @@ class Entries::CreateEntry
   end
 
   def call
-    draft = @account.entries.new(description: @description, amount: @amount)
-    draft.validate!
+    entry = @account.entries.new(description: @description, amount: @amount)
+    entry.validate!
 
     stream_id = SecureRandom.uuid
+    entry.stream_id = stream_id
     user = @account.user
 
     Entry.transaction do
-      entry = @account.entries.new(
-        description: draft.description,
-        amount_cents: draft.amount_cents,
-        stream_id: stream_id
-      )
       entry.save!
       payload = {
         "id" => entry.id,
-        "description" => draft.description,
-        "amount_cents" => draft.amount_cents,
+        "description" => entry.description,
+        "amount_cents" => entry.amount_cents,
         "account_id" => @account.id
       }
       store = DomainEventStore.new(user: user)
