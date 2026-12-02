@@ -34,7 +34,7 @@ class EntryProjection
 
     def apply_reversed(domain_event)
       reversal = reversal_row(domain_event)
-      original = @record.find_by!(id: domain_event.payload["reversal_of_id"])
+      original = @record.find_by!(stream_id: domain_event.payload["reversal_of_stream_id"])
       original.reversal_initiated_at = domain_event.payload["reversal_initiated_at"]
       original.save!(validate: false)
       reversal
@@ -50,7 +50,7 @@ class EntryProjection
         reversal.description = domain_event.payload["description"]
         reversal.amount_cents = domain_event.payload["amount_cents"]
       end
-      reversal.reversal_of_id = domain_event.payload["reversal_of_id"]
+      reversal.reversal_of_stream_id = domain_event.payload["reversal_of_stream_id"]
       reversal.reversal_initiated_at = domain_event.payload["reversal_initiated_at"]
       reversal.save!(validate: false)
       reversal

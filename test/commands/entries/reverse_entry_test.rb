@@ -10,8 +10,8 @@ class ReverseEntryTest < ActiveSupport::TestCase
 
     assert_equal "Reversal of: Paycheck", reversal.description
     assert_equal(-1250, reversal.amount_cents)
-    assert_equal entry.id, reversal.reversal_of_id
-    assert_nil entry.reload.reversal_of_id
+    assert_equal entry.stream_id, reversal.reversal_of_stream_id
+    assert_nil entry.reload.reversal_of_stream_id
     assert reversal.reversal_initiated_at.present?
     assert_equal reversal.reversal_initiated_at, entry.reversal_initiated_at
     assert_equal 0, account.balance_cents
@@ -22,7 +22,7 @@ class ReverseEntryTest < ActiveSupport::TestCase
     assert_equal "Reversal of: Paycheck", domain_event.payload["description"]
     assert_equal(-1250, domain_event.payload["amount_cents"])
     assert_equal account.id, domain_event.payload["account_id"]
-    assert_equal entry.id, domain_event.payload["reversal_of_id"]
+    assert_equal entry.stream_id, domain_event.payload["reversal_of_stream_id"]
     assert domain_event.payload["reversal_initiated_at"].present?
   end
 
@@ -39,10 +39,10 @@ class ReverseEntryTest < ActiveSupport::TestCase
     end
 
     restored_original = Entry.find(entry.id)
-    restored_reversal = Entry.find_by!(reversal_of_id: entry.id)
+    restored_reversal = Entry.find_by!(reversal_of_stream_id: entry.stream_id)
     assert_equal "Paycheck", restored_original.description
     assert_equal 1250, restored_original.amount_cents
-    assert_nil restored_original.reversal_of_id
+    assert_nil restored_original.reversal_of_stream_id
     assert restored_original.reversal_initiated_at.present?
     assert_equal "Reversal of: Paycheck", restored_reversal.description
     assert_equal(-1250, restored_reversal.amount_cents)

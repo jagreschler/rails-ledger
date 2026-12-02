@@ -29,7 +29,7 @@ class Entries::ReverseEntry
     end
 
     def refuse_when_reversed(entry)
-      if entry.reversal_of_id.present?
+      if entry.reversal_of_stream_id.present?
         raise Refused, "A reversal cannot be reversed"
       end
 
@@ -57,7 +57,7 @@ class Entries::ReverseEntry
         "description" => reversal.description,
         "amount_cents" => reversal.amount_cents,
         "account_id" => account.id,
-        "reversal_of_id" => entry.id,
+        "reversal_of_stream_id" => entry.stream_id,
         "reversal_initiated_at" => reversal_initiated_at
       }
       store = DomainEventStore.new(user: @user)
