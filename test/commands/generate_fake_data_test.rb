@@ -10,13 +10,14 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     entry_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
     result = GenerateFakeData.call(user_count: 1, account_count: 2)
+    expected_entry_count = 2 * GenerateFakeData::ENTRIES_PER_ACCOUNT
 
     assert_equal user_count + 1, User.count
     assert_equal account_count + 2, Account.count
-    assert_equal entry_count + 4, Entry.count
+    assert_equal entry_count + expected_entry_count, Entry.count
     assert_equal user_event_count + 1, DomainEvent.where(event_type: DomainEvent::EVENT_USER_CREATED).count
     assert_equal account_event_count + 2, DomainEvent.where(event_type: DomainEvent::EVENT_ACCOUNT_CREATED).count
-    assert_equal entry_event_count + 4, DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
+    assert_equal entry_event_count + expected_entry_count, DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
     users = result.users
     assert_equal 1, users.size
@@ -30,6 +31,31 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
 
     signed_in_user = User.authenticate_by(email_address: user.email_address, password: GenerateFakeData::PASSWORD)
     assert_equal user, signed_in_user
+  end
+
+  test "a default run records at least 50 entries and each balance matches its entries" do
+    entry_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
+
+    result = GenerateFakeData.call(
+      user_count: GenerateFakeData::DEFAULT_USER_COUNT,
+      account_count: GenerateFakeData::DEFAULT_ACCOUNT_COUNT
+    )
+
+    entries = result.entries
+    assert_operator entries.size, :>=, 50
+    recorded_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
+    assert_equal entry_event_count + entries.size, recorded_event_count
+
+    accounts = result.accounts
+    assert_operator accounts.size, :>, 1
+    accounts.each do |account|
+      account_entries = Entry.where(account_id: account.id)
+      entry_count = account_entries.count
+      assert_operator entry_count, :>, 0
+      summed_cents = account_entries.sum(:amount_cents)
+      balance_cents = account.balance_cents
+      assert_equal summed_cents, balance_cents
+    end
   end
 
   test "it refuses to run in production" do

@@ -196,4 +196,8 @@ Renamed `stream_id` to `account_stream_id` in `ledger:snapshot` and `ledger:bala
 
 `VERSION` is the app's semantic version. `1.0.0` is the first release to `main`. Bump that file by hand on the release branch. A pull request into `main` fails unless the new version is higher than `origin/main`, otherwise a release could ship without a bump. A missing `VERSION` on `main` counts as `0.0.0`. The footer shows the version so an interviewer can see which release is running.
 
+## 2026-12-02
+
+`GenerateFakeData` writes nine entries on every account through `Entries::CreateEntry`. A short list of paycheck, bill, and purchase amounts is repeated in a loop, with both deposits and withdrawals. The default `bin/rails fake_data:generate` is still 3 users and 2 accounts, so that run records 54 entries. The command stays additive: each email has a random suffix, and a second run adds another batch. `bin/rails db:reset` clears the development databases. `db/seeds.rb` does not load this sample. An entry has no business date, only `created_at`, so the sample does not set dates outside the command.
+
 **Future work: read-replica routing.** Explore sending read-only customer requests to the event-sourced replica database, served through Kamal, to spread load. Event and session reads stay on the main database. Before that can happen, the replica needs tables that cover every page it would serve, because today it only holds the projection tables. Not built yet; recorded on 2026-11-30.

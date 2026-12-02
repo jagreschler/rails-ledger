@@ -36,7 +36,11 @@ That records a `user.created` event. The users table is updated from the event. 
 
 Create, rename, or close an account with `Accounts::CreateAccount.call(user:, name:)`, `Accounts::RenameAccount.call(account:, name:)`, and `Accounts::CloseAccount.call(account:)`. Each one appends an account event. The accounts page uses `Accounts::CreateAccount`.
 
-Simulate local data without clicking through the app. `GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and two entries on each account with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
+Simulate local data without clicking through the app. `GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
+
+Each account gets nine entries. A short list of deposits and withdrawals is repeated until that count is filled. The default run is 3 users and 2 accounts, which is 54 entries. Entries have no date of their own. `created_at` is the time the command recorded them.
+
+The task adds a new batch every time. Emails include a random suffix, so a second run does not replace the first. To clear the development databases and start over, run `bin/rails db:reset`, then generate again. `db/seeds.rb` does not create this sample.
 
 ```sh
 bin/rails fake_data:generate
