@@ -3,7 +3,7 @@
 <% end %>
 
 <%= turbo_stream.replace dom_id(@account, :entries) do %>
-  <%= render "accounts/entries", account: @account, entries: @entries %>
+  <%= render "accounts/entries", account: @account, entry_groups: @entry_groups %>
 <% end %>
 
 <%= turbo_stream.replace dom_id(@account, :entry_form) do %>

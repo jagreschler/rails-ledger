@@ -4,7 +4,7 @@ class AccountPageRefreshJob < ApplicationJob
   queue_as :default
 
   def perform(account)
-    entries = account.grouped_entries
+    entry_groups = account.grouped_entries
 
     Turbo::StreamsChannel.broadcast_replace_to(
       account,
@@ -17,7 +17,7 @@ class AccountPageRefreshJob < ApplicationJob
       account,
       target: dom_id(account, :entries),
       partial: "accounts/entries",
-      locals: { account: account, entries: entries }
+      locals: { account: account, entry_groups: entry_groups }
     )
   end
 end

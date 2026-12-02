@@ -11,13 +11,33 @@ class Account < ApplicationRecord
   def grouped_entries
     saved_entries = entries.select { |entry| entry.persisted? }
     ids_by_stream_id = map_ids_by_stream_id(saved_entries)
-    saved_entries.sort_by do |entry|
-      group_id = find_group_id(entry, ids_by_stream_id)
-      [ -group_id, -entry.id ]
-    end
+    collect_entry_groups(saved_entries, ids_by_stream_id)
   end
 
   private
+    def collect_entry_groups(saved_entries, ids_by_stream_id)
+      members_by_group_id = {}
+      saved_entries.each do |entry|
+        group_id = find_group_id(entry, ids_by_stream_id)
+        members = members_by_group_id[group_id]
+        if members.nil?
+          members = []
+          members_by_group_id[group_id] = members
+        end
+        members << entry
+      end
+
+      group_ids = members_by_group_id.keys
+      ordered_ids = group_ids.sort { |left_id, right_id| right_id <=> left_id }
+      groups = []
+      ordered_ids.each do |group_id|
+        members = members_by_group_id[group_id]
+        ordered_members = members.sort_by { |entry| -entry.id }
+        groups << ordered_members
+      end
+      groups
+    end
+
     def map_ids_by_stream_id(saved_entries)
       ids_by_stream_id = {}
       saved_entries.each do |entry|

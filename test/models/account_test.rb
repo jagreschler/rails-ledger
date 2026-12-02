@@ -8,12 +8,11 @@ class AccountTest < ActiveSupport::TestCase
     Entries::CreateEntry.call(account: account, description: "Groceries", amount: "-15.25")
     Entries::ReverseEntry.call(entry: paycheck, user: user)
 
-    descriptions = account.grouped_entries.map(&:description)
+    groups = account.grouped_entries
+    groceries_group = groups.first
+    paycheck_group = groups.last
 
-    paycheck_index = descriptions.index("Paycheck")
-    reversal_index = descriptions.index("Reversal of: Paycheck")
-    groceries_index = descriptions.index("Groceries")
-    assert_equal reversal_index + 1, paycheck_index
-    assert groceries_index < reversal_index
+    assert_equal [ "Groceries" ], groceries_group.map(&:description)
+    assert_equal [ "Reversal of: Paycheck", "Paycheck" ], paycheck_group.map(&:description)
   end
 end

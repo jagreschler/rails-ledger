@@ -1,0 +1,26 @@
+<% reversal = group.first %>
+<% original = group.last %>
+<tbody class="<%= stripe_class %>">
+  <tr class="entry-pair-summary border-b border-gray-200 <%= stripe_class %>">
+    <td colspan="5" class="p-0 <%= stripe_class %>">
+      <details class="entry-pair group text-gray-500">
+        <summary class="grid w-full cursor-pointer list-none grid-cols-[2rem_16rem_minmax(0,1fr)_8rem_7rem] items-center [&::-webkit-details-marker]:hidden">
+          <span class="py-3 text-center font-medium" aria-hidden="true">
+            <span class="entry-pair-closed group-open:hidden">+</span>
+            <span class="entry-pair-open hidden group-open:inline">−</span>
+          </span>
+          <span class="py-3 pr-4 whitespace-nowrap"><%= l(original.created_at, format: :entry) %></span>
+          <span class="min-w-0 py-3 pr-4"><%= original.description %></span>
+          <span class="py-3 text-right <%= choose_entry_amount_class(original) %>"><%= entry_amount_in_dollars(original) %></span>
+          <span class="py-3 text-right text-gray-500">Reversed</span>
+        </summary>
+        <table class="w-full table-fixed text-left">
+          <%= render "accounts/entry_columns" %>
+          <tbody>
+            <%= render "accounts/entry_line", account: account, entry: reversal, stripe_class: stripe_class %>
+          </tbody>
+        </table>
+      </details>
+    </td>
+  </tr>
+</tbody>

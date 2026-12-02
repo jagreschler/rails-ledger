@@ -5,7 +5,7 @@ class AccountsController < ApplicationController
 
   def show
     @account = find_account
-    @entries = @account.grouped_entries
+    @entry_groups = @account.grouped_entries
     @entry = @account.entries.new
   end
 
