@@ -16,4 +16,20 @@ class VerifyReplicationTest < ActiveSupport::TestCase
     assert_includes mismatch, user.email_address
     assert_includes mismatch, "changed@example.com"
   end
+
+  test "verify reports a replica row that is not on the primary" do
+    reset_primary_rows
+    Users::CreateUser.call(email_address: "kept@example.com", password: "password")
+    ReplayAllEvents.call(name: "full_replay_extra")
+    replica_user = ReplicaUser.create!(
+      id: 9_000_501,
+      email_address: "only-replica@example.com",
+      password_digest: "digest",
+      stream_id: "only-replica"
+    )
+
+    mismatches = VerifyReplication.call
+
+    assert_equal [ "Replica User #{replica_user.id} is not on the primary" ], mismatches
+  end
 end

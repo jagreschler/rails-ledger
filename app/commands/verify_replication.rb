@@ -9,17 +9,17 @@ class VerifyReplication
 
   def call
     mismatches = []
-    user_mismatches = compare_records(User, ReplicaUser, "User", USER_FIELDS)
-    account_mismatches = compare_records(Account, ReplicaAccount, "Account", ACCOUNT_FIELDS)
-    entry_mismatches = compare_records(Entry, ReplicaEntry, "Entry", ENTRY_FIELDS)
-    mismatches.concat(user_mismatches)
-    mismatches.concat(account_mismatches)
-    mismatches.concat(entry_mismatches)
+    mismatches.concat(missing_or_changed_on_replica(User, ReplicaUser, "User", USER_FIELDS))
+    mismatches.concat(extra_on_replica(User, ReplicaUser, "User"))
+    mismatches.concat(missing_or_changed_on_replica(Account, ReplicaAccount, "Account", ACCOUNT_FIELDS))
+    mismatches.concat(extra_on_replica(Account, ReplicaAccount, "Account"))
+    mismatches.concat(missing_or_changed_on_replica(Entry, ReplicaEntry, "Entry", ENTRY_FIELDS))
+    mismatches.concat(extra_on_replica(Entry, ReplicaEntry, "Entry"))
     mismatches
   end
 
   private
-    def compare_records(primary_model, replica_model, label, fields)
+    def missing_or_changed_on_replica(primary_model, replica_model, label, fields)
       mismatches = []
       primary_model.find_each do |primary_record|
         replica_record = replica_model.find_by(id: primary_record.id)
@@ -30,6 +30,11 @@ class VerifyReplication
           mismatches.concat(field_lines)
         end
       end
+      mismatches
+    end
+
+    def extra_on_replica(primary_model, replica_model, label)
+      mismatches = []
       replica_model.find_each do |replica_record|
         primary_record = primary_model.find_by(id: replica_record.id)
         if primary_record.nil?
