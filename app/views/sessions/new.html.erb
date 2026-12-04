@@ -23,6 +23,8 @@
   </div>
 <% end %>
 
+<%= button_to "Try as guest", guest_session_path, form_class: "mt-6", class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 font-medium cursor-pointer" %>
+
 <p class="mt-6">
   <%= link_to "Forgot password?", new_password_path, class: "text-blue-600 underline" %>
 </p>
