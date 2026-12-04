@@ -2,15 +2,15 @@ require "test_helper"
 
 module Api
   class DomainEventsControllerTest < ActionDispatch::IntegrationTest
-  EVENTS_API_TOKEN_FOR_TEST = "test-events-token"
+  API_TOKEN_FOR_TEST = "test-events-token"
 
   setup do
-    @previous_events_api_token = ENV["EVENTS_API_TOKEN"]
-    ENV["EVENTS_API_TOKEN"] = EVENTS_API_TOKEN_FOR_TEST
+    @previous_api_token = ENV["API_TOKEN"]
+    ENV["API_TOKEN"] = API_TOKEN_FOR_TEST
   end
 
   teardown do
-    ENV["EVENTS_API_TOKEN"] = @previous_events_api_token
+    ENV["API_TOKEN"] = @previous_api_token
   end
 
   test "a request without the events token is unauthorized" do
@@ -28,13 +28,13 @@ module Api
     get api_domain_events_path, headers: { "Authorization" => "Bearer wrong-token" }
     assert_response :unauthorized
 
-    same_length_token = "x" * EVENTS_API_TOKEN_FOR_TEST.length
+    same_length_token = "x" * API_TOKEN_FOR_TEST.length
     get api_domain_events_path, headers: { "Authorization" => "Bearer #{same_length_token}" }
     assert_response :unauthorized
   end
 
   test "a request is unauthorized when the events token is not configured" do
-    ENV.delete("EVENTS_API_TOKEN")
+    ENV.delete("API_TOKEN")
 
     get api_domain_events_path, headers: authorization_header
     assert_response :unauthorized
@@ -167,7 +167,7 @@ module Api
 
   private
     def authorization_header
-      { "Authorization" => "Bearer #{EVENTS_API_TOKEN_FOR_TEST}" }
+      { "Authorization" => "Bearer #{API_TOKEN_FOR_TEST}" }
     end
 
     def insert_domain_events(count)

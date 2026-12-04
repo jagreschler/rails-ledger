@@ -20,7 +20,7 @@ Greg Young describes anonymising a stream by replacing personal fields with stab
 
 ## Auth
 
-The controller skips the session login. `authenticate_with_http_token` reads the `Authorization: Bearer` value, and `ActiveSupport::SecurityUtils.secure_compare` checks it against `ENV["EVENTS_API_TOKEN"]`. A missing setting or a wrong token is 401. The token is not stored in the repo.
+The controller skips the session login. `authenticate_with_http_token` reads the `Authorization: Bearer` value, and `ActiveSupport::SecurityUtils.secure_compare` checks it against `ENV["API_TOKEN"]`. A missing setting or a wrong token is 401. The token is not stored in the repo.
 
 ## Files
 

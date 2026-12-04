@@ -16,7 +16,7 @@ module ApiTokenAuthentication
     end
 
     def token_matches?
-      expected_token = ENV["EVENTS_API_TOKEN"]
+      expected_token = ENV["API_TOKEN"]
       if expected_token.blank?
         return false
       end

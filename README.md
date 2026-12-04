@@ -90,16 +90,16 @@ bin/rails version:check
 
 ## Events API
 
-`GET /api/domain_events` lists domain events in id order. Set `EVENTS_API_TOKEN` in the environment before starting the server. Pick a long random value, and do not commit it.
+`GET /api/domain_events` lists domain events in id order. Set `API_TOKEN` in the environment before starting the server. Pick a long random value, and do not commit it.
 
 ```sh
-export EVENTS_API_TOKEN=choose-a-long-random-token
+export API_TOKEN=choose-a-long-random-token
 bin/rails server
 ```
 
 ```sh
 curl -sS -D - -o /tmp/domain-events.json \
-  -H "Authorization: Bearer $EVENTS_API_TOKEN" \
+  -H "Authorization: Bearer $API_TOKEN" \
   "http://localhost:3000/api/domain_events?page=1"
 ```
 
