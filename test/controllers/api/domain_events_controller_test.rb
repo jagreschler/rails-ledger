@@ -40,6 +40,14 @@ module Api
     assert_response :unauthorized
   end
 
+  test "an authorized request without a format extension is json" do
+    get api_domain_events_path, headers: authorization_header
+
+    assert_response :success
+    assert_equal Mime[:json], request.format
+    assert_equal "application/json", response.media_type
+  end
+
   test "pages are ordered by id and a full page points at the next one" do
     DomainEvent.delete_all
     page_size = Api::DomainEventsController::PAGE_SIZE

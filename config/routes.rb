@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
-  namespace :api do
+  namespace :api, defaults: { format: :json } do
     resources :domain_events, only: [ :index ]
   end
   resources :accounts, only: [ :index, :new, :create, :show ] do
