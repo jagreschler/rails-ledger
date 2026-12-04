@@ -24,4 +24,4 @@ The controller skips the session login. `authenticate_with_http_token` reads the
 
 ## Files
 
-`app/controllers/api/domain_events_controller.rb` reads the page and sets the cache header. `app/queries/domain_event_page.rb` loads one page. `app/serializers/domain_event_scrubber.rb` rewrites the payload. The returned fields are id, stream_id, stream_type, event_type, payload, and created_at.
+`app/controllers/api/domain_events_controller.rb` reads the page and sets the cache header. `app/queries/domain_event_page_query.rb` loads one page. `app/serializers/domain_event_scrubber.rb` rewrites the payload. The returned fields are id, stream_id, stream_type, event_type, payload, and created_at.

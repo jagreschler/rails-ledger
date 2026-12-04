@@ -1,4 +1,4 @@
-class DomainEventPage
+class DomainEventPageQuery
   def initialize(page_number:, after_id:, page_size:)
     @page_number = page_number
     @after_id = after_id

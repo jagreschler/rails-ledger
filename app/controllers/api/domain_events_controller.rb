@@ -2,7 +2,7 @@ class Api::DomainEventsController < Api::ApiController
   PAGE_SIZE = 500
 
   def index
-    page = DomainEventPage.new(
+    page = DomainEventPageQuery.new(
       page_number: parse_page_number,
       after_id: params[:after],
       page_size: PAGE_SIZE
