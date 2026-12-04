@@ -241,3 +241,7 @@ The entries scroll box reserves scrollbar space so the scrollbar does not clip t
 ## 2026-12-02
 
 The shared layout is `max-w-7xl` so the entries table can spread out, and the entry form stays `max-w-3xl` so its fields stay a comfortable width.
+
+## 2026-12-04
+
+`image_processing` is now `~> 2.0` (2.2.2, was 1.14.0) because `~> 1.2` stopped below the 2.0.3 fixes for GHSA-jm85-wxjw-3vv5 and GHSA-v99p-m5vm-fqqc.
