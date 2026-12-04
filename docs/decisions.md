@@ -244,4 +244,6 @@ The shared layout is `max-w-7xl` so the entries table can spread out, and the en
 
 ## 2026-12-04
 
+Added a scaling section to [Domain events](features/event-sourcing.md): append-only `domain_events`, inline projections, one replica via `events:replay_new` and `events:replay_all`, and `replication:verify`. Further replicas and projection jobs are later.
+
 `image_processing` is now `~> 2.0` (2.2.2, was 1.14.0) because `~> 1.2` stopped below the 2.0.3 fixes for GHSA-jm85-wxjw-3vv5 and GHSA-v99p-m5vm-fqqc.
