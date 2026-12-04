@@ -2,6 +2,24 @@
 
 A second, event-sourced log sits beside accounts and entries. The account pages still use the cached ActiveRecord balance. This one is a log you can replay, and each event belongs to one user.
 
+## What event sourcing is
+Each change is an event in an append-only log. A read model is the current row or balance, folded from those events in order.
+
+## Benefits for scaling, high load, and throughput
+- Append-only writes leave old events unlocked.
+- Reads use separate read models and replicas.
+- Slow work can run in a background job.
+- A new read model is a replay of stored history.
+
+## How rails-ledger uses each benefit
+- A saved `DomainEvent` cannot be updated or deleted. A correction is a new event (`entry.reversed`). The request still writes the primary SQLite file.
+- Pages read primary rows. `Account#balance_cents` sums entries through `AccountBalanceCache`. `ledger:balance` folds `account.deposited` and `account.withdrawn`; no command appends those. `events:replay_new` copies events after `last_event_id` onto one replica. Pages do not read it. LiteFS or a second subscriber is later.
+- `UpdateUserRecord`, `UpdateAccountRecord`, `UpdateEntryRecord`, and `CreateBalanceSnapshot` run in the request. `AccountPageRefreshJob` refreshes the open account page.
+- `events:replay_all` rebuilds the replica from the first event (`ReplayAllEvents`).
+
+## Trade-offs
+The replica lags until `events:replay_new` or `events:replay_all`. `replication:verify` prints `Replica matches primary` or lists mismatches and exits non-zero.
+
 Events are appended to `domain_events` and are not updated or deleted. A correction is a new event. Each user's account stream has its own sequence. `AccountBalanceProjection` rebuilds that stream's balance by folding the events. `AccountBalanceCheckpoint` stores the balance and the last sequence it applied, for that user. The next read starts from that snapshot and applies only newer events.
 
 Appending an event publishes `domain_event.published`. For an account stream, the handler calls `AccountBalanceCheckpoint#persist_if_due`. That records a snapshot when events since the last snapshot reach `SNAPSHOT_BATCH_SIZE` (500), which bounds replay cost per read without snapshotting on every write. It also records when the latest snapshot is at least `SNAPSHOT_INTERVAL` (1 hour) old and a newer event exists, so a quiet stream does not go stale. There is no scheduler. The manual snapshot task still records one on demand. A user stream does not record an account snapshot.

@@ -244,4 +244,4 @@ The shared layout is `max-w-7xl` so the entries table can spread out, and the en
 
 ## 2026-12-04
 
-Added [Event sourcing](event-sourcing.md). The feature note lists the pieces. This note says what the pattern is and which scaling benefits the code uses today: an append-only `domain_events` log, projections that run in the request, one replica filled by `events:replay_new` and rebuilt by `events:replay_all`, and `replication:verify` for lag. Projections in background jobs, and further replicas, are marked as later because the app does not do them yet.
+Added a scaling section to [Domain events](features/event-sourcing.md): append-only `domain_events`, inline projections, one replica via `events:replay_new` and `events:replay_all`, and `replication:verify`. Further replicas and projection jobs are later.
