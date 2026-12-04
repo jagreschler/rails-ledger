@@ -1,9 +1,5 @@
-class Api::DomainEventsController < ApplicationController
-  allow_unauthenticated_access
-
+class Api::DomainEventsController < Api::ApiController
   PAGE_SIZE = 500
-
-  before_action :require_events_api_token
 
   def index
     page = DomainEventPage.new(
@@ -17,26 +13,6 @@ class Api::DomainEventsController < ApplicationController
   end
 
   private
-    def require_events_api_token
-      if token_matches?
-        return
-      end
-
-      no_store
-      head :unauthorized
-    end
-
-    def token_matches?
-      expected_token = ENV["EVENTS_API_TOKEN"]
-      if expected_token.blank?
-        return false
-      end
-
-      authenticate_with_http_token do |provided_token, _options|
-        ActiveSupport::SecurityUtils.secure_compare(provided_token, expected_token)
-      end
-    end
-
     def parse_page_number
       raw_page = params[:page].to_i
       if raw_page < 1
