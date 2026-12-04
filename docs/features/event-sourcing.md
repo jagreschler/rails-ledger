@@ -7,12 +7,14 @@ Each change is an event in an append-only log. A read model is the current row o
 
 ## Benefits for scaling, high load, and throughput
 - Append-only writes leave old events unlocked.
+- A stored event, or a closed range of a stream, never changes, so an HTTP cache or a CDN can keep that response forever.
 - Reads use separate read models and replicas.
 - Slow work can run in a background job.
 - A new read model is a replay of stored history.
 
 ## How rails-ledger uses each benefit
 - A saved `DomainEvent` cannot be updated or deleted. A correction is a new event (`entry.reversed`). The request still writes the primary SQLite file.
+- Not yet. No route reads events. The planned prod-to-QA events JSON API could serve one event, or a sequence range that stops before the stream head, with long Cache-Control headers.
 - Pages read primary rows. `Account#balance_cents` sums entries through `AccountBalanceCache`. `ledger:balance` folds `account.deposited` and `account.withdrawn`; no command appends those. `events:replay_new` copies events after `last_event_id` onto one replica. Pages do not read it. LiteFS or a second subscriber is later.
 - `UpdateUserRecord`, `UpdateAccountRecord`, `UpdateEntryRecord`, and `CreateBalanceSnapshot` run in the request. `AccountPageRefreshJob` refreshes the open account page.
 - `events:replay_all` rebuilds the replica from the first event (`ReplayAllEvents`).
