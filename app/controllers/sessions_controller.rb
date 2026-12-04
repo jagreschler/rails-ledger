@@ -1,6 +1,6 @@
 class SessionsController < ApplicationController
-  allow_unauthenticated_access only: %i[ new create ]
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Try again later." }
+  allow_unauthenticated_access only: %i[ new create sign_in_as_guest ]
+  rate_limit to: 10, within: 3.minutes, only: %i[ create sign_in_as_guest ], with: -> { redirect_to new_session_path, alert: "Try again later." }
 
   def new
   end
@@ -12,6 +12,12 @@ class SessionsController < ApplicationController
     else
       redirect_to new_session_path, alert: "Try another email address or password."
     end
+  end
+
+  def sign_in_as_guest
+    guest_user = Users::FindOrCreateGuestUser.call
+    start_new_session_for guest_user
+    redirect_to after_authentication_url
   end
 
   def destroy

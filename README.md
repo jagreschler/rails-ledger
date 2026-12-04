@@ -24,7 +24,9 @@ bin/dev
 
 The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, and entries are still updated in the request.
 
-There is no sign-up page. Create a login in the console:
+There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
+
+Create a personal login in the console:
 
 ```sh
 bin/rails console
