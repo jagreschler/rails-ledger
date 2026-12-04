@@ -1,6 +1,6 @@
 require "test_helper"
 
-class DomainEventScrubberTest < ActiveSupport::TestCase
+class ScrubbedDomainEventSerializerTest < ActiveSupport::TestCase
   test "one user keeps the same fake email on later events" do
     user = Users::CreateUser.call(email_address: "first.real@example.com", password: "real-secret")
     Users::ChangeUserEmail.call(user: user, email_address: "second.real@example.com")
@@ -10,9 +10,9 @@ class DomainEventScrubberTest < ActiveSupport::TestCase
     email_event = DomainEvent.find_by!(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_EMAIL_CHANGED)
     password_event = DomainEvent.find_by!(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_PASSWORD_CHANGED)
 
-    created_payload = DomainEventScrubber.new(created_event).scrub_payload
-    email_payload = DomainEventScrubber.new(email_event).scrub_payload
-    password_payload = DomainEventScrubber.new(password_event).scrub_payload
+    created_payload = ScrubbedDomainEventSerializer.new(created_event).scrub_payload
+    email_payload = ScrubbedDomainEventSerializer.new(email_event).scrub_payload
+    password_payload = ScrubbedDomainEventSerializer.new(password_event).scrub_payload
 
     fake_email = "user-#{user.id}@example.com"
     assert_equal fake_email, created_payload["email_address"]
@@ -26,8 +26,8 @@ class DomainEventScrubberTest < ActiveSupport::TestCase
   test "two scrubs share one fixed digest that signs in with the fake password" do
     user = Users::CreateUser.call(email_address: "stable.person@example.com", password: "real-secret")
     created_event = DomainEvent.find_by!(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
-    first_scrub = DomainEventScrubber.new(created_event).scrub_payload
-    second_scrub = DomainEventScrubber.new(created_event).scrub_payload
+    first_scrub = ScrubbedDomainEventSerializer.new(created_event).scrub_payload
+    second_scrub = ScrubbedDomainEventSerializer.new(created_event).scrub_payload
 
     assert_equal first_scrub["password_digest"], second_scrub["password_digest"]
     assert_equal "$2a$12$ZvBc5TSj4Ct3x6PrPTwjB.xeM5vfYbQ7Tuvs3c/AlZTGEFKhwKgTC", first_scrub["password_digest"]
@@ -40,7 +40,7 @@ class DomainEventScrubberTest < ActiveSupport::TestCase
     password = "real-secret"
     user = Users::CreateUser.call(email_address: "secret.person@example.com", password: password)
     created_event = DomainEvent.find_by!(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
-    payload = DomainEventScrubber.new(created_event).scrub_payload
+    payload = ScrubbedDomainEventSerializer.new(created_event).scrub_payload
 
     candidate = User.new(password_digest: payload["password_digest"])
     assert candidate.authenticate(GenerateFakeData::PASSWORD)

@@ -25,8 +25,8 @@ class Api::DomainEventsController < Api::ApiController
     def serialize_events(domain_events)
       serialized_events = []
       domain_events.each do |domain_event|
-        scrubber = DomainEventScrubber.new(domain_event)
-        serialized_events << scrubber.serialize
+        serializer = ScrubbedDomainEventSerializer.new(domain_event)
+        serialized_events << serializer.serialize
       end
       serialized_events
     end

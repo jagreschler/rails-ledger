@@ -1,4 +1,4 @@
-class DomainEventScrubber
+class ScrubbedDomainEventSerializer
   FAKE_PASSWORD_DIGEST = "$2a$12$ZvBc5TSj4Ct3x6PrPTwjB.xeM5vfYbQ7Tuvs3c/AlZTGEFKhwKgTC".freeze
 
   def initialize(domain_event)
