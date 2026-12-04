@@ -241,3 +241,7 @@ The entries scroll box reserves scrollbar space so the scrollbar does not clip t
 ## 2026-12-02
 
 The shared layout is `max-w-7xl` so the entries table can spread out, and the entry form stays `max-w-3xl` so its fields stay a comfortable width.
+
+## 2026-12-04
+
+Replica sync moved off the request and into Solid Queue. Publishing a domain event calls `EnqueueReplicaSync`, which only enqueues `ReplicaSyncJob`. The job calls `ReplayNewEvents` for `read_replica` after the publishing transaction commits, so the worker sees the new event. `limits_concurrency` allows one `read_replica` sync at a time, and a second job waits, so two workers cannot race the bookmark. The sync still applies only events after the stored id, so a repeated job changes nothing. Primary projections stay inline (`UpdateUserRecord`, `UpdateAccountRecord`, `UpdateEntryRecord`). Pages read the primary, so a rename or close is visible on the redirect. Moving those to jobs would show the previous row. Development uses the same Solid Queue adapter as production. `bin/jobs` runs the worker, and `bin/dev` starts it with the app. The test suite keeps the test queue adapter.
