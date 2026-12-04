@@ -4,23 +4,25 @@ Sample ledger app using Ruby on Rails
 
 ## Setup and server
 
-Install gems and prepare both databases. Add `--skip-server` to stop before the server starts.
+Install gems and prepare the databases. Add `--skip-server` to stop before the server starts.
 
 ```sh
 bin/setup
 ```
 
-`bin/setup` runs `bin/rails db:prepare`. That creates the primary database and the replica database.
+`bin/setup` runs `bin/rails db:prepare`. That creates the primary database, the replica database, and the Solid Queue database.
 
-In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `ReplayNewEvents` writes `users` and `event_subscriber_positions` there.
+In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
 
-In production those files are `storage/production.sqlite3` and `storage/production_replica.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so both files are created on that volume. No extra secret is required.
+In production those files are `storage/production.sqlite3`, `storage/production_replica.sqlite3`, and `storage/production_queue.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so those files are created on that volume. No extra secret is required.
 
-Run the app locally. `bin/dev` starts Rails and the Tailwind watcher, so CSS reloads on its own. Open http://localhost:3000.
+Run the app locally. `bin/dev` starts Rails, the Tailwind watcher, and the Solid Queue worker, so CSS reloads on its own and background jobs run. Open http://localhost:3000.
 
 ```sh
 bin/dev
 ```
+
+The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, and entries are still updated in the request.
 
 There is no sign-up page. Create a login in the console:
 
@@ -46,7 +48,6 @@ The task adds a new batch every time. Emails include a random suffix, so a secon
 
 ```sh
 bin/rails fake_data:generate
-bin/rails events:replay_new
 ```
 
 `USERS`, `ACCOUNTS`, and `ENTRIES` are optional. The defaults are 3 users, 2 accounts each, and 9 entries on every account. `ENTRIES=50` or `ENTRIES=100` puts that many entries on each account.
@@ -58,7 +59,7 @@ bin/rails fake_data:generate USERS=3 ACCOUNTS=2 ENTRIES=9
 bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
 ```
 
-Then look at `storage/development_replica.sqlite3`. `events:replay_new` copies the new users, accounts, and entries onto that replica.
+Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails events:replay_new` does the same copy immediately when the worker is not running.
 
 ## Tests and lint
 
@@ -103,7 +104,14 @@ Print the balance rebuilt from that user's events. A snapshot is used when one e
 bin/rails "ledger:balance[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
-Apply new domain events onto the replica database and remember the last event id there. Run it again and it applies nothing new. Account balances are still rebuilt when read.
+Publishing a domain event enqueues `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
+
+```sh
+bin/dev
+bin/jobs
+```
+
+Apply those events immediately, without the worker:
 
 ```sh
 bin/rails events:replay_new
