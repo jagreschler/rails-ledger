@@ -6,3 +6,4 @@ This folder holds one tiny note per feature: what it does, key rules, and the ma
 - [Sign in](sign-in.md)
 - [Accounts and entries](accounts.md)
 - [Domain events](event-sourcing.md)
+- [Events API](events-api.md)

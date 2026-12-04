@@ -88,6 +88,23 @@ Check that the bump is higher than `origin/main`. A missing `VERSION` on `main` 
 bin/rails version:check
 ```
 
+## Events API
+
+`GET /api/domain_events` lists domain events in id order. Set `API_TOKEN` in the environment before starting the server. Pick a long random value, and do not commit it.
+
+```sh
+export API_TOKEN=choose-a-long-random-token
+bin/rails server
+```
+
+```sh
+curl -sS -D - -o /tmp/domain-events.json \
+  -H "Authorization: Bearer $API_TOKEN" \
+  "http://localhost:3000/api/domain_events?page=1"
+```
+
+`page` walks fixed pages of 500 events. `after` is an event id and returns the first page with a greater id. A full page sends `Cache-Control: max-age=31556952, private, immutable` and a `next_page` path. A short page sends `next_page` null and `Cache-Control: no-store`. The response is private because of the token. A shared gateway cache would need that token in its cache key. Emails in each payload are replaced with a stable fake address, and `password_digest` is replaced with one fixed digest of the fake-data password, `password`.
+
 ## Domain events
 
 `USER_ID` is the user's id. `ACCOUNT_STREAM_ID` is that user's account stream id.
