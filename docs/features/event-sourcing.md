@@ -15,12 +15,12 @@ Each change is an event in an append-only log. A read model is the current row o
 ## How rails-ledger uses each benefit
 - A saved `DomainEvent` cannot be updated or deleted. A correction is a new event (`entry.reversed`). The request still writes the primary SQLite file.
 - Not yet. No route reads events. The planned prod-to-QA events JSON API could serve one event, or a sequence range that stops before the stream head, with long Cache-Control headers.
-- Pages read primary rows. `Account#balance_cents` sums entries through `AccountBalanceCache`. `ledger:balance` folds `account.deposited` and `account.withdrawn`; no command appends those. `events:replay_new` copies events after `last_event_id` onto one replica. Pages do not read it. LiteFS or a second subscriber is later.
+- Pages read primary rows. `Account#balance_cents` sums entries through `AccountBalanceCache`. `ledger:balance` folds `account.deposited` and `account.withdrawn`; no command appends those. `ReplicaSyncJob` keeps one replica current automatically, copying events after `last_event_id`. `events:replay_new` does that same copy when the worker is not running. Pages do not read it. LiteFS or a second subscriber is later.
 - `UpdateUserRecord`, `UpdateAccountRecord`, `UpdateEntryRecord`, and `CreateBalanceSnapshot` run in the request. `AccountPageRefreshJob` refreshes the open account page.
 - `events:replay_all` rebuilds the replica from the first event (`ReplayAllEvents`).
 
 ## Trade-offs
-The replica lags until `events:replay_new` or `events:replay_all`. `replication:verify` prints `Replica matches primary` or lists mismatches and exits non-zero.
+`ReplicaSyncJob` keeps the replica current automatically. It lags when the worker is stopped, until `events:replay_new` or `events:replay_all`. `replication:verify` prints `Replica matches primary` or lists mismatches and exits non-zero.
 
 Events are appended to `domain_events` and are not updated or deleted. A correction is a new event. Each user's account stream has its own sequence. `AccountBalanceProjection` rebuilds that stream's balance by folding the events. `AccountBalanceCheckpoint` stores the balance and the last sequence it applied, for that user. The next read starts from that snapshot and applies only newer events.
 
