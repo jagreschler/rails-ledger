@@ -1,0 +1,27 @@
+# Events API
+
+`GET /api/domain_events` reads `domain_events` as JSON, ordered by id. A later QA environment can pull production events and replay them. This route only reads. It does not copy a database, and it does not run a replay.
+
+## Pages
+
+The page size is `Api::DomainEventsController::PAGE_SIZE` (500). The caller cannot set it. `page` selects that fixed slice. `after` is an event id, and the response is the first page of events with a greater id, which is how a client resumes. When `after` is present it is the cursor, and `page` is ignored. `next_page` is the path for the next request, or null when the page is short of 500.
+
+A stored event is never updated or deleted. A full page is a closed range of ids, so that response sends `Cache-Control: private, max-age=31536000, immutable`. The page also names the next page, even when that next page is still empty, so the cached body stays true after more events are appended. The short tail sends `Cache-Control: no-store` and `next_page` null. A client stops there and asks again later. The list is one query: `ORDER BY id`, a limit of 500, and either an offset or an `id` lower bound.
+
+`private` is there because the response is behind a token. A shared gateway cache would need the token in its cache key. Otherwise one caller could be served another caller's body.
+
+Martin Fowler describes the log as the record of what happened, which is why an old page does not change: [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html). Microsoft describes the same pattern of appending events and rebuilding state by replay: [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing).
+
+## Scrubbing
+
+Production payloads hold real email addresses and password digests. QA should still look like production. `DomainEventScrubber` always rewrites `email_address` to `user-<id>@example.com` for that same user, and replaces `password_digest` with the digest of `GenerateFakeData::PASSWORD` (`password`). A replayed user can sign in with that password. There is no switch to turn this off. The same user id produces the same fake address on `user.created` and on later user events.
+
+Greg Young describes anonymising a stream by replacing personal fields with stable stand-ins so the stream can still be replayed: [Anonymisation of EventStore data](https://discuss.kurrent.io/t/anonymisation-of-eventstore-data/2060).
+
+## Auth
+
+The controller skips the session login. The caller sends `Authorization: Bearer` and the value must match `ENV["EVENTS_API_TOKEN"]`. The comparison uses `ActiveSupport::SecurityUtils.secure_compare`. A missing setting or a wrong token is 401. The token is not stored in the repo.
+
+## Files
+
+`app/controllers/api/domain_events_controller.rb` reads the page and sets the cache header. `app/queries/domain_event_page.rb` loads one page. `app/serializers/domain_event_scrubber.rb` rewrites the payload. The returned fields are id, stream_id, stream_type, event_type, payload, and created_at.
