@@ -10,7 +10,7 @@ class Users::ResetGuestFakeData
   end
 
   def call
-    if guest? == false
+    if @user.guest? == false
       raise Refused, "Only the guest can reset fake data."
     end
 
@@ -21,10 +21,6 @@ class Users::ResetGuestFakeData
   end
 
   private
-    def guest?
-      @user.email_address == Users::FindOrCreateGuestUser::EMAIL_ADDRESS
-    end
-
     def close_open_accounts
       open_accounts = @user.open_accounts
       open_account_list = open_accounts.to_a

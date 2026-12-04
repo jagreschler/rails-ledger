@@ -10,4 +10,8 @@ class User < ApplicationRecord
   def open_accounts
     accounts.where(closed_at: nil)
   end
+
+  def guest?
+    email_address == Users::FindOrCreateGuestUser::EMAIL_ADDRESS
+  end
 end

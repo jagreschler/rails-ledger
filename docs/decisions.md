@@ -262,6 +262,6 @@ A guest flag column was the other option. It would need a migration, a payload f
 
 ## 2026-12-04
 
-A signed-in guest sees Reset fake data. `Users::ResetGuestFakeData` closes that guest's open accounts through `Accounts::CloseAccount`, then calls `GenerateFakeData` for the guest email. Each close appends `account.closed`. The sample appends `account.created` and `entry.created`. The accounts list reads open accounts, so the closed ones leave the page and the new sample is what remains. The rows stay. A second click closes the previous sample and records a new one, so the page stays one fresh set. Another user does not see the button, and `Users::ResetGuestFakeData::Refused` stops their post before any event.
+A signed-in guest sees Reset fake data. `Users::ResetGuestFakeData` closes that guest's open accounts through `Accounts::CloseAccount`, then calls `GenerateFakeData` for the guest email. Each close appends `account.closed`. The sample appends `account.created` and `entry.created`. The accounts list reads open accounts for every user, so a closed account leaves the page and the new sample is what remains. The rows stay. A second click closes the previous sample and records a new one, so the page stays one fresh set. Another user does not see the button, and `Users::ResetGuestFakeData::Refused` stops their post before any event.
 
 No new event type. Closing already records the end of an account, and the sample commands already build a fresh set. `GenerateFakeData` still refuses to run in production, so the reset does too.

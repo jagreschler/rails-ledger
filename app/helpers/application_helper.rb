@@ -8,11 +8,11 @@ module ApplicationHelper
   end
 
   def show_reset_fake_data_button?
-    guest_user = Current.user
-    if guest_user.nil?
+    user = Current.user
+    if user.nil?
       return false
     end
 
-    guest_user.email_address == Users::FindOrCreateGuestUser::EMAIL_ADDRESS
+    user.guest?
   end
 end
