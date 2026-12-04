@@ -6,7 +6,7 @@
 
 The page size is `Api::DomainEventsController::PAGE_SIZE` (500). The caller cannot set it. `page` selects that fixed slice. `after` is an event id, and the response is the first page of events with a greater id, which is how a client resumes. When `after` is present it is the cursor, and `page` is ignored. `next_page` is the path for the next request, or null when the page is short of 500.
 
-A stored event is never updated or deleted. A full page is a closed range of ids, so that response sends `Cache-Control: private, max-age=31536000, immutable`. The page also names the next page, even when that next page is still empty, so the cached body stays true after more events are appended. The short tail sends `Cache-Control: no-store` and `next_page` null. A client stops there and asks again later. The list is one query: `ORDER BY id`, a limit of 500, and either an offset or an `id` lower bound.
+A stored event is never updated or deleted. A full page is a closed range of ids. `expires_in 1.year, public: false, immutable: true` sends `Cache-Control: max-age=31556952, private, immutable`. The page also names the next page, even when that next page is still empty, so the cached body stays true after more events are appended. The short tail, and a 401, use `no_store` (`Cache-Control: no-store`) and the tail sends `next_page` null. A client stops there and asks again later. The list is one query: `ORDER BY id`, a limit of 500, and either an offset or an `id` lower bound.
 
 `private` is there because the response is behind a token. A shared gateway cache would need the token in its cache key. Otherwise one caller could be served another caller's body.
 
@@ -14,13 +14,13 @@ Martin Fowler describes the log as the record of what happened, which is why an 
 
 ## Scrubbing
 
-Production payloads hold real email addresses and password digests. QA should still look like production. `DomainEventScrubber` always rewrites `email_address` to `user-<id>@example.com` for that same user, and replaces `password_digest` with the digest of `GenerateFakeData::PASSWORD` (`password`). A replayed user can sign in with that password. There is no switch to turn this off. The same user id produces the same fake address on `user.created` and on later user events.
+Production payloads hold real email addresses and password digests. QA should still look like production. `DomainEventScrubber` always rewrites `email_address` to `user-<id>@example.com` for that same user, and replaces `password_digest` with one fixed digest of `GenerateFakeData::PASSWORD` (`password`). The digest does not change when the process restarts, so a cached page stays the same. A replayed user can sign in with that password. There is no switch to turn this off. The same user id produces the same fake address on `user.created` and on later user events.
 
 Greg Young describes anonymising a stream by replacing personal fields with stable stand-ins so the stream can still be replayed: [Anonymisation of EventStore data](https://discuss.kurrent.io/t/anonymisation-of-eventstore-data/2060).
 
 ## Auth
 
-The controller skips the session login. The caller sends `Authorization: Bearer` and the value must match `ENV["EVENTS_API_TOKEN"]`. The comparison uses `ActiveSupport::SecurityUtils.secure_compare`. A missing setting or a wrong token is 401. The token is not stored in the repo.
+The controller skips the session login. `authenticate_with_http_token` reads the `Authorization: Bearer` value, and `ActiveSupport::SecurityUtils.secure_compare` checks it against `ENV["EVENTS_API_TOKEN"]`. A missing setting or a wrong token is 401. The token is not stored in the repo.
 
 ## Files
 

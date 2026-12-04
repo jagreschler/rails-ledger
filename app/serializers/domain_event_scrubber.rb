@@ -1,5 +1,5 @@
 class DomainEventScrubber
-  FAKE_PASSWORD_DIGEST = BCrypt::Password.create(GenerateFakeData::PASSWORD).to_s.freeze
+  FAKE_PASSWORD_DIGEST = "$2a$12$ZvBc5TSj4Ct3x6PrPTwjB.xeM5vfYbQ7Tuvs3c/AlZTGEFKhwKgTC".freeze
 
   def initialize(domain_event)
     @domain_event = domain_event

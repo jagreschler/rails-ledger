@@ -23,6 +23,19 @@ class DomainEventScrubberTest < ActiveSupport::TestCase
     assert_not_equal created_event.payload["password_digest"], created_payload["password_digest"]
   end
 
+  test "two scrubs share one fixed digest that signs in with the fake password" do
+    user = Users::CreateUser.call(email_address: "stable.person@example.com", password: "real-secret")
+    created_event = DomainEvent.find_by!(stream_id: user.stream_id, event_type: DomainEvent::EVENT_USER_CREATED)
+    first_scrub = DomainEventScrubber.new(created_event).scrub_payload
+    second_scrub = DomainEventScrubber.new(created_event).scrub_payload
+
+    assert_equal first_scrub["password_digest"], second_scrub["password_digest"]
+    assert_equal "$2a$12$ZvBc5TSj4Ct3x6PrPTwjB.xeM5vfYbQ7Tuvs3c/AlZTGEFKhwKgTC", first_scrub["password_digest"]
+
+    candidate = User.new(password_digest: first_scrub["password_digest"])
+    assert candidate.authenticate(GenerateFakeData::PASSWORD)
+  end
+
   test "the scrubbed digest signs in with the fake-data password" do
     password = "real-secret"
     user = Users::CreateUser.call(email_address: "secret.person@example.com", password: password)

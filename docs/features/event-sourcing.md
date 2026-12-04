@@ -14,7 +14,7 @@ Each change is an event in an append-only log. A read model is the current row o
 
 ## How rails-ledger uses each benefit
 - A saved `DomainEvent` cannot be updated or deleted. A correction is a new event (`entry.reversed`). The request still writes the primary SQLite file.
-- `GET /api/domain_events` reads a fixed page of events. A full page is a closed range, so it sends `Cache-Control: private, max-age=31536000, immutable`. The short tail sends `no-store`. See [Events API](events-api.md).
+- `GET /api/domain_events` reads a fixed page of events. A full page is a closed range, so `expires_in 1.year, public: false, immutable: true` sends `Cache-Control: max-age=31556952, private, immutable`. The short tail sends `no-store`. See [Events API](events-api.md).
 - Pages read primary rows. `Account#balance_cents` sums entries through `AccountBalanceCache`. `ledger:balance` folds `account.deposited` and `account.withdrawn`; no command appends those. `ReplicaSyncJob` keeps one replica current automatically, copying events after `last_event_id`. `events:replay_new` does that same copy when the worker is not running. Pages do not read it. LiteFS or a second subscriber is later.
 - `UpdateUserRecord`, `UpdateAccountRecord`, `UpdateEntryRecord`, and `CreateBalanceSnapshot` run in the request. `AccountPageRefreshJob` refreshes the open account page.
 - `events:replay_all` rebuilds the replica from the first event (`ReplayAllEvents`).

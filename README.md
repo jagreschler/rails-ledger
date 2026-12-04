@@ -103,7 +103,7 @@ curl -sS -D - -o /tmp/domain-events.json \
   "http://localhost:3000/api/domain_events?page=1"
 ```
 
-`page` walks fixed pages of 500 events. `after` is an event id and returns the first page with a greater id. A full page sends `Cache-Control: private, max-age=31536000, immutable` and a `next_page` path. A short page sends `next_page` null and `Cache-Control: no-store`. The response is private because of the token. A shared gateway cache would need that token in its cache key. Emails in each payload are replaced with a stable fake address, and `password_digest` is replaced with the digest of the fake-data password, `password`.
+`page` walks fixed pages of 500 events. `after` is an event id and returns the first page with a greater id. A full page sends `Cache-Control: max-age=31556952, private, immutable` and a `next_page` path. A short page sends `next_page` null and `Cache-Control: no-store`. The response is private because of the token. A shared gateway cache would need that token in its cache key. Emails in each payload are replaced with a stable fake address, and `password_digest` is replaced with one fixed digest of the fake-data password, `password`.
 
 ## Domain events
 

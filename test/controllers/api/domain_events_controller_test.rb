@@ -1,9 +1,7 @@
 require "test_helper"
 
 module Api
-end
-
-class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
+  class DomainEventsControllerTest < ActionDispatch::IntegrationTest
   EVENTS_API_TOKEN_FOR_TEST = "test-events-token"
 
   setup do
@@ -18,10 +16,12 @@ class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
   test "a request without the events token is unauthorized" do
     get api_domain_events_path
     assert_response :unauthorized
+    assert_equal "no-store", response.headers["Cache-Control"]
 
     sign_in_as(users(:one))
     get api_domain_events_path
     assert_response :unauthorized
+    assert_equal "no-store", response.headers["Cache-Control"]
   end
 
   test "a request with the wrong token is unauthorized" do
@@ -53,7 +53,7 @@ class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal page_size, page_one_ids.size
     assert_equal page_one_ids.sort, page_one_ids
     assert_equal api_domain_events_path(page: 2), page_one["next_page"]
-    assert_equal "private, max-age=31536000, immutable", response.headers["Cache-Control"]
+    assert_equal "max-age=31556952, private, immutable", response.headers["Cache-Control"]
 
     get api_domain_events_path(page: 2), headers: authorization_header
     assert_response :success
@@ -63,7 +63,7 @@ class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal page_size, page_two_ids.size
     assert_operator page_two_ids.first, :>, page_one_ids.last
     assert_equal api_domain_events_path(page: 3), page_two["next_page"]
-    assert_equal "private, max-age=31536000, immutable", response.headers["Cache-Control"]
+    assert_equal "max-age=31556952, private, immutable", response.headers["Cache-Control"]
 
     get api_domain_events_path(page: 3), headers: authorization_header
     assert_response :success
@@ -80,7 +80,7 @@ class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal page_two_ids, resumed_ids
     assert_equal api_domain_events_path(after: page_two_ids.last), resumed["next_page"]
-    assert_equal "private, max-age=31536000, immutable", response.headers["Cache-Control"]
+    assert_equal "max-age=31556952, private, immutable", response.headers["Cache-Control"]
   end
 
   test "a full page keeps its next page when nothing follows yet" do
@@ -94,7 +94,7 @@ class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal page_size, body["domain_events"].size
     assert_equal api_domain_events_path(page: 2), body["next_page"]
-    assert_equal "private, max-age=31536000, immutable", response.headers["Cache-Control"]
+    assert_equal "max-age=31556952, private, immutable", response.headers["Cache-Control"]
 
     get api_domain_events_path(page: 2), headers: authorization_header
     assert_response :success
@@ -185,4 +185,5 @@ class Api::DomainEventsControllerTest < ActionDispatch::IntegrationTest
       end
       DomainEvent.insert_all!(rows)
     end
+  end
 end
