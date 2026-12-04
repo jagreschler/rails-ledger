@@ -241,3 +241,7 @@ The entries scroll box reserves scrollbar space so the scrollbar does not clip t
 ## 2026-12-02
 
 The shared layout is `max-w-7xl` so the entries table can spread out, and the entry form stays `max-w-3xl` so its fields stay a comfortable width.
+
+## 2026-12-04
+
+Added [Event sourcing](event-sourcing.md). The feature note lists the pieces. This note says what the pattern is and which scaling benefits the code uses today: an append-only `domain_events` log, projections that run in the request, one replica filled by `events:replay_new` and rebuilt by `events:replay_all`, and `replication:verify` for lag. Projections in background jobs, and further replicas, are marked as later because the app does not do them yet.
