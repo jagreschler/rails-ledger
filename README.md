@@ -26,6 +26,8 @@ The worker is `bin/jobs`. Use that when the web server is already running and yo
 
 There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
 
+When that guest is signed in, Reset fake data puts their ledger back to a fresh sample. `Users::ResetGuestFakeData.call(user:)` closes each open account with `Accounts::CloseAccount`, then `GenerateFakeData` adds the default accounts and entries for that email. Closed accounts stay stored and drop off the accounts list. A post from anyone else is refused. `GenerateFakeData` still refuses to run in production, so this reset does too.
+
 Create a personal login in the console:
 
 ```sh

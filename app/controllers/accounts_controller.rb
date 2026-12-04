@@ -23,7 +23,7 @@ class AccountsController < ApplicationController
 
   private
     def user_accounts
-      Current.user.accounts
+      Current.user.open_accounts
     end
 
     def find_account

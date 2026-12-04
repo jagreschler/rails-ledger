@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   resource :session do
     post :guest, action: :sign_in_as_guest
   end
+  resource :guest_fake_data, only: :create
   resources :passwords, param: :token
   namespace :api, defaults: { format: :json } do
     resources :domain_events, only: [ :index ]

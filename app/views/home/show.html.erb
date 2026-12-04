@@ -1,3 +1,10 @@
+<% if show_alert? %>
+  <div class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-md"><%= flash[:alert] %></div>
+<% end %>
+<% if show_notice? %>
+  <div class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md"><%= flash[:notice] %></div>
+<% end %>
+
 <h1 class="font-bold text-4xl">Rails Ledger</h1>
 
 <p class="my-5">

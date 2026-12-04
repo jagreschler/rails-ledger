@@ -6,4 +6,8 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(email_address) { email_address.strip.downcase }
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  def open_accounts
+    accounts.where(closed_at: nil)
+  end
 end
