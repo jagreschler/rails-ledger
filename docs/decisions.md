@@ -259,3 +259,9 @@ Real `password_digest` values never leave production. A bcrypt digest can be cra
 The sign-in page has a Try as guest button. It signs the visitor in as one shared guest so anyone can try the app without signing up. The guest is a normal user with the reserved email `guest@example.com`. `Users::FindOrCreateGuestUser` finds that user, or creates them through `Users::CreateUser` when the email is missing. The first visit appends one `user.created` event, so a fresh database works. A later visit finds the same email and appends nothing. The password is `GenerateFakeData::PASSWORD`, the sample password fake data already uses. Fake-data emails include a random suffix, so they cannot be the stable shared account. The address stays on `example.com`, the same domain as those sample users.
 
 A guest flag column was the other option. It would need a migration, a payload field, and projection changes on the primary and the replica. Email is already unique, so one lookup is enough. There is no Google sign-in. A guest-only reset of sample data is a later change.
+
+## 2026-12-04
+
+A signed-in guest sees Reset fake data. `Users::ResetGuestFakeData` closes that guest's open accounts through `Accounts::CloseAccount`, then calls `GenerateFakeData` for the guest email. Each close appends `account.closed`. The sample appends `account.created` and `entry.created`. The accounts list reads open accounts for every user, so a closed account leaves the page and the new sample is what remains. The rows stay. A second click closes the previous sample and records a new one, so the page stays one fresh set. Another user does not see the button, and `Users::ResetGuestFakeData::Refused` stops their post before any event.
+
+No new event type. Closing already records the end of an account, and the sample commands already build a fresh set. `GenerateFakeData` still refuses to run in production, so the reset does too.

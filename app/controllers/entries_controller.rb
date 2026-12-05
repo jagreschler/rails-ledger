@@ -31,7 +31,7 @@ class EntriesController < ApplicationController
 
   private
     def find_account
-      accounts = Current.user.accounts
+      accounts = Current.user.open_accounts
       accounts.find(params[:account_id])
     end
 
