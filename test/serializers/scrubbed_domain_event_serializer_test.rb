@@ -33,7 +33,7 @@ class ScrubbedDomainEventSerializerTest < ActiveSupport::TestCase
     assert_equal "$2a$12$ZvBc5TSj4Ct3x6PrPTwjB.xeM5vfYbQ7Tuvs3c/AlZTGEFKhwKgTC", first_scrub["password_digest"]
 
     candidate = User.new(password_digest: first_scrub["password_digest"])
-    assert candidate.authenticate(GenerateFakeData::PASSWORD)
+    assert candidate.authenticate(FakeData::GenerateFakeData::PASSWORD)
   end
 
   test "the scrubbed digest signs in with the fake-data password" do
@@ -43,7 +43,7 @@ class ScrubbedDomainEventSerializerTest < ActiveSupport::TestCase
     payload = ScrubbedDomainEventSerializer.new(created_event).scrub_payload
 
     candidate = User.new(password_digest: payload["password_digest"])
-    assert candidate.authenticate(GenerateFakeData::PASSWORD)
+    assert candidate.authenticate(FakeData::GenerateFakeData::PASSWORD)
     assert_equal false, candidate.authenticate(password)
   end
 end

@@ -30,11 +30,11 @@ class Users::ResetGuestFakeData
     end
 
     def generate_replacement
-      GenerateFakeData.call(
+      FakeData::GenerateFakeData.call(
         user_count: 1,
-        account_count: GenerateFakeData::DEFAULT_ACCOUNT_COUNT,
+        account_count: FakeData::GenerateFakeData::DEFAULT_ACCOUNT_COUNT,
         email_address: @user.email_address,
-        entry_count: GenerateFakeData::DEFAULT_ENTRY_COUNT
+        entry_count: FakeData::GenerateFakeData::DEFAULT_ENTRY_COUNT
       )
     end
 end

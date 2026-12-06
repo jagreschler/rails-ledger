@@ -1,4 +1,4 @@
-class GenerateFakeData
+class FakeData::GenerateFakeData
   PASSWORD = "password"
   DEFAULT_USER_COUNT = 3
   DEFAULT_ACCOUNT_COUNT = 2
@@ -35,7 +35,7 @@ class GenerateFakeData
 
   def call
     if @environment.production?
-      raise "GenerateFakeData refuses to run in production"
+      raise "FakeData::GenerateFakeData refuses to run in production"
     end
 
     users = collect_users
@@ -75,7 +75,7 @@ class GenerateFakeData
     def find_user
       user = User.find_by(email_address: @email_address)
       if user.nil?
-        raise "GenerateFakeData could not find a user with email address #{@email_address}"
+        raise "FakeData::GenerateFakeData could not find a user with email address #{@email_address}"
       end
 
       user

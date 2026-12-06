@@ -16,7 +16,7 @@ class ResetFakeDataTest < ActionDispatch::IntegrationTest
     assert_redirected_to accounts_path
     follow_redirect!
     assert_response :success
-    assert_select "a", text: /\AChecking \(\d+\)\z/, count: GenerateFakeData::DEFAULT_ACCOUNT_COUNT
+    assert_select "a", text: /\AChecking \(\d+\)\z/, count: FakeData::GenerateFakeData::DEFAULT_ACCOUNT_COUNT
     assert_select "a", text: /Old checking/, count: 0
 
     session_record = Session.last
@@ -28,17 +28,17 @@ class ResetFakeDataTest < ActionDispatch::IntegrationTest
     open_accounts = guest_user.open_accounts
     fresh_account = open_accounts.first
     get account_path(fresh_account)
-    assert_select ".entry-line", count: GenerateFakeData::DEFAULT_ENTRY_COUNT
+    assert_select ".entry-line", count: FakeData::GenerateFakeData::DEFAULT_ENTRY_COUNT
     assert_select ".entry-description", text: "Paycheck"
 
     post guest_fake_data_path
     follow_redirect!
-    assert_select "a", text: /\AChecking \(\d+\)\z/, count: GenerateFakeData::DEFAULT_ACCOUNT_COUNT
+    assert_select "a", text: /\AChecking \(\d+\)\z/, count: FakeData::GenerateFakeData::DEFAULT_ACCOUNT_COUNT
 
     guest_user.reload
     open_accounts = guest_user.open_accounts
     open_account_count = open_accounts.count
-    assert_equal GenerateFakeData::DEFAULT_ACCOUNT_COUNT, open_account_count
+    assert_equal FakeData::GenerateFakeData::DEFAULT_ACCOUNT_COUNT, open_account_count
     old_account.reload
     assert old_account.closed_at.present?
 

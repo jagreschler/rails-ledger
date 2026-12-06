@@ -24,9 +24,9 @@ bin/dev
 
 The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, and entries are still updated in the request.
 
-There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
+There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `FakeData::GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
 
-When that guest is signed in, Reset fake data puts their ledger back to a fresh sample. `Users::ResetGuestFakeData.call(user:)` closes each open account with `Accounts::CloseAccount`, then `GenerateFakeData` adds the default accounts and entries for that email. Closed accounts stay stored and drop off the accounts list. A post from anyone else is refused. `GenerateFakeData` still refuses to run in production, so this reset does too.
+When that guest is signed in, Reset fake data puts their ledger back to a fresh sample. `Users::ResetGuestFakeData.call(user:)` closes each open account with `Accounts::CloseAccount`, then `FakeData::GenerateFakeData` adds the default accounts and entries for that email. Closed accounts stay stored and drop off the accounts list. A post from anyone else is refused. `FakeData::GenerateFakeData` still refuses to run in production, so this reset does too.
 
 Create a personal login in the console:
 
@@ -44,7 +44,7 @@ Create, rename, or close an account with `Accounts::CreateAccount.call(user:, na
 
 Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
 
-Simulate local data without clicking through the app. `GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
+Simulate local data without clicking through the app. `FakeData::GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
 
 Each account gets nine entries by default. A short list of deposits and withdrawals is repeated until that count is filled. The default run is 3 users and 2 accounts, which is 54 entries. Those entries are not reversals, so `reversal_of_stream_id` and `reversal_initiated_at` stay empty. Entries have no date of their own. `created_at` is the time the command recorded them.
 
