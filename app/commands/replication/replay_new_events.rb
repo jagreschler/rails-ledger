@@ -1,4 +1,4 @@
-class ReplayNewEvents
+class Replication::ReplayNewEvents
   def self.call(name:)
     new(name: name).call
   end

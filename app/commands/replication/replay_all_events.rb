@@ -1,4 +1,4 @@
-class ReplayAllEvents
+class Replication::ReplayAllEvents
   def self.call(name:)
     new(name: name).call
   end
@@ -15,6 +15,6 @@ class ReplayAllEvents
     if position.present?
       position.destroy!
     end
-    ReplayNewEvents.call(name: @name)
+    Replication::ReplayNewEvents.call(name: @name)
   end
 end

@@ -8,6 +8,6 @@ class ReplicaSyncJob < ApplicationJob
   self.enqueue_after_transaction_commit = true
 
   def perform
-    ReplayNewEvents.call(name: SUBSCRIBER_NAME)
+    Replication::ReplayNewEvents.call(name: SUBSCRIBER_NAME)
   end
 end

@@ -1,7 +1,7 @@
 namespace :replication do
   desc "Compare primary users, accounts, and entries to the replica"
   task verify: :environment do
-    mismatches = VerifyReplication.call
+    mismatches = Replication::VerifyReplication.call
     if mismatches.empty?
       puts "Replica matches primary"
     else

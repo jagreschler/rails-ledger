@@ -16,8 +16,8 @@ class ReplayAllEventsTest < ActiveSupport::TestCase
       stream_id: "stale-stream"
     )
 
-    ReplayAllEvents.call(name: "full_replay")
+    Replication::ReplayAllEvents.call(name: "full_replay")
 
-    assert_equal [], VerifyReplication.call
+    assert_equal [], Replication::VerifyReplication.call
   end
 end

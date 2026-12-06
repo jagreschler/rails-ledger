@@ -12,7 +12,7 @@ bin/setup
 
 `bin/setup` runs `bin/rails db:prepare`. That creates the primary database, the replica database, and the Solid Queue database.
 
-In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
+In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `Replication::ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
 
 In production those files are `storage/production.sqlite3`, `storage/production_replica.sqlite3`, and `storage/production_queue.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so those files are created on that volume. No extra secret is required.
 
@@ -138,13 +138,13 @@ Apply those events immediately, without the worker:
 bin/rails events:replay_new
 ```
 
-Rebuild the replica from the first event. `ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `ReplayNewEvents` applies every domain event.
+Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
 
 ```sh
 bin/rails events:replay_all
 ```
 
-Check that those replica rows still match the primary. `VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
+Check that those replica rows still match the primary. `Replication::VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
 
 ```sh
 bin/rails replication:verify
