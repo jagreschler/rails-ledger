@@ -265,3 +265,9 @@ A guest flag column was the other option. It would need a migration, a payload f
 A signed-in guest sees Reset fake data. `Users::ResetGuestFakeData` closes that guest's open accounts through `Accounts::CloseAccount`, then calls `GenerateFakeData` for the guest email. Each close appends `account.closed`. The sample appends `account.created` and `entry.created`. The accounts list reads open accounts for every user, so a closed account leaves the page and the new sample is what remains. The rows stay. A second click closes the previous sample and records a new one, so the page stays one fresh set. Another user does not see the button, and `Users::ResetGuestFakeData::Refused` stops their post before any event.
 
 No new event type. Closing already records the end of an account, and the sample commands already build a fresh set. `GenerateFakeData` still refuses to run in production, so the reset does too.
+
+## 2026-12-06
+
+Commands sit in a subfolder named for what they act on. Replication commands are `Replication::ReplayAllEvents`, `Replication::ReplayNewEvents`, and `Replication::VerifyReplication` in `app/commands/replication/`. Sample rows are `FakeData::GenerateFakeData` in `app/commands/fake_data/`. The class line in each file is the full name, same as `Accounts::CreateAccount`. There is no alias for the old top-level names. An earlier note left replay at the top of `app/commands/` because it applies every stream. These folders name the job: copying events onto the replica, or building sample rows.
+
+The features map is `docs/features.md`. The notes stay in `docs/features/`, one per feature. That file is the only map.
