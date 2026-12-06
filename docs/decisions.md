@@ -266,7 +266,7 @@ A signed-in guest sees Reset fake data. `Users::ResetGuestFakeData` closes that 
 
 No new event type. Closing already records the end of an account, and the sample commands already build a fresh set. `GenerateFakeData` still refuses to run in production, so the reset does too.
 
-## 2026-12-06
+## 2026-12-05
 
 Commands sit in a subfolder named for what they act on. Replication commands are `Replication::ReplayAllEvents`, `Replication::ReplayNewEvents`, and `Replication::VerifyReplication` in `app/commands/replication/`. Sample rows are `FakeData::GenerateFakeData` in `app/commands/fake_data/`. The class line in each file is the full name, same as `Accounts::CreateAccount`. There is no alias for the old top-level names. An earlier note left replay at the top of `app/commands/` because it applies every stream. These folders name the job: copying events onto the replica, or building sample rows.
 
