@@ -63,7 +63,7 @@ bin/rails fake_data:generate USERS=3 ACCOUNTS=2 ENTRIES=9
 bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
 ```
 
-Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails events:replay_new` does the same copy immediately when the worker is not running.
+Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
 
 ## Tests and lint
 
@@ -135,13 +135,13 @@ bin/jobs
 Apply those events immediately, without the worker:
 
 ```sh
-bin/rails events:replay_new
+bin/rails replication:replay_new
 ```
 
 Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
 
 ```sh
-bin/rails events:replay_all
+bin/rails replication:replay_all
 ```
 
 Check that those replica rows still match the primary. `Replication::VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
