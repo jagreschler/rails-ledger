@@ -169,7 +169,7 @@ module Api
     assert listed["created_at"].present?
 
     candidate = User.new(password_digest: listed["payload"]["password_digest"])
-    assert candidate.authenticate(GenerateFakeData::PASSWORD)
+    assert candidate.authenticate(FakeData::GenerateFakeData::PASSWORD)
     assert_equal false, candidate.authenticate(password)
   end
 

@@ -12,7 +12,7 @@ bin/setup
 
 `bin/setup` runs `bin/rails db:prepare`. That creates the primary database, the replica database, and the Solid Queue database.
 
-In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
+In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `Replication::ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
 
 In production those files are `storage/production.sqlite3`, `storage/production_replica.sqlite3`, and `storage/production_queue.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so those files are created on that volume. No extra secret is required.
 
@@ -24,9 +24,9 @@ bin/dev
 
 The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, and entries are still updated in the request.
 
-There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
+There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `FakeData::GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
 
-When that guest is signed in, Reset fake data puts their ledger back to a fresh sample. `Users::ResetGuestFakeData.call(user:)` closes each open account with `Accounts::CloseAccount`, then `GenerateFakeData` adds the default accounts and entries for that email. Closed accounts stay stored and drop off the accounts list. A post from anyone else is refused. `GenerateFakeData` still refuses to run in production, so this reset does too.
+When that guest is signed in, Reset fake data puts their ledger back to a fresh sample. `Users::ResetGuestFakeData.call(user:)` closes each open account with `Accounts::CloseAccount`, then `FakeData::GenerateFakeData` adds the default accounts and entries for that email. Closed accounts stay stored and drop off the accounts list. A post from anyone else is refused. `FakeData::GenerateFakeData` still refuses to run in production, so this reset does too.
 
 Create a personal login in the console:
 
@@ -44,7 +44,7 @@ Create, rename, or close an account with `Accounts::CreateAccount.call(user:, na
 
 Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
 
-Simulate local data without clicking through the app. `GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
+Simulate local data without clicking through the app. `FakeData::GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
 
 Each account gets nine entries by default. A short list of deposits and withdrawals is repeated until that count is filled. The default run is 3 users and 2 accounts, which is 54 entries. Those entries are not reversals, so `reversal_of_stream_id` and `reversal_initiated_at` stay empty. Entries have no date of their own. `created_at` is the time the command recorded them.
 
@@ -63,7 +63,7 @@ bin/rails fake_data:generate USERS=3 ACCOUNTS=2 ENTRIES=9
 bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
 ```
 
-Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails events:replay_new` does the same copy immediately when the worker is not running.
+Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
 
 ## Tests and lint
 
@@ -135,16 +135,16 @@ bin/jobs
 Apply those events immediately, without the worker:
 
 ```sh
-bin/rails events:replay_new
+bin/rails replication:replay_new
 ```
 
-Rebuild the replica from the first event. `ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `ReplayNewEvents` applies every domain event.
+Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
 
 ```sh
-bin/rails events:replay_all
+bin/rails replication:replay_all
 ```
 
-Check that those replica rows still match the primary. `VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
+Check that those replica rows still match the primary. `Replication::VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
 
 ```sh
 bin/rails replication:verify

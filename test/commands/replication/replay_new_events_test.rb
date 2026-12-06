@@ -16,7 +16,7 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     )
     EventSubscriberPosition.create!(name: "read_replica", last_event_id: earlier_event.id)
 
-    ReplayNewEvents.call(name: "read_replica")
+    Replication::ReplayNewEvents.call(name: "read_replica")
 
     assert_nil User.find_by(email_address: "already@example.com")
     assert_nil User.find_by(email_address: "later@example.com")
@@ -34,13 +34,13 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
       created_at: Time.zone.parse("2026-11-30 10:00:00")
     )
 
-    ReplayNewEvents.call(name: "read_replica")
+    Replication::ReplayNewEvents.call(name: "read_replica")
     user = ReplicaUser.find_by!(email_address: "once@example.com")
     user.update_columns(email_address: "edited@example.com")
     position = EventSubscriberPosition.find_by!(name: "read_replica").last_event_id
 
     assert_no_difference -> { ReplicaUser.count } do
-      ReplayNewEvents.call(name: "read_replica")
+      Replication::ReplayNewEvents.call(name: "read_replica")
     end
 
     assert_equal "edited@example.com", user.reload.email_address
@@ -65,7 +65,7 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
     )
     assert created_event.id < DomainEvent.where(stream_id: "ordered").maximum(:id)
 
-    ReplayNewEvents.call(name: "read_replica")
+    Replication::ReplayNewEvents.call(name: "read_replica")
 
     user = ReplicaUser.find_by!(stream_id: "ordered")
     assert_equal "second@example.com", user.email_address
@@ -94,7 +94,7 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
       updated_at: Time.zone.parse("2026-11-30 11:00:00")
     )
 
-    ReplayNewEvents.call(name: "read_replica")
+    Replication::ReplayNewEvents.call(name: "read_replica")
 
     account = ReplicaAccount.find_by(stream_id: "account-stream")
     assert account.present?
@@ -121,7 +121,7 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
       updated_at: Time.zone.parse("2026-11-30 12:00:00")
     )
 
-    ReplayNewEvents.call(name: "read_replica")
+    Replication::ReplayNewEvents.call(name: "read_replica")
 
     entry = ReplicaEntry.find_by(stream_id: "entry-stream")
     assert entry.present?
@@ -143,7 +143,7 @@ class ReplayNewEventsTest < ActiveSupport::TestCase
 
     error = assert_raises(RuntimeError) do
       with_failing_account_projection do
-        ReplayNewEvents.call(name: "atomic_replay")
+        Replication::ReplayNewEvents.call(name: "atomic_replay")
       end
     end
     assert_equal "projection failed", error.message

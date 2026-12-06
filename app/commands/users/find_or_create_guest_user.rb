@@ -11,6 +11,6 @@ class Users::FindOrCreateGuestUser
       return guest_user
     end
 
-    Users::CreateUser.call(email_address: EMAIL_ADDRESS, password: GenerateFakeData::PASSWORD)
+    Users::CreateUser.call(email_address: EMAIL_ADDRESS, password: FakeData::GenerateFakeData::PASSWORD)
   end
 end

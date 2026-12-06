@@ -9,8 +9,8 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     account_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ACCOUNT_CREATED).count
     entry_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
-    result = GenerateFakeData.call(user_count: 1, account_count: 2)
-    expected_entry_count = 2 * GenerateFakeData::DEFAULT_ENTRY_COUNT
+    result = FakeData::GenerateFakeData.call(user_count: 1, account_count: 2)
+    expected_entry_count = 2 * FakeData::GenerateFakeData::DEFAULT_ENTRY_COUNT
 
     assert_equal user_count + 1, User.count
     assert_equal account_count + 2, Account.count
@@ -29,16 +29,16 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     assert_equal "Checking", second_account.name
     assert_not_equal first_account.id, second_account.id
 
-    signed_in_user = User.authenticate_by(email_address: user.email_address, password: GenerateFakeData::PASSWORD)
+    signed_in_user = User.authenticate_by(email_address: user.email_address, password: FakeData::GenerateFakeData::PASSWORD)
     assert_equal user, signed_in_user
   end
 
   test "a default run records at least 50 entries and each balance matches its entries" do
     entry_event_count = DomainEvent.where(event_type: DomainEvent::EVENT_ENTRY_CREATED).count
 
-    result = GenerateFakeData.call(
-      user_count: GenerateFakeData::DEFAULT_USER_COUNT,
-      account_count: GenerateFakeData::DEFAULT_ACCOUNT_COUNT
+    result = FakeData::GenerateFakeData.call(
+      user_count: FakeData::GenerateFakeData::DEFAULT_USER_COUNT,
+      account_count: FakeData::GenerateFakeData::DEFAULT_ACCOUNT_COUNT
     )
 
     entries = result.entries
@@ -72,9 +72,9 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     account_count = Account.where(user_id: user.id).count
     entry_count = Entry.count
     added_account_count = 2
-    expected_entry_count = added_account_count * GenerateFakeData::DEFAULT_ENTRY_COUNT
+    expected_entry_count = added_account_count * FakeData::GenerateFakeData::DEFAULT_ENTRY_COUNT
 
-    result = GenerateFakeData.call(
+    result = FakeData::GenerateFakeData.call(
       user_count: 3,
       account_count: added_account_count,
       email_address: user.email_address
@@ -107,7 +107,7 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     entry_count = 50
     account_count = 2
 
-    result = GenerateFakeData.call(
+    result = FakeData::GenerateFakeData.call(
       user_count: 1,
       account_count: account_count,
       entry_count: entry_count
@@ -130,9 +130,9 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
     email_address = "missing@example.com"
 
     error = assert_raises(RuntimeError) do
-      GenerateFakeData.call(user_count: 1, account_count: 2, email_address: email_address)
+      FakeData::GenerateFakeData.call(user_count: 1, account_count: 2, email_address: email_address)
     end
-    assert_equal "GenerateFakeData could not find a user with email address #{email_address}", error.message
+    assert_equal "FakeData::GenerateFakeData could not find a user with email address #{email_address}", error.message
 
     assert_equal user_count, User.count
     assert_equal account_count, Account.count
@@ -146,9 +146,9 @@ class GenerateFakeDataTest < ActiveSupport::TestCase
 
     production = ActiveSupport::EnvironmentInquirer.new("production")
     error = assert_raises(RuntimeError) do
-      GenerateFakeData.call(user_count: 1, account_count: 2, environment: production)
+      FakeData::GenerateFakeData.call(user_count: 1, account_count: 2, environment: production)
     end
-    assert_equal "GenerateFakeData refuses to run in production", error.message
+    assert_equal "FakeData::GenerateFakeData refuses to run in production", error.message
 
     assert_equal user_count, User.count
     assert_equal account_count, Account.count
