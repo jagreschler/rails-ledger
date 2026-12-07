@@ -274,7 +274,13 @@ The features map is `docs/features.md`. The notes stay in `docs/features/`, one 
 
 ## 2026-12-06
 
-A pull request into `develop` sets `VERSION` to `0.<pull request number>.0`. CI runs `version:check_pull_request` and fails when the file is not that number, so the footer shows the real pull request. Dungeon! builds `major.<pull request>.0` when it tags and leaves `package.json` on a placeholder minor. This app reads `VERSION` for the footer and the tag, so the file has to carry the number in the pull request. A bot commit on `develop` would hide that number from review.
+This is the first release from `develop` to `main`. `VERSION` is `0.47.0` because versions follow the last merged pull request, and #47 was the last merge into `develop`. `1.0.0` is kept for the release that includes the production deploy.
+
+The merge into `main` is a regular merge commit, not a squash. A squash would replace the commits from `develop` with one new commit, so `main` would lose those original commits. The merge commit keeps them.
+
+## 2026-12-06
+
+A pull request into `develop` sets `VERSION` to `0.<pull request number>.0`. CI runs `version:check_pull_request` and fails when the file is not that number, so the footer shows the real pull request. Dungeon! builds `major.<pull request>.0` when it tags and leaves `package.json` on a placeholder minor. This app reads `VERSION` for the footer and the tag, so the file has to carry the number in the pull request. Pushing that number from CI after the pull request opened would hide it from review.
 
 Merging into `develop` runs `.github/workflows/tag-version.yml`. It reads the merge commit subject the same way Dungeon! does (a merge commit or a squash subject ending in `(#123)`), tags `v<VERSION>` on that commit, and publishes a GitHub pre-release. `PullRequestMergeCommit` reads the number. `PrereleaseNotes` takes the "What this does and why" section from the pull request body and adds the pull request link. A missing section uses the pull request title. `.github/workflows/release-on-tag.yml` publishes a release for a `v*` tag that does not already have one. The develop workflow creates the pre-release itself, so the tag workflow leaves an existing release alone and does not replace those notes.
 
