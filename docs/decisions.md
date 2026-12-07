@@ -271,3 +271,9 @@ No new event type. Closing already records the end of an account, and the sample
 Commands sit in a subfolder named for what they act on. Replication commands are `Replication::ReplayAllEvents`, `Replication::ReplayNewEvents`, and `Replication::VerifyReplication` in `app/commands/replication/`. Sample rows are `FakeData::GenerateFakeData` in `app/commands/fake_data/`. The class line in each file is the full name, same as `Accounts::CreateAccount`. There is no alias for the old top-level names. An earlier note left replay at the top of `app/commands/` because it applies every stream. These folders name the job: copying events onto the replica, or building sample rows. The replay tasks live under `replication:` because every action in this app is an event, so `replication` says more.
 
 The features map is `docs/features.md`. The notes stay in `docs/features/`, one per feature. That file is the only map.
+
+## 2026-12-06
+
+This is the first release from `develop` to `main`. `VERSION` is `0.47.0` because versions follow the last merged pull request, and #47 was the last merge into `develop`. `1.0.0` is kept for the release that includes the production deploy.
+
+The merge into `main` is a regular merge commit, not a squash. A squash would replace the commits from `develop` with one new commit, so `main` would lose those original commits. The merge commit keeps them.
