@@ -1,0 +1,279 @@
+# Decisions
+
+## 2026-11-21
+
+Adopted Git flow: `develop` plus release branches, tagged releases on `main` ([Gitflow workflow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow)). `main` stays deployable; releases are tested on staging first.
+
+Added `AGENTS.md` and `docs/features/` so coding agents and humans share the same rules.
+
+Manual repo setup: the repo was created public on GitHub for interview demos, and the `develop` branch was created from `main`.
+
+## 2026-11-28
+
+Rails 8.1.4.1 and Ruby 4.0.10, the latest security releases. The app uses stock Rails 8 defaults: SQLite, Solid Queue, Solid Cache, Solid Cable, Hotwire, and the generated Kamal files. One smoke test checks that the home page responds successfully and shows the Rails Ledger heading.
+
+Added the Herb linter for HTML+ERB views and run it in CI with `bin/herb lint`. The `herb` gem is in the development and test group. `.herb.yml` uses Herb's default rules and sets `framework: actionview`. The Herb formatter stays off because it is still experimental.
+
+Sign-in uses the stock Rails 8 authentication generator (`bin/rails generate authentication`): User, Session, Current, the sessions and passwords controllers, the Authentication concern, the passwords mailer, the generated views, and bcrypt. Sign-in is required by default, including the home page. A signed-in user can sign out from the home page.
+
+There is no sign-up page yet. This is a personal ledger, and this change only adds sign-in. A public registration form would let anyone create an account. The first user is created in the Rails console.
+
+## 2026-11-28
+
+Concerns (mixins) are used only for framework-level cross-cutting code like the stock Authentication concern. Domain logic (accounts, entries, balances) uses composition and dependency injection: small plain objects passed in or called directly. Side effects are loosely coupled through events and event handlers (a class publishes a past-tense event; separate handlers do the downstream work). Why: mixins act like multiple inheritance (hidden ancestors, name clashes); composition keeps dependencies explicit and testable.
+
+## 2026-11-28
+
+An account belongs to a user and has a name. An entry belongs to an account and stores a description plus an amount as integer cents, positive or negative. The entry form takes a dollar amount, and the entry converts that to cents before save, so the pages can show dollars without storing floating-point money.
+
+The balance is not stored. It is the sum of that account's entry amounts, computed when the list or the account page is shown. A stored running total would drift if an entry were written without going through that update.
+
+Accounts are loaded through `Current.user`, so a signed-in user only lists, opens, and adds entries on their own accounts. A request for another user's account is not found.
+
+No events or handlers yet. Saving an entry has no side effect beyond the row itself, and the balance is derived from the entries when it is read. Publishing an event with no handler would be an empty abstraction. Events can wait until a later change has a real downstream effect.
+
+## 2026-11-28
+
+Added the arm64-darwin platform to Gemfile.lock so bundle install on Apple Silicon Macs no longer rewrites it. The lockfile previously listed only Linux platforms, so each install on an arm64 Mac appended its own platform entries. Other platforms are unaffected, and Linux machines keep using their own entries.
+
+## 2026-11-29
+
+Chose Tailwind through the `tailwindcss-rails` gem because it is the Rails 8 standard for styling. Installed it with the stock generator, `bin/rails tailwindcss:install`, which adds the Tailwind build, `Procfile.dev`, and `bin/dev`. The sign-in, password, account, and entry pages use those utility classes so text fields are full width and labels, buttons, lists, tables, and flash messages are readable. Why: the app had no CSS, and the email field was too narrow to show a full address. A separate hand-written stylesheet would sit outside the setup Rails already ships.
+
+## 2026-11-29
+
+README is the one place for how to run the app, so nobody has to dig through closed PRs.
+
+## 2026-11-29
+
+Saving an entry on the account page responds with Turbo Streams. The response replaces the balance line, the entries section, and the form. The entries section includes the empty message and the table, so the first entry swaps "No entries yet." for the table. The form is replaced with a blank one.
+
+A normal HTML request still redirects back to the account page. That fallback stays so the save works when the browser does not ask for a Turbo Stream. The validation failure path is unchanged: it re-renders the account page with the errors.
+
+## 2026-11-29
+
+Creating an entry publishes `entry.created` after the row commits. `EntryCreated.subscribe` wires that event to `EventHandlers::EntryCreated::AccountPageRefresh`, which refreshes the balance and the entries list on the account page. The event module is `app/events/entry_created.rb`. The handler is `app/events/event_handlers/entry_created/account_page_refresh.rb`. `app/events` is an autoload root, so `entry_created.rb` maps to `EntryCreated` and `event_handlers/` maps to the `EventHandlers` namespace. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on every event file in `app/events/` from `to_prepare`, so a reload in development replaces the subscription instead of stacking another one. The entry model does not render or broadcast. This is the first downstream effect of saving an entry, which is why the event exists now: the earlier decision was to wait until a save had a real side effect. The handler is a separate object so the broadcast can change without the model taking on that work.
+
+The account page subscribes with `turbo_stream_from` to that account only. The broadcast reuses the balance partial and the entries partial, and replaces those two elements for every other open tab on the account. The entries helpers take the entries collection that the partial already receives, so the same partial renders during a broadcast, outside a controller, where `@entries` is not set.
+
+The form is not broadcast. The tab that saved the entry already gets a blank form in its Turbo Stream response. Another tab may be halfway through typing an entry, and replacing that form would wipe it.
+
+`config/cable.yml` already matches a stock Rails 8 app. Development uses the async adapter, which delivers to connections in the same process. `bin/dev` runs one web process, so two browser tabs on that server see the update, and the run instructions stay the same. Test uses the test adapter. Production uses Solid Cable, the Rails 8 default, with the cable database. Async does not cross processes, so production keeps Solid Cable. Development stays on async because that is the stock single-process setup and it is enough for local tabs.
+
+## 2026-11-30
+
+The account page refresh broadcasts run in a background job. `EventHandlers::EntryCreated::AccountPageRefresh` enqueues `AccountPageRefreshJob` with the account. Our own job loads entries at run time via `Account#newest_entries` so views only display and callers don't reach into entries. An entry added after enqueue, such as an async import, still shows up because that load happens when the job runs. The job then broadcasts the balance and the entries list. Production already uses Solid Queue, and Solid Queue stores jobs in a local SQLite file, so there is no network trip. A lost live-refresh job is low risk: the tab that saved the entry already has the new balance and list from its Turbo Stream response, and another open tab can reload. Development stays on the default Active Job adapter.
+
+## 2026-11-30
+
+The account balance is cached. The balance is still the sum of that account's entry amounts, and `Account#balance_cents` is still the only public way to read it. Callers and views do not change. Inside, the account reads through `AccountBalanceCache` in `app/caches/account_balance_cache.rb`. That class stores `entries.sum(:amount_cents)` in `Rails.cache` under a per-account key and can expire the key. `app/models` holds only database tables, and service objects live in folders named by function, like `app/caches`. Summing every entry on the account list, the account page, and the live refresh gets slower as the ledger grows, and those three places all read the same balance. Production already uses Solid Cache, the Rails 8 cache store, so this goes through `Rails.cache` and leaves the environment config alone. The test environment stays on the null store. Tests that need a real cache swap in a memory store for that example only.
+
+Expiry is event-driven. Creating an entry already publishes `entry.created` after the row commits, and that is when the balance changes. `EntryCreated.subscribe` in `app/events/entry_created.rb` calls `EventHandlers::EntryCreated::BalanceCacheExpiry`, then `EventHandlers::EntryCreated::AccountPageRefresh`. The expiry handler is `app/events/event_handlers/entry_created/balance_cache_expiry.rb`. Handlers are a single `self.call` that only runs a real class. It only tells `AccountBalanceCache` to expire that account. It does not sum, render, or enqueue. The refresh handler only enqueues `AccountPageRefreshJob`, so the cache is gone before the job renders the balance. The entry model still does not know about the cache. A stored running total on the account would drift if an entry were written without updating it. Dropping the cached sum on `entry.created` keeps the balance derived from the entries.
+
+## 2026-11-30
+
+Added a small event-sourced ledger next to the ActiveRecord accounts and entries, so the two can be compared. The account pages still read the cached sum of entries. Nothing in this change writes those rows, and nothing reads them to build the event stream. The two balances are not kept in sync.
+
+`ledger_events` is an append-only log. A row has a user, a stream id, a stream type, an event type, a JSON payload, and a sequence that starts at 1 inside that user's stream. `LedgerEvent` is read-only once it is saved, so update and destroy raise. A mistake is a new reversing event, such as `account.withdrawn` after `account.deposited`, not an edit. `LedgerEventStore` takes the user, appends the next sequence from `latest_sequence`, and reads that user's stream after a sequence. `AccountBalanceProjection` folds those events into a balance in cents. Snapshots store the same user, so a checkpoint is replayed only for that user.
+
+A snapshot is a checkpoint, not a second source of truth. `AccountBalanceCheckpoint` stores the balance and the sequence of the last event it folded, in `ledger_snapshots`. The next read loads the newest snapshot for that account stream and replays only events with a higher sequence. That balance matches a full replay from the start of the stream. Replaying less history is the point of the snapshot.
+
+`GET /ledger_events` is a signed-in JSON tail of that log, for replication. A consumer can rebuild a replica by replaying the feed. Optional `event_type` and `stream_type` query params limit the pull to one kind of change, for example only `account` streams or only `account.withdrawn`. `after` is a `created_at` timestamp, and the response is ordered by `created_at` then `id`, so events that share a timestamp stay in a stable order in one response. The filter is still `created_at > after`. An event written later with the same timestamp as the cursor is skipped on the next pull. A cursor on `id`, or on the per-stream sequence, would not skip it. The timestamp is there for a simple daily sync; the id is the safer cursor.
+
+`app/models` is only for database-backed ActiveRecord models. `LedgerEvent` and `LedgerSnapshot` stay there. Classes that are not tables live in a folder named for the job, with tests in the matching folder under `test/`: `app/event_store/` (`LedgerEventStore`, `LedgerEventFeed`), `app/projections/` (`AccountBalanceProjection`), and `app/snapshots/` (`LedgerSnapshotStore`, `AccountBalanceCheckpoint`).
+
+The tail feed returns only the signed-in user's events. `bin/rails "ledger:snapshot[USER_ID,STREAM_ID]"` persists a checkpoint for that user and stream, and `bin/rails "ledger:balance[USER_ID,STREAM_ID]"` prints the balance rebuilt from their events. README lists setup, `bin/dev`, tests, lint, those tasks, and the tail feed.
+
+`AccountBalanceCheckpoint#record` was renamed to `persist` at Jason's request.
+
+`LedgerSnapshotStore#record` was renamed to `persist` to match the checkpoint.
+
+## 2026-11-30
+
+The `Ledger` prefix became `Domain` because the log will hold user and account events too. The event row, the snapshot row, the store, the feed, the controller, and `GET /domain_events` use that name. One migration renames both tables, so the indexes and foreign keys follow.
+
+The event store stays hand-built. We skip the Rails Event Store gem for now, so every line stays small and explainable while learning the pattern.
+
+`ledger:snapshot` and `ledger:balance` stay. They checkpoint and print an account balance. A `domain_events:` task name would read as work on the log itself.
+
+Store variables are named `event_store` and `snapshot_store` so each says which store it holds.
+
+## 2026-11-30
+
+A snapshot is also recorded on its own after each append. `DomainEventStore` publishes `domain_event.published` (`DomainEventStore::EVENT_PUBLICATION`). `DomainEventPublication.subscribe` wires that to `EventHandlers::DomainEventPublication::CreateBalanceSnapshot`, whose `call` only invokes `AccountBalanceCheckpoint#persist_if_due`. There is no scheduler. The check runs on the appended event.
+
+`AccountBalanceCheckpoint::SNAPSHOT_BATCH_SIZE` is 500. That is the default count, and a caller can inject a smaller one. `persist_if_due` records when the events since the last snapshot reach that count. The count bounds replay cost per read without snapshotting on every write.
+
+`AccountBalanceCheckpoint::SNAPSHOT_INTERVAL` is 1 hour. It is injected the same way. `persist_if_due` also records when the latest snapshot's `created_at` is at least that old and a newer event exists. The time check keeps quiet streams from going stale between snapshots. It is named SNAPSHOT_INTERVAL because it reads as a duration next to SNAPSHOT_BATCH_SIZE.
+
+The method is now `persist_if_due`, to match `persist`.
+
+The publication on this branch uses the Domain names, `event_store`, and `snapshot_store`. The checkpoint test assigns those stores on separate lines. `ledger:snapshot` calls `AccountBalanceCheckpoint.for_user`.
+
+The snapshot check uses the appended event's own sequence, so each append does one read (the latest snapshot) instead of two. Caching the last snapshot time in Solid Cache was considered and rejected, because Solid Cache is database-backed and would add a stale second copy.
+
+## 2026-11-30
+
+User changes are now domain events, so the `users` table can be rebuilt by replaying a user stream. This is the first step toward rebuilding the whole read model from `domain_events` into an empty database. Account balances were already a fold of events. A person was still a row written directly, so a replay had nothing to rebuild them from.
+
+`Users::CreateUser`, `Users::ChangeUserEmail`, and `Users::ChangeUserPassword` are the commands. Each takes keyword arguments and appends one event: `user.created`, `user.email_changed`, or `user.password_changed`, on `DomainEvent::STREAM_USER`. `user.created` stores `email_address` and `password_digest`. `user.email_changed` stores `email_address`. `user.password_changed` stores `password_digest`. The plain password is hashed with the same `User` password setter the sign-in form uses, and it is not put in the payload.
+
+The users table is a projection. `DomainEventPublication` sends a user-stream event to `EventHandlers::DomainEventPublication::UpdateUserRecord`, which only calls `UserProjection#apply`. That projection inserts the row on `user.created` and updates email or `password_digest` on the later events. Password reset calls `Users::ChangeUserPassword`. There is still no sign-up page. The console command for a first login is `Users::CreateUser.call`.
+
+A command validates the draft `User` before it appends. Email is required, has to match an address shape, and has to be unique after `User` strips and downcases it. `Users::CreateUser` and `Users::ChangeUserPassword` reject a blank password. The failure is `ActiveRecord::RecordInvalid`. No event is written. Password reset rescues that and redirects back to the form. A blank password shows "Password can't be blank". A confirmation that does not match still shows "Passwords did not match."
+
+`UserProjection` saves with `validate: false`. The event is already a checked fact, and the projection only copies it onto the row. When the users row is missing, `apply_created` inserts it with `id` set from `domain_event.user_id`, so a replay into an empty table keeps the id that accounts and events point at.
+
+`user.created` carries `user_id`, like every other event. `Users::CreateUser` inserts the users row through `UserProjection` before appending `user.created`, because every event carries a `user_id` and the foreign key has to be satisfied. The insert and the append run in one transaction. The publication handler applies the same event again, which finds the row and writes the same email and digest, a no-op. That is a trade-off against pure event-first ordering, and it is accepted so the store and the feed keep one rule. `DomainEventStore#events_for` always reads that user's stream. The feed is that user's rows. The migration adds `users.stream_id` for that stream. A person created through `Users::CreateUser` can be removed and signed in again, with the same id, after the saved stream is applied: `user.created`, then the email and password events.
+
+Account publication still checkpoints only `STREAM_ACCOUNT`. A user stream does not write an account snapshot.
+
+The handler was renamed to UpdateUserRecord because the previous name read like a noun, and command/handler classes are verb phrases that say what they do.
+
+## 2026-11-30
+
+`domain_events.user_id` can now be null. A later event may describe the system or the whole company, and that event has no person to point at. The foreign key and the index stay. `DomainEvent` uses `belongs_to :user, optional: true`. `DomainEventStore.new(user: nil)` appends that event, and the row stores a null `user_id`. Events that already belong to a person are unchanged, and the signed-in feed still returns only that person's rows.
+
+## 2026-11-30
+
+`Users::CreateUser` no longer inserts a users row before `user.created`. `user_id` is optional, so the command appends that event with no user. The publication handler calls `UserProjection`, which inserts the row from the event. The signed-in feed returns events whose `user_id` is the current person, and events on that person's own user stream, so `user.created` still shows up. Another person's feed does not include that event.
+
+`user.created` stores the id the users row will get, under `payload["id"]`. `UserProjection` copies that id onto the new row. A replay into an empty table rebuilds the same id, which is the id accounts and other user foreign keys point at. The event's own `user_id` stays null, because the row does not exist yet and the foreign key cannot point at it.
+
+## 2026-11-30
+
+A read replica does not pull events over HTTP. Replicas are our own infrastructure, so they read `domain_events` from the database. `ReplayNewEvents.call(name:)` loads the row in `event_subscriber_positions` for that name, applies each later event in `id` order through `UserProjection`, and stores the new `last_event_id`. A second run with no newer events changes nothing. `bin/rails events:replay_new` runs that command for the `read_replica` position. An id cursor does not skip a later event that shares a timestamp. Kafka could replace the table as the source later. The command would still apply events and store a position. Account balances stay a fold of the account stream on read. This subscriber does not project account events yet.
+
+## 2026-11-30
+
+The per-user JSON feed is gone. `GET /domain_events`, `DomainEventsController`, and `DomainEventFeed` were removed. Replicas read the events table through `ReplayNewEvents`, and nothing else uses the feed.
+
+## 2026-11-30
+
+The subscriber's read model now lives in a second database, `replica`. `ReplayNewEvents` reads `domain_events` on the primary and writes `users` plus `event_subscriber_positions` on the replica, through `ReplicaRecord`. The bookmark belongs only to the replica, so the primary table is dropped. The app's own `users` rows stay on the primary, because sessions and accounts point at them. `bin/rails db:prepare` creates both databases in development, test, and production. Production stores `storage/production_replica.sqlite3` on the same Kamal volume as the primary file. No new secret is required. A later move to Kafka would replace the read of `domain_events`. The replica database would still be the place the projection writes.
+
+## 2026-11-30
+
+Creating an account used to insert the row directly, and there was no rename or close. `Accounts::CreateAccount`, `Accounts::RenameAccount`, and `Accounts::CloseAccount` now append `account.created`, `account.renamed`, and `account.closed` on the account stream. The publication handler calls `AccountProjection`, which copies the event onto the primary accounts row. `ReplayNewEvents` applies that same projection to `ReplicaAccount`, and it applies `UserProjection` to `ReplicaUser`. Each projection ignores events from the other stream, so a user event does not change accounts. The accounts page calls `Accounts::CreateAccount`. Rename and close are commands. There is still no rename or close form.
+
+## 2026-11-30
+
+Account commands now live in `app/commands/accounts/` as `Accounts::CreateAccount`, `Accounts::RenameAccount`, and `Accounts::CloseAccount`. User commands live in `app/commands/users/` as `Users::CreateUser`, `Users::ChangeUserEmail`, and `Users::ChangeUserPassword`. The full class name stays in the file so a search for `CreateAcc` still finds the account command. The folders group commands by the object they change. `ReplayNewEvents` stays in `app/commands/` because it applies every stream, not one object. There is no alias for the old top-level names.
+
+## 2026-11-30
+
+Two accounts can share a name. `account_label` in the accounts helper shows the name with the id in parentheses, such as "Checking (3)", and the account list and account page use that label. The id tells duplicates apart everywhere. The account page also shows `account_created_on`, such as "Created Nov 30, 2026", as human context on that detail page. The list stays the name and id. The name field on the new-account form stays the name alone. Both helpers sit next to `account_balance_in_dollars`.
+
+## 2026-11-30
+
+`bin/rails fake_data:generate` calls `GenerateFakeData`, which creates users and accounts only through `Users::CreateUser` and `Accounts::CreateAccount`. That writes real domain events, so `bin/rails events:replay_new` can copy them onto `storage/development_replica.sqlite3`. The first two accounts for each user are both named Checking, so the name-and-id label has duplicates to tell apart. Entries are skipped because entry events do not exist yet. The task refuses to run in production. `USERS` and `ACCOUNTS` set the counts. The default is 3 users and 2 accounts each. The shared password is `password`.
+
+## 2026-11-30
+
+Do not chain through associations more than one level deep (e.g. user.accounts.order). One occurrence is acceptable; if the same chain appears in more than one place, wrap it in a scope or a method on the model. Views and callers should not reach through associations. That keeps callers from depending on how models are linked (Law of Demeter), and `Account#newest_entries` is the existing example.
+
+## 2026-11-30
+
+`Entries::CreateEntry` appends `entry.created` on its own entry stream. That is the same name as the in-process notification, and both use `DomainEvent::EVENT_ENTRY_CREATED`. The notification still fires from the entry row's `after_create_commit`, after `EntryProjection` inserts the row, so cache expiry and the account page refresh stay on that path. The domain event is the stored log, not a second notification. The accounts page calls `Entries::CreateEntry`. `ReplayNewEvents` applies `EntryProjection` to `ReplicaEntry` and ignores other streams. `GenerateFakeData` now creates two entries on each account through that command.
+
+**Future work: QA database with checkpoints.** Explore a QA environment whose database can be copied from a production snapshot and rolled back to a chosen checkpoint after test changes (for example, testing a third-party import), instead of reloading a full SQL dump each time. Event sourcing makes this practical: every change is a stored event, so state can be rebuilt by replaying history up to a chosen event, the same way the replica database is built today. A checkpoint is just an event position, and a reset means dropping later events and replaying projections to that point. Not built yet; recorded on 2026-11-30.
+
+## 2026-12-01
+
+Renamed `stream_id` to `account_stream_id` in `ledger:snapshot` and `ledger:balance` because both tasks only work on account streams.
+
+`ReplayAllEvents` clears the replica users, accounts, entries, and the named subscriber bookmark, then calls `ReplayNewEvents` so every domain event is applied from the start. That rebuilds a replica that has drifted without copying the projection loop. `events:replay_all` is the thin caller. `VerifyReplication` compares primary users, accounts, and entries to `ReplicaUser`, `ReplicaAccount`, and `ReplicaEntry`: the id and the fields each projection copies. `replication:verify` prints "Replica matches primary" or lists each mismatch and exits non-zero, so a changed replica row is visible before anyone reads from it. Verify is split into `missing_or_changed_on_replica` and `extra_on_replica` so those two checks stay explicit.
+
+`ReplayNewEvents` applies each event and advances `EventSubscriberPosition` in one transaction on the replica database. The projection rows and the bookmark live there together. If a projection raises, that event's replica rows roll back and the bookmark stays on the previous event.
+
+`Accounts::CreateAccount` and `Entries::CreateEntry` no longer pick an id with max+1. Two concurrent creates could compute the same id before either row existed. The database assigns the id when the row is inserted, and that id is still stored on the event so a replay rebuilds the same row. Tests assert behavior (distinct ids, event id matches row), not that max+1 is gone.
+
+`Users::CreateUser` no longer picks an id with max+1. Two concurrent creates could compute the same id before either row existed. The database assigns the id when the row is inserted, and that id is still stored on the event so a replay rebuilds the same row. The command is the only writer of the primary row on create. If the row already exists, the projection's create step leaves it alone. Replaying into an empty table still inserts the row from the event. Tests assert behavior (distinct ids, event id matches row), not that max+1 is gone.
+
+`Accounts::CreateAccount`, `Entries::CreateEntry`, and `Users::CreateUser` each build one record with its stream id and save it, and `save!` raises `RecordInvalid` before any event when the record is invalid.
+
+## 2026-12-02
+
+`VERSION` is the app's semantic version. `1.0.0` is the first release to `main`. Bump that file by hand on the release branch. A pull request into `main` fails unless the new version is higher than `origin/main`, otherwise a release could ship without a bump. A missing `VERSION` on `main` counts as `0.0.0`. The footer shows the version so an interviewer can see which release is running.
+
+**Future work: read-replica routing.** Explore sending read-only customer requests to the event-sourced replica database, served through Kamal, to spread load. Event and session reads stay on the main database. Before that can happen, the replica needs tables that cover every page it would serve, because today it only holds the projection tables. Not built yet; recorded on 2026-11-30.
+
+## 2026-12-02
+
+`GenerateFakeData` writes nine entries on every account through `Entries::CreateEntry`. A short list of paycheck, bill, and purchase amounts is repeated in a loop, with both deposits and withdrawals. The default `bin/rails fake_data:generate` is still 3 users and 2 accounts, so that run records 54 entries. The command stays additive: each email has a random suffix, and a second run adds another batch. `bin/rails db:reset` clears the development databases. `db/seeds.rb` does not load this sample. An entry has no business date, only `created_at`, so the sample does not set dates outside the command. Sample entries are not reversals, so `reversal_of_stream_id` and `reversal_initiated_at` stay empty.
+
+## 2026-12-02
+
+The ledger stays immutable. A mistaken entry is corrected by reversing it, which appends a new entry for the opposite amount on the same account. `Entries::ReverseEntry.call(entry:, user:)` is the command. It appends `entry.reversed` (`DomainEvent::EVENT_ENTRY_REVERSED`) on the reversal's own entry stream. The description is "Reversal of: " plus the original description. The payload keeps the reversal id, description, amount in cents, account id, `reversal_of_stream_id`, and `reversal_initiated_at`, so a replay can rebuild both rows. `reversal_of_stream_id` is the original entry's `stream_id`, a string UUID. That stream id is the entry's identity in the event store and in every read model, and it stays the same when the read model is rebuilt. The read-model id is only the local row number, so the link does not use it.
+
+`EntryProjection` writes `reversal_initiated_at` on the original row and on the reversal row, and writes `reversal_of_stream_id` only on the reversal. It finds the original with `find_by!(stream_id:)`. Those columns are the reversal status on the read model. The entries page reads them from the rows it already loaded. The projection writes them once, when it applies the event, so a later page load is a read of stored columns. Asking again on every request would repeat work the projection already finished, and the answer would live only in the event log until someone folded it.
+
+A reversal cannot be reversed. An entry can be reversed only once. The command locks the entry and reads it again inside the transaction, so a second call is refused even when the caller still holds the row from before the first reverse. A user can reverse only their own entries. The controller only calls the command. `UpdateEntryRecord` only calls the projection.
+
+The entries list groups each reversal with its original in memory, strictly newest first. `Account#grouped_entries` builds a hash of `stream_id` to row id from the entries already loaded, then sorts with `[ -group_id, -entry.id ]`. For a reversal, `group_id` is the original row's id, looked up in that hash by `reversal_of_stream_id`. For every other entry it is the row's own id. Both numbers are negated, and the sort is ascending, so a larger id comes first. The shared group id keeps the pair together, and the negated row id lists the reversal (the higher id) directly above its original. The lookup uses only the loaded rows. It does not query for the partner.
+
+Each entry row shows its `created_at` in `America/New_York` through the `:entry` time format (`l(created_at, format: :entry)`), for example "Dec 2, 2026, 12:19 AM".
+
+Reverse is shown for an entry that has not been reversed and is not itself a reversal. The reversed pair is marked Reversed. The account page lists entries through `grouped_entries`, including the live refresh.
+
+## 2026-12-02
+
+`bin/rails fake_data:generate` accepts optional `EMAIL` and `ENTRIES`. `EMAIL` looks up one existing user and adds the fake accounts and entries to that user, so a developer can sign in as themselves and see the sample. `GenerateFakeData` takes `email_address` and finds that user with one query. If no user has the email, it raises and creates nothing. Without `EMAIL`, the task still creates new users. `ENTRIES` is passed as `entry_count` and sets how many entries each account gets, so a developer can pass 50 or 100. The default is still 9. The constant is `DEFAULT_ENTRY_COUNT`, renamed from `ENTRIES_PER_ACCOUNT` to match `DEFAULT_USER_COUNT` and `DEFAULT_ACCOUNT_COUNT`.
+
+## 2026-12-02
+
+The entries table stripes by group and collapses a reversed pair. A per-row stripe split a reversal from the entry it undoes, and a long list of cancelled pairs was hard to scan. `Account#grouped_entries` returns the groups, and the summary stands in for the original. `choose_entry_group_stripe` alternates the pair's background with the next group. Entries that are not reversed stay normal rows. There is no JavaScript and no new gem.
+
+The summary stands in for the original. Opening a pair shows only the reversal row, so the original description appears once. `Account#grouped_entries` returns those groups itself, a one-entry array or `[ reversal, original ]`, newest group first and the reversal first inside a pair. The helper no longer pairs the rows again. The account page, the create Turbo Stream, and `AccountPageRefreshJob` pass that return value into the entries partial. A reversed pair uses gray text, and both amounts use `line-through`, so the pair reads as cancelled without changing the stripe colors.
+
+## 2026-12-02
+
+The entries table shows a running balance so a person can see how the account total was reached. The top row matches the balance on the page. `Account#running_balances` folds the groups from `grouped_entries` in memory, oldest group first. A reversed pair sums to zero, so the summary line and the reversal row show that same balance. The page already loaded those rows, so the fold does not query.
+
+## 2026-12-02
+
+The add-entry form sits above the entries list. A long list was pushing that form to the bottom of the account page. The table is in a fixed-height box that scrolls on its own, and the header row sticks to the top of the box with a solid background so rows do not show through. The box is the wrapper around the table in the entries partial, so the account page, the create Turbo Stream, and `AccountPageRefreshJob` still replace the same entries target. The form target is unchanged. There is no pagination, no JavaScript, and no new gem.
+
+## 2026-12-02
+
+The entries scroll box reserves scrollbar space so the scrollbar does not clip the last column. The header is its own table above the box, with the same gutter, so the scrollbar starts under the column names and the columns stay aligned.
+
+## 2026-12-02
+
+The shared layout is `max-w-7xl` so the entries table can spread out, and the entry form stays `max-w-3xl` so its fields stay a comfortable width.
+
+## 2026-12-04
+
+Added a scaling section to [Domain events](features/event-sourcing.md): append-only `domain_events`, inline projections, one replica via `events:replay_new` and `events:replay_all`, and `replication:verify`. Further replicas and projection jobs are later.
+
+`image_processing` is now `~> 2.0` (2.2.2, was 1.14.0) because `~> 1.2` stopped below the 2.0.3 fixes for GHSA-jm85-wxjw-3vv5 and GHSA-v99p-m5vm-fqqc.
+
+Replica sync moved off the request and into Solid Queue. Publishing a domain event calls `EnqueueReplicaSync`, which only enqueues `ReplicaSyncJob`. The job calls `ReplayNewEvents` for `read_replica` after the publishing transaction commits, so the worker sees the new event. `limits_concurrency` allows one `read_replica` sync at a time, and a second job waits, so two workers cannot race the bookmark. The sync still applies only events after the stored id, so a repeated job changes nothing. Primary projections stay inline (`UpdateUserRecord`, `UpdateAccountRecord`, `UpdateEntryRecord`). Pages read the primary, so a rename or close is visible on the redirect. Moving those to jobs would show the previous row. Development uses the same Solid Queue adapter as production. `bin/jobs` runs the worker, and `bin/dev` starts it with the app. The test suite keeps the test queue adapter.
+
+`GET /api/domain_events` lists `domain_events` in id order so a later QA environment can pull production events and replay them. The page size is the constant `Api::DomainEventsController::PAGE_SIZE` (500). The caller cannot change it, so a full page is a closed range of ids and a cached copy never shifts when a new event is appended. A full page uses `expires_in 1.year, public: false, immutable: true`, which sends `Cache-Control: max-age=31556952, private, immutable`, and always names the next page. The short tail and a 401 use `no_store` (`Cache-Control: no-store`). The tail sends `next_page` null, because a newer event can still extend it. `private` is there because the body sits behind a bearer token. A shared gateway cache would need that token in its cache key. Scrubbing is always on, with no switch: `ScrubbedDomainEventSerializer` rewrites `email_address` to a stable `user-<id>@example.com` for that user. The route skips session login. A missing `API_TOKEN` or a wrong bearer token is 401. The token is not stored in the repo. Shared API token auth lives in `ApiTokenAuthentication`, included by `Api::ApiController`, so every API controller gets it. The API namespace defaults to JSON, so API clients get JSON even from Rails error responses.
+
+Real `password_digest` values never leave production. A bcrypt digest can be cracked offline if it leaks. `ScrubbedDomainEventSerializer` replaces the digest instead of dropping it, so a replayed QA user can still sign in with `GenerateFakeData::PASSWORD`. The replacement is the fixed string `ScrubbedDomainEventSerializer::FAKE_PASSWORD_DIGEST`, not a hash made at boot. Bcrypt uses a random salt, so a new digest on every restart would change pages we cache forever. To change the fake password, regenerate that constant and note that cached pages change.
+
+## 2026-12-04
+
+The sign-in page has a Try as guest button. It signs the visitor in as one shared guest so anyone can try the app without signing up. The guest is a normal user with the reserved email `guest@example.com`. `Users::FindOrCreateGuestUser` finds that user, or creates them through `Users::CreateUser` when the email is missing. The first visit appends one `user.created` event, so a fresh database works. A later visit finds the same email and appends nothing. The password is `GenerateFakeData::PASSWORD`, the sample password fake data already uses. Fake-data emails include a random suffix, so they cannot be the stable shared account. The address stays on `example.com`, the same domain as those sample users.
+
+A guest flag column was the other option. It would need a migration, a payload field, and projection changes on the primary and the replica. Email is already unique, so one lookup is enough. There is no Google sign-in. A guest-only reset of sample data is a later change.
+
+## 2026-12-04
+
+A signed-in guest sees Reset fake data. `Users::ResetGuestFakeData` closes that guest's open accounts through `Accounts::CloseAccount`, then calls `GenerateFakeData` for the guest email. Each close appends `account.closed`. The sample appends `account.created` and `entry.created`. The accounts list reads open accounts for every user, so a closed account leaves the page and the new sample is what remains. The rows stay. A second click closes the previous sample and records a new one, so the page stays one fresh set. Another user does not see the button, and `Users::ResetGuestFakeData::Refused` stops their post before any event.
+
+No new event type. Closing already records the end of an account, and the sample commands already build a fresh set. `GenerateFakeData` still refuses to run in production, so the reset does too.
+
+## 2026-12-05
+
+Commands sit in a subfolder named for what they act on. Replication commands are `Replication::ReplayAllEvents`, `Replication::ReplayNewEvents`, and `Replication::VerifyReplication` in `app/commands/replication/`. Sample rows are `FakeData::GenerateFakeData` in `app/commands/fake_data/`. The class line in each file is the full name, same as `Accounts::CreateAccount`. There is no alias for the old top-level names. An earlier note left replay at the top of `app/commands/` because it applies every stream. These folders name the job: copying events onto the replica, or building sample rows. The replay tasks live under `replication:` because every action in this app is an event, so `replication` says more.
+
+The features map is `docs/features.md`. The notes stay in `docs/features/`, one per feature. That file is the only map.
+
+## 2026-12-06
+
+This is the first release from `develop` to `main`. `VERSION` is `0.47.0` because versions follow the last merged pull request, and #47 was the last merge into `develop`. `1.0.0` is kept for the release that includes the production deploy.
+
+The merge into `main` is a regular merge commit, not a squash. A squash would replace the commits from `develop` with one new commit, so `main` would lose those original commits. The merge commit keeps them.

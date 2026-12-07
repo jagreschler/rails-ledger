@@ -1,0 +1,16 @@
+<% if show_alert? %>
+  <div class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-md"><%= flash[:alert] %></div>
+<% end %>
+<% if show_notice? %>
+  <div class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md"><%= flash[:notice] %></div>
+<% end %>
+
+<h1 class="font-bold text-4xl">Rails Ledger</h1>
+
+<p class="my-5">
+  <%= link_to "Accounts", accounts_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium" %>
+</p>
+
+<% if authenticated? %>
+  <%= button_to "Sign out", session_path, method: :delete, class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 font-medium cursor-pointer" %>
+<% end %>

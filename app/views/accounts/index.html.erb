@@ -1,0 +1,23 @@
+<% if show_notice? %>
+  <div class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md"><%= flash[:notice] %></div>
+<% end %>
+
+<div class="flex justify-between items-center gap-4">
+  <h1 class="font-bold text-4xl">Accounts</h1>
+  <%= link_to "New account", new_account_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+</div>
+
+<% if show_empty_accounts_message? %>
+  <p class="text-center my-10">No accounts yet.</p>
+<% end %>
+
+<% if show_account_list? %>
+  <ul class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
+    <% @accounts.each do |account| %>
+      <li class="flex justify-between items-center gap-4 py-4">
+        <%= link_to account_label(account), account_path(account), class: "text-blue-600 underline font-medium" %>
+        <span class="balance"><%= account_balance_in_dollars(account) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

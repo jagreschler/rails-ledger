@@ -1,2 +1,151 @@
 # rails-ledger
+
 Sample ledger app using Ruby on Rails
+
+## Setup and server
+
+Install gems and prepare the databases. Add `--skip-server` to stop before the server starts.
+
+```sh
+bin/setup
+```
+
+`bin/setup` runs `bin/rails db:prepare`. That creates the primary database, the replica database, and the Solid Queue database.
+
+In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `Replication::ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
+
+In production those files are `storage/production.sqlite3`, `storage/production_replica.sqlite3`, and `storage/production_queue.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so those files are created on that volume. No extra secret is required.
+
+Run the app locally. `bin/dev` starts Rails, the Tailwind watcher, and the Solid Queue worker, so CSS reloads on its own and background jobs run. Open http://localhost:3000.
+
+```sh
+bin/dev
+```
+
+The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, and entries are still updated in the request.
+
+There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `FakeData::GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
+
+When that guest is signed in, Reset fake data puts their ledger back to a fresh sample. `Users::ResetGuestFakeData.call(user:)` closes each open account with `Accounts::CloseAccount`, then `FakeData::GenerateFakeData` adds the default accounts and entries for that email. Closed accounts stay stored and drop off the accounts list. A post from anyone else is refused. `FakeData::GenerateFakeData` still refuses to run in production, so this reset does too.
+
+Create a personal login in the console:
+
+```sh
+bin/rails console
+```
+
+```ruby
+Users::CreateUser.call(email_address: "you@example.com", password: "your-password")
+```
+
+That records a `user.created` event. The users table is updated from the event. Change an email or password the same way, with `Users::ChangeUserEmail.call(user:, email_address:)` and `Users::ChangeUserPassword.call(user:, password:)`.
+
+Create, rename, or close an account with `Accounts::CreateAccount.call(user:, name:)`, `Accounts::RenameAccount.call(account:, name:)`, and `Accounts::CloseAccount.call(account:)`. Each one appends an account event. The accounts page uses `Accounts::CreateAccount`.
+
+Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
+
+Simulate local data without clicking through the app. `FakeData::GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
+
+Each account gets nine entries by default. A short list of deposits and withdrawals is repeated until that count is filled. The default run is 3 users and 2 accounts, which is 54 entries. Those entries are not reversals, so `reversal_of_stream_id` and `reversal_initiated_at` stay empty. Entries have no date of their own. `created_at` is the time the command recorded them.
+
+The task adds a new batch every time. Emails include a random suffix, so a second run does not replace the first. To clear the development databases and start over, run `bin/rails db:reset`, then generate again. `db/seeds.rb` does not create this sample.
+
+```sh
+bin/rails fake_data:generate
+```
+
+`USERS`, `ACCOUNTS`, and `ENTRIES` are optional. The defaults are 3 users, 2 accounts each, and 9 entries on every account. `ENTRIES=50` or `ENTRIES=100` puts that many entries on each account.
+
+`EMAIL` adds the accounts and entries to an existing user instead of creating new users, so you can sign in as yourself and see the sample. The user must already exist. Without `EMAIL`, the task still creates new users.
+
+```sh
+bin/rails fake_data:generate USERS=3 ACCOUNTS=2 ENTRIES=9
+bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
+```
+
+Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
+
+## Tests and lint
+
+```sh
+bin/rails test
+bin/rubocop
+bin/herb lint
+bin/rails zeitwerk:check
+bin/ci
+```
+
+`bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+
+## Version
+
+The version is the `VERSION` file at the repo root. The footer shows it on every page. `1.0.0` is the first release to `main`.
+
+1. Cut `release/X.Y.Z` from `develop`, for example `release/1.0.0`.
+2. Bump `VERSION` on that branch.
+3. Merge it into `main` and tag `vX.Y.Z`, for example `v1.0.0`.
+4. Merge it back into `develop` so `develop` gets the bump.
+
+Check that the bump is higher than `origin/main`. A missing `VERSION` on `main` counts as `0.0.0`.
+
+```sh
+bin/rails version:check
+```
+
+## Events API
+
+`GET /api/domain_events` lists domain events in id order. Set `API_TOKEN` in the environment before starting the server. Pick a long random value, and do not commit it.
+
+```sh
+export API_TOKEN=choose-a-long-random-token
+bin/rails server
+```
+
+```sh
+curl -sS -D - -o /tmp/domain-events.json \
+  -H "Authorization: Bearer $API_TOKEN" \
+  "http://localhost:3000/api/domain_events?page=1"
+```
+
+`page` walks fixed pages of 500 events. `after` is an event id and returns the first page with a greater id. A full page sends `Cache-Control: max-age=31556952, private, immutable` and a `next_page` path. A short page sends `next_page` null and `Cache-Control: no-store`. The response is private because of the token. A shared gateway cache would need that token in its cache key. Emails in each payload are replaced with a stable fake address, and `password_digest` is replaced with one fixed digest of the fake-data password, `password`.
+
+## Domain events
+
+`USER_ID` is the user's id. `ACCOUNT_STREAM_ID` is that user's account stream id.
+
+Persist a snapshot of the balance. One is also persisted after an append once 500 events have built up since the last snapshot, or once that snapshot is an hour old and a newer event exists:
+
+```sh
+bin/rails "ledger:snapshot[USER_ID,ACCOUNT_STREAM_ID]"
+```
+
+Print the balance rebuilt from that user's events. A snapshot is used when one exists:
+
+```sh
+bin/rails "ledger:balance[USER_ID,ACCOUNT_STREAM_ID]"
+```
+
+Publishing a domain event enqueues `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
+
+```sh
+bin/dev
+bin/jobs
+```
+
+Apply those events immediately, without the worker:
+
+```sh
+bin/rails replication:replay_new
+```
+
+Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
+
+```sh
+bin/rails replication:replay_all
+```
+
+Check that those replica rows still match the primary. `Replication::VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
+
+```sh
+bin/rails replication:verify
+```

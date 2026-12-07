@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+checking:
+  name: Checking
+  user: one
+  stream_id: checking
+
+savings:
+  name: Savings
+  user: two
+  stream_id: savings

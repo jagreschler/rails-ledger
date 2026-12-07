@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Rails Ledger" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rails Ledger">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <main class="mx-auto w-full max-w-7xl px-5 py-10">
+      <%= yield %>
+    </main>
+    <% if show_reset_fake_data_button? %>
+      <div class="mx-auto w-full max-w-7xl px-5 pb-4">
+        <%= button_to "Reset fake data", guest_fake_data_path, class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 font-medium cursor-pointer" %>
+      </div>
+    <% end %>
+    <footer class="mx-auto w-full max-w-7xl px-5 pb-8 text-sm text-gray-500">
+      v<%= APP_VERSION %>
+    </footer>
+  </body>
+</html>
