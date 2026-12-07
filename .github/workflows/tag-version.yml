@@ -33,6 +33,11 @@ jobs:
             echo "This commit is not a merged pull request"
             exit 0
           fi
+          author="$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json author --jq .author.login)"
+          if [ "$author" = "dependabot[bot]" ]; then
+            echo "Dependabot pull requests ship in the next human version"
+            exit 0
+          fi
           version="$(tr -d '[:space:]' < VERSION)"
           if [ -z "$version" ]; then
             echo "VERSION is empty"

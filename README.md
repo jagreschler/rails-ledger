@@ -81,7 +81,7 @@ bin/ci
 
 The version is the `VERSION` file at the repo root. The footer shows it on every page.
 
-A pull request into `develop` sets `VERSION` to `0.<pull request number>.0`, for example `0.54.0` for pull request 54. CI fails that pull request when the file does not match. The number is in the file, so the footer, the tag, and the pull request are the same version.
+A pull request into `develop` sets `VERSION` to `0.<pull request number>.0`, for example `0.54.0` for pull request 54. CI fails that pull request when the file does not match. The number is in the file, so the footer, the tag, and the pull request are the same version. A Dependabot pull request (`dependabot[bot]`) skips that check. Merging it does not publish a tag or a pre-release. The dependency bump ships in the next human pull request's version.
 
 Merging into `develop` tags `v<VERSION>` and publishes a GitHub pre-release. The notes are that pull request's "What this does and why" section, then a link to the pull request. If the section is missing, the notes are the pull request title and the link.
 
