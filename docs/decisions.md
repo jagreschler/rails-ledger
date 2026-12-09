@@ -288,7 +288,7 @@ Merging a release into `main` tags the same `v<VERSION>` and publishes a full re
 
 A Dependabot pull request, author `dependabot[bot]`, skips the develop check and does not get a tag or a pre-release. The dependency bump ships in the next human pull request's version.
 
-## 2026-12-09
+## 2026-12-08
 
 The stock Rails app left two generator files that nothing uses. `app/javascript/controllers/hello_controller.js` writes "Hello World!" when a page sets `data-controller="hello"`. No view does. Stimulus still loads every file in `app/javascript/controllers`, so the controller was registered with no connection. `app/helpers/home_helper.rb` is a module with no methods. No view or test calls it. Rails includes every helper, so the empty module was loaded and did nothing.
 

@@ -11,11 +11,7 @@ class GeneratorStubScan
 
   def messages
     paths = stub_paths
-    lines = []
-    paths.each do |path|
-      lines << delete_message(path)
-    end
-    lines
+    paths.map { |path| delete_message(path) }
   end
 
   private
@@ -29,13 +25,7 @@ class GeneratorStubScan
     def helper_paths
       pattern = File.join(@root, HELPER_GLOB)
       found = Dir.glob(pattern)
-      stubs = []
-      found.each do |path|
-        if empty_helper?(path)
-          stubs << path
-        end
-      end
-      stubs
+      found.select { |path| empty_helper?(path) }
     end
 
     def controller_paths
@@ -58,16 +48,7 @@ class GeneratorStubScan
     end
 
     def empty_modules?(nodes)
-      if nodes.empty?
-        return false
-      end
-
-      nodes.each do |node|
-        if empty_module?(node) == false
-          return false
-        end
-      end
-      true
+      nodes.any? && nodes.all? { |node| empty_module?(node) }
     end
 
     def empty_module?(node)
