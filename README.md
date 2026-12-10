@@ -71,11 +71,12 @@ Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs`
 bin/rails test
 bin/rubocop
 bin/herb lint
+bin/generator-stubs
 bin/rails zeitwerk:check
 bin/ci
 ```
 
-`bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+`bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
 
 ## Version
 
