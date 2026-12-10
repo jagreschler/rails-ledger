@@ -78,6 +78,8 @@ bin/ci
 
 `bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
 
+`bin/rubocop` includes `Ledger/NoChainedCall`. Call the next method on a named local after `Something.new(...)` or a `Something.for_*` factory. `SomeCommand.new(...).call` stays, which is how commands in this app are built.
+
 ## Version
 
 The version is the `VERSION` file at the repo root. The footer shows it on every page.
