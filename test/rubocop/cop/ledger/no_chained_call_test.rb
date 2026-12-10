@@ -59,7 +59,8 @@ class NoChainedCallTest < ActiveSupport::TestCase
         raise_error: true
       )
       processed = RuboCop::ProcessedSource.new(source, 4.0)
-      team.investigate(processed).offenses
+      report = team.investigate(processed)
+      report.offenses
     end
 
     def messages(offenses)

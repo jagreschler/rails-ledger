@@ -30,11 +30,11 @@ module RuboCop
           def constructor_call(node)
             receiver = node.receiver
             return if receiver.nil?
-            return if receiver.call_type? == false
+            return unless receiver.call_type?
             owner = receiver.receiver
             return if owner.nil?
-            return if owner.const_type? == false
-            return if factory?(receiver) == false
+            return unless owner.const_type?
+            return unless factory?(receiver)
 
             receiver
           end
