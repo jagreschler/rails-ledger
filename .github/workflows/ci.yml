@@ -80,6 +80,21 @@ jobs:
       - name: Lint HTML+ERB views
         run: bin/herb lint
 
+  generator_stubs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Reject leftover Rails generator stubs
+        run: bin/generator-stubs
+
   test:
     runs-on: ubuntu-latest
 
