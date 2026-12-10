@@ -34,8 +34,9 @@ class ReverseEntryTest < ActiveSupport::TestCase
     events = DomainEvent.where(stream_type: DomainEvent::STREAM_ENTRY).order(:id).to_a
 
     Entry.delete_all
+    projection = EntryProjection.new
     events.each do |domain_event|
-      EntryProjection.new.apply(domain_event)
+      projection.apply(domain_event)
     end
 
     restored_original = Entry.find(entry.id)

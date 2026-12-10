@@ -5,7 +5,8 @@ class Account < ApplicationRecord
   validates :name, presence: true
 
   def balance_cents
-    AccountBalanceCache.new(self).read
+    balance_cache = AccountBalanceCache.new(self)
+    balance_cache.read
   end
 
   def grouped_entries

@@ -297,3 +297,9 @@ The stock Rails app left two generator files that nothing uses. `app/javascript/
 ## 2026-12-10
 
 `websocket-driver` is now 0.9.2 (was 0.9.1). `bin/bundler-audit` failed on 0.9.1 for CVE-2026-144293 and CVE-2026-144294, both high: draft-75/76 buffering can use too much memory, and a client that ignores the Close frame can exhaust memory. The fixes are in 0.9.2. `bundle update websocket-driver --conservative` changed only that gem in Gemfile.lock.
+
+## 2026-12-10
+
+A method chained on a constructor left the object unnamed. The name is the intention. `Account#balance_cents` assigns `balance_cache` and then calls `read`. `EventHandlers::EntryCreated::BalanceCacheExpiry` assigns `balance_cache` and then calls `expire`. `EventHandlers::DomainEventPublication::CreateBalanceSnapshot` assigns `checkpoint` from `AccountBalanceCheckpoint.for_user` and then calls `persist_if_due`. `UpdateAccountRecord`, `UpdateEntryRecord`, and `UpdateUserRecord` assign `projection` and then call `apply`. Tests that built an object and immediately called a method do the same.
+
+`Ledger/NoChainedCall` lives in `lib/rubocop/cop/ledger/no_chained_call.rb` and is required from `.rubocop.yml`. It flags `Const.new(...).method` and `Const.for_*(...).method`. The message names that call, for example `Assign AccountBalanceCache.new(self) to a named local variable before calling .read`. `Const.new(...).call` stays. Commands in this app are `new` and then `call`. ActiveRecord query chains stay, including `where.order`, `where.count`, and `Entry.lock.find`. The app already writes those. Framework calls that are not constructors stay too: `Rails.cache.fetch`, `Current.user`, `Rails.root.join`, `Time.zone.parse`, `PasswordsMailer.reset(user).deliver_later`, `File.basename(...).camelize`, and `ENV["CI"].present?`. `config.autoload_lib` ignores `lib/rubocop`, so boot skips the cop. The features map is unchanged. README mentions the cop next to the other lint commands.
