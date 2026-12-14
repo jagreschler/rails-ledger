@@ -10,7 +10,8 @@ class LedgerRakeTest < ActiveSupport::TestCase
 
   test "the snapshot task stores the replayed balance" do
     user = users(:one)
-    DomainEventStore.new(user: user).append(
+    event_store = DomainEventStore.new(user: user)
+    event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
       event_type: DomainEvent::EVENT_DEPOSITED,

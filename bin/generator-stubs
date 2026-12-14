@@ -1,0 +1,15 @@
+#!/usr/bin/env ruby
+require_relative "../lib/generator_stub_scan"
+
+root = File.expand_path("..", __dir__)
+scan = GeneratorStubScan.new(root: root)
+messages = scan.messages
+if messages.empty?
+  puts "No Rails generator stubs"
+  exit 0
+end
+
+messages.each do |message|
+  puts message
+end
+exit 1

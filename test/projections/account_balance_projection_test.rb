@@ -59,7 +59,12 @@ class AccountBalanceProjectionTest < ActiveSupport::TestCase
       event_type: DomainEvent::EVENT_WITHDRAWN,
       payload: { amount_cents: 250 }
     )
-    AccountBalanceCheckpoint.new(event_store: event_store, snapshot_store: snapshot_store, projection: projection).persist(stream_id)
+    checkpoint = AccountBalanceCheckpoint.new(
+      event_store: event_store,
+      snapshot_store: snapshot_store,
+      projection: projection
+    )
+    checkpoint.persist(stream_id)
     event_store.append(
       stream_id: stream_id,
       stream_type: DomainEvent::STREAM_ACCOUNT,

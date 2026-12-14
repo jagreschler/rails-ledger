@@ -2,7 +2,8 @@ module EventHandlers
   module EntryCreated
     class BalanceCacheExpiry
       def self.call(entry)
-        AccountBalanceCache.new(entry.account).expire
+        balance_cache = AccountBalanceCache.new(entry.account)
+        balance_cache.expire
       end
     end
   end

@@ -1,0 +1,75 @@
+name: Tag version
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Tag the merge and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          subject="$(git log -1 --pretty=%s)"
+          number="$(SUBJECT="$subject" bin/rails version:print_pull_request_number)"
+          if [ -z "$number" ]; then
+            echo "This commit is not a merged pull request"
+            exit 0
+          fi
+          author="$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json author --jq .author.login)"
+          if [ "$author" = "dependabot[bot]" ]; then
+            echo "Dependabot pull requests ship in the next human version"
+            exit 0
+          fi
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ -z "$version" ]; then
+            echo "VERSION is empty"
+            exit 1
+          fi
+          tag="v${version}"
+          release_exists=0
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            release_exists=1
+          fi
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            notes_file="$(mktemp)"
+            previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --exclude-drafts --limit 20 --json tagName --jq "[.[] | select(.tagName != \"$tag\")][0].tagName // empty")"
+            if [ -n "$previous" ]; then
+              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f previous_tag_name="$previous" --jq .body > "$notes_file"
+            else
+              gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" --jq .body > "$notes_file"
+            fi
+            if [ "$release_exists" -eq 1 ]; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --notes-file "$notes_file"
+              echo "Promoted ${tag}"
+              exit 0
+            fi
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --notes-file "$notes_file"
+            exit 0
+          fi
+          if [ "$release_exists" -eq 1 ]; then
+            echo "Release ${tag} already exists"
+            exit 0
+          fi
+          pr_file="$(mktemp)"
+          gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json title,body,url > "$pr_file"
+          notes_file="$(mktemp)"
+          PR_JSON_FILE="$pr_file" bin/rails version:print_prerelease_notes > "$notes_file"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --notes-file "$notes_file"

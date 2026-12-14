@@ -21,7 +21,8 @@ class EntryProjectionTest < ActiveSupport::TestCase
       payload: {}
     )
 
-    entry = EntryProjection.new.apply(domain_event)
+    projection = EntryProjection.new
+    entry = projection.apply(domain_event)
 
     assert_equal 9_000_101, entry.id
     assert_equal "entry-stream", entry.stream_id
@@ -30,7 +31,8 @@ class EntryProjectionTest < ActiveSupport::TestCase
     assert_equal account.id, entry.account_id
 
     assert_no_difference -> { Entry.count } do
-      EntryProjection.new.apply(other_event)
+      other_projection = EntryProjection.new
+      other_projection.apply(other_event)
     end
   end
 end

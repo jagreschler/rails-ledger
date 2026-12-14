@@ -71,26 +71,31 @@ Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs`
 bin/rails test
 bin/rubocop
 bin/herb lint
+bin/generator-stubs
 bin/rails zeitwerk:check
 bin/ci
 ```
 
-`bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+`bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+
+`bin/rubocop` includes `Ledger/NoChainedCall`. Call the next method on a named local after `Something.new(...)` or a `Something.for_*` factory. `SomeCommand.new(...).call` stays, which is how commands in this app are built.
 
 ## Version
 
-The version is the `VERSION` file at the repo root. The footer shows it on every page. `1.0.0` is the first release to `main`.
+The version is the `VERSION` file at the repo root. The footer shows it on every page.
 
-1. Cut `release/X.Y.Z` from `develop`, for example `release/1.0.0`.
-2. Bump `VERSION` on that branch.
-3. Merge it into `main` and tag `vX.Y.Z`, for example `v1.0.0`.
-4. Merge it back into `develop` so `develop` gets the bump.
+A pull request into `develop` sets `VERSION` to `0.<pull request number>.0`, for example `0.54.0` for pull request 54. CI fails that pull request when the file does not match. The number is in the file, so the footer, the tag, and the pull request are the same version. A Dependabot pull request (`dependabot[bot]`) skips that check. Merging it does not publish a tag or a pre-release. The dependency bump ships in the next human pull request's version.
 
-Check that the bump is higher than `origin/main`. A missing `VERSION` on `main` counts as `0.0.0`.
+Merging into `develop` tags `v<VERSION>` and publishes a GitHub pre-release. The notes are that pull request's "What this does and why" section, then a link to the pull request. If the section is missing, the notes are the pull request title and the link.
+
+A release pull request merges `develop` into `main`. CI still fails that pull request when `VERSION` is not higher than `origin/main`. A missing `VERSION` on `main` counts as `0.0.0`. Merging into `main` tags `v<VERSION>` and publishes a full GitHub release. The notes are GitHub's generated list of pull requests since the previous full release. If the develop pre-release already created that tag, the workflow marks the release as a full release and replaces the notes.
 
 ```sh
 bin/rails version:check
+PULL_REQUEST_NUMBER=54 bin/rails version:check_pull_request
 ```
+
+`version:check` compares `VERSION` with `origin/main`. `version:check_pull_request` compares it with `0.<PULL_REQUEST_NUMBER>.0`. The tag workflow reads the merge commit with `version:print_pull_request_number` and builds pre-release notes with `version:print_prerelease_notes`.
 
 ## Events API
 
