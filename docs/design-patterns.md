@@ -1,0 +1,91 @@
+# Design patterns
+
+Each pattern below is one this app uses. The path is a file that shows it. When a pull request adds or moves a pattern, update this file in that same pull request.
+
+## Command
+
+A command is one action, such as creating an entry, closing an account, or replaying events. Callers use `Something.call(...)`. The class saves the row or appends the domain event. Page refresh and the replica copy are handlers and jobs of their own.
+
+- `app/commands/entries/create_entry.rb`
+- `app/commands/accounts/close_account.rb`
+- `app/commands/users/create_user.rb`
+- `app/commands/replication/replay_new_events.rb`
+- `app/commands/fake_data/generate_fake_data.rb`
+
+## Query
+
+A query object reads rows for one screen or API page. `DomainEventPageQuery` loads a fixed page of domain events by page number or by an id cursor. The events API controller asks it for that page.
+
+- `app/queries/domain_event_page_query.rb`
+
+## Event store
+
+`DomainEventStore` is the append-only log. A command gives it a stream, an event type, and a payload. The store writes the next sequence for that stream, then publishes `domain_event.published`. The rows are `DomainEvent` records.
+
+- `app/event_store/domain_event_store.rb`
+- `app/models/domain_event.rb`
+
+## Domain events and handlers
+
+Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections, writes a balance snapshot, and enqueues the replica sync after a domain event is stored. `EntryCreated` expires the balance cache and refreshes the account page after an entry row is saved. The entry model publishes that notification. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
+
+- `app/events/domain_event_publication.rb`
+- `app/events/entry_created.rb`
+- `app/events/event_handlers/domain_event_publication/update_account_record.rb`
+- `app/events/event_handlers/domain_event_publication/enqueue_replica_sync.rb`
+- `app/events/event_handlers/entry_created/balance_cache_expiry.rb`
+- `app/events/event_handlers/entry_created/account_page_refresh.rb`
+- `app/models/entry.rb`
+- `config/initializers/load_domain_event_handlers.rb`
+
+## Projection
+
+A projection folds events into a balance or into table rows. `AccountBalanceProjection` sums account events from the latest snapshot. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled.
+
+- `app/projections/account_projection.rb`
+- `app/projections/entry_projection.rb`
+- `app/projections/user_projection.rb`
+- `app/projections/account_balance_projection.rb`
+- `app/models/replica_account.rb`
+
+## Snapshot
+
+A snapshot stores a balance and the sequence it was folded through, so the next read can resume from there. The event log stays the source of truth. `DomainSnapshotStore` reads and writes those rows. `AccountBalanceCheckpoint` decides when a new checkpoint is due.
+
+- `app/snapshots/domain_snapshot_store.rb`
+- `app/snapshots/account_balance_checkpoint.rb`
+- `app/models/domain_snapshot.rb`
+
+## Job
+
+Work that should leave the request runs on Solid Queue. `ReplicaSyncJob` copies new domain events onto the replica after the publishing transaction commits, one sync at a time. `AccountPageRefreshJob` broadcasts the balance and the entries list to other open tabs.
+
+- `app/jobs/replica_sync_job.rb`
+- `app/jobs/account_page_refresh_job.rb`
+
+## Factory
+
+`AccountBalanceCheckpoint.for_user` builds the event store, the snapshot store, and the balance projection for one user, then returns the checkpoint. Callers keep that object in a named local and then call `persist_if_due`.
+
+- `app/snapshots/account_balance_checkpoint.rb`
+
+## Concern
+
+Concerns are for framework filters shared by controllers. `Authentication` requires a signed-in session on `ApplicationController`. `ApiTokenAuthentication` requires the API bearer token on `Api::ApiController`. Domain work stays in commands, projections, and handlers.
+
+- `app/controllers/concerns/authentication.rb`
+- `app/controllers/concerns/api_token_authentication.rb`
+- `app/controllers/application_controller.rb`
+- `app/controllers/api/api_controller.rb`
+
+## Serializer
+
+`ScrubbedDomainEventSerializer` builds the JSON the events API returns. It replaces email addresses and password digests before that payload leaves the app.
+
+- `app/serializers/scrubbed_domain_event_serializer.rb`
+
+## Cache
+
+`AccountBalanceCache` stores the sum of an account's entry amounts in `Rails.cache` and can drop that key. Pages still read the balance through the account. The `entry.created` handler expires the key.
+
+- `app/caches/account_balance_cache.rb`
