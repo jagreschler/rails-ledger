@@ -2,7 +2,7 @@
 
 ## Project
 
-Rails 8.1 personal finance ledger. Planned: Solid Queue, Solid Cache, Solid Cable, Hotwire/Turbo, the auth generator, and Kamal deploy. Plain conventional Rails; use stock generators.
+Rails 8.1 personal finance ledger. Solid Queue, Solid Cache, Solid Cable, and Hotwire/Turbo are in use. Sign-in is hand-written. Kamal deploy is still planned. Plain conventional Rails; use stock generators.
 
 ## Git flow
 
