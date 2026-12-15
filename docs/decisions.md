@@ -308,4 +308,4 @@ Dependabot pull requests #58, #59, and #60 bumped `puma`, `debug`, and `image_pr
 
 ## 2026-12-15
 
-`Ledger/NoChainedCall#constructor_call` returns early with `if` and `== false` instead of `unless`. The three checks are still `receiver.call_type?`, `owner.const_type?`, and `factory?(receiver)`. A call that is not a constructor or factory still passes. A constructor or factory chain is still flagged. `Const.new(...).call` still stays. The features map is unchanged. This is the house style from AGENTS.md: write `if` with `== false`, and do not use `unless`.
+`Ledger/NoChainedCall#constructor_call` returns early with `if` and `== false` instead of `unless`. The three checks are still `receiver.call_type?`, `owner.const_type?`, and `factory?(receiver)`. A call that is not a constructor or factory still passes. A constructor or factory chain is still flagged. `Const.new(...).call` still stays. This is the house style from AGENTS.md: write `if` with `== false`, and do not use `unless`.
