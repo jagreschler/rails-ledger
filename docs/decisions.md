@@ -305,3 +305,7 @@ A method chained on a constructor left the object unnamed. The name is the inten
 ## 2026-12-14
 
 Dependabot pull requests #58, #59, and #60 bumped `puma`, `debug`, and `image_processing` on `main`. Those branches are behind `develop`, so the three bumps were brought onto `develop` together and they ship in the release. `puma` is 8.2.0 (was 8.1.3). `debug` is 1.11.2 (was 1.11.1). `image_processing` is `~> 2.3` (2.3.1, was `~> 2.0` at 2.2.2). `websocket-driver` stays 0.9.2.
+
+## 2026-12-15
+
+`docs/design-patterns.md` is the map of the design patterns this app uses. Each entry says what the pattern is for here and names a real file that follows it. A reader can see which pattern a folder or class follows. The same pull request that adds or moves a pattern updates that file. `docs/features.md` links the map. `VERSION` is `0.65.0` because the highest pull request on the repo was 64.
