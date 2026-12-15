@@ -305,3 +305,7 @@ A method chained on a constructor left the object unnamed. The name is the inten
 ## 2026-12-14
 
 Dependabot pull requests #58, #59, and #60 bumped `puma`, `debug`, and `image_processing` on `main`. Those branches are behind `develop`, so the three bumps were brought onto `develop` together and they ship in the release. `puma` is 8.2.0 (was 8.1.3). `debug` is 1.11.2 (was 1.11.1). `image_processing` is `~> 2.3` (2.3.1, was `~> 2.0` at 2.2.2). `websocket-driver` stays 0.9.2.
+
+## 2026-12-15
+
+`Ledger/NoChainedCall#constructor_call` returns early with `if` and `== false` instead of `unless`. The three checks are still `receiver.call_type?`, `owner.const_type?`, and `factory?(receiver)`. A call that is not a constructor or factory still passes. A constructor or factory chain is still flagged. `Const.new(...).call` still stays. The features map is unchanged. This is the house style from AGENTS.md: write `if` with `== false`, and do not use `unless`.
