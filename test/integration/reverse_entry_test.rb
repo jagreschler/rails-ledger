@@ -22,7 +22,10 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     assert_select "summary", text: /\$10\.00/
     assert_select "td", "-$10.00"
     assert_select "summary", text: /Reversed/
-    assert_select "td", text: "Reversed", count: 1
+    reversal_rows = css_select("details.entry-pair tr.entry-line")
+    reversal_row = reversal_rows.sole
+    reversal_text = reversal_row.text
+    assert_includes reversal_text, "Reversed"
     assert_select "button", text: "Reverse", count: 0
   end
 
@@ -114,8 +117,15 @@ class ReverseEntryFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     pair = css_select("details.entry-pair").sole
-    original_labels = pair.css("td.entry-description, span").select { |node| node.text.strip == "Groceries" }
-    reversal_labels = pair.css("td.entry-description").select { |node| node.text.strip == "Reversal of: Groceries" }
+    cells = pair.css("td")
+    original_labels = cells.select do |node|
+      cell_text = node.text
+      cell_text.strip == "Groceries"
+    end
+    reversal_labels = cells.select do |node|
+      cell_text = node.text
+      cell_text.strip == "Reversal of: Groceries"
+    end
     assert_equal 1, original_labels.size
     assert_equal 1, reversal_labels.size
   end
