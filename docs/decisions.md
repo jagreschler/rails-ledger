@@ -311,3 +311,5 @@ Dependabot pull requests #58, #59, and #60 bumped `puma`, `debug`, and `image_pr
 `docs/design-patterns.md` is the map of the design patterns this app uses. Each entry says what the pattern is for here and names a real file that follows it. A reader can see which pattern a folder or class follows. The same pull request that adds or moves a pattern updates that file. `docs/features.md` links the map. `VERSION` is `0.65.0` because the highest pull request on the repo was 64.
 
 These docs were corrected to match the code. `Users::CreateUser` saves the users row before appending `user.created`, and `UserProjection` inserts it only when missing. `AGENTS.md` now lists the Solid gems and Hotwire as in use.
+
+`Ledger/NoChainedCall#constructor_call` returns early with `if` and `== false` instead of `unless`. The three checks are still `receiver.call_type?`, `owner.const_type?`, and `factory?(receiver)`. A call that is not a constructor or factory still passes. A constructor or factory chain is still flagged. `Const.new(...).call` still stays. This is the house style from AGENTS.md: write `if` with `== false`, and do not use `unless`.
