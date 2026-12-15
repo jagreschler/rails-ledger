@@ -38,7 +38,7 @@ bin/rails console
 Users::CreateUser.call(email_address: "you@example.com", password: "your-password")
 ```
 
-That records a `user.created` event. The users table is updated from the event. Change an email or password the same way, with `Users::ChangeUserEmail.call(user:, email_address:)` and `Users::ChangeUserPassword.call(user:, password:)`.
+That saves the users row and records a `user.created` event. The replica's users table is updated from the event. Change an email or password the same way, with `Users::ChangeUserEmail.call(user:, email_address:)` and `Users::ChangeUserPassword.call(user:, password:)`.
 
 Create, rename, or close an account with `Accounts::CreateAccount.call(user:, name:)`, `Accounts::RenameAccount.call(account:, name:)`, and `Accounts::CloseAccount.call(account:)`. Each one appends an account event. The accounts page uses `Accounts::CreateAccount`.
 
