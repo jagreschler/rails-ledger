@@ -316,8 +316,6 @@ These docs were corrected to match the code. `Users::CreateUser` saves the users
 
 The collapsed reversed pair repeated the entries table column widths. `accounts/entry_columns` sets them on a colgroup (`w-8`, `w-48`, an automatic column, `w-28`, `w-28`, `w-24`). The summary also set them as a CSS grid, `grid-cols-[2rem_12rem_minmax(0,1fr)_7rem_7rem_6rem]`. Changing one and not the other would make the summary drift from the header. The summary is now a `w-full table-fixed text-left` table that renders `accounts/entry_columns` and one row. The widths live in that column group only. The summary keeps `cursor-pointer`, `list-none`, and a hidden details marker, and it still toggles the pair. The plus, date, description, amount, balance, and Reversed stay in the same cells.
 
-## 2026-12-15
-
 Dependabot now opens pull requests against `develop`. `.github/dependabot.yml` sets `target-branch: develop` on the bundler entry and the github-actions entry. Without that, Dependabot used the default branch, `main`, so its pull requests sat outside Git flow.
 
 The same change brings four open bumps onto `develop`. The RuboCop cache step uses `actions/cache` v6 (was v4). Failed system-test screenshots use `actions/upload-artifact` v7 (was v4). Every job in `.github/workflows/ci.yml` and the checkout in `.github/workflows/tag-version.yml` use `actions/checkout` v7 (was v6). `herb` is 0.11.3 (was 0.11.2). 0.11.3 fixes a cross-site scripting bug in `Herb::Engine`. This app runs herb only as a linter (`bin/herb lint`), so that engine was not in use.
