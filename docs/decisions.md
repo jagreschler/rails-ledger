@@ -319,3 +319,7 @@ The collapsed reversed pair repeated the entries table column widths. `accounts/
 Dependabot now opens pull requests against `develop`. `.github/dependabot.yml` sets `target-branch: develop` on the bundler entry and the github-actions entry. Without that, Dependabot used the default branch, `main`, so its pull requests sat outside Git flow.
 
 The same change brings four open bumps onto `develop`. The RuboCop cache step uses `actions/cache` v6 (was v4). Failed system-test screenshots use `actions/upload-artifact` v7 (was v4). Every job in `.github/workflows/ci.yml` and the checkout in `.github/workflows/tag-version.yml` use `actions/checkout` v7 (was v6). `herb` is 0.11.3 (was 0.11.2). 0.11.3 fixes a cross-site scripting bug in `Herb::Engine`. This app runs herb only as a linter (`bin/herb lint`), so that engine was not in use.
+
+## 2026-12-18
+
+`crass` is now 1.0.10 (was 1.0.8). `bin/bundler-audit` failed on 1.0.8 for GHSA-cpc4-vxpc-8mf7 and GHSA-r354-rvfx-wqvc: `preserve_hacks` incorrectly tokenizes `*` within names, and adjacent tokens serialize incorrectly, both of which can bypass CSS sanitizing. The first advisory is fixed in 1.0.9; the second needs 1.0.10. `bundle update crass --conservative` changed only that gem in Gemfile.lock.
