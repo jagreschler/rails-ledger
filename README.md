@@ -77,7 +77,7 @@ bin/rails zeitwerk:check
 bin/ci
 ```
 
-`bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/file-size-scan` fails when a code file under `app/`, `lib/`, or `test/` is over 150 lines, when a grandfathered file grows, or when a grandfathered file is small enough to leave the baseline. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+`bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/file-size-scan` warns when a code file under `app/`, `lib/`, or `test/` is over 150 lines, and it fails only when a grandfathered file grows past its baseline. A grandfathered file that shrinks to 150 lines or fewer, or goes missing, prints a reminder to remove it from the baseline. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
 
 `bin/rubocop` includes `Ledger/NoChainedCall`. Call the next method on a named local after `Something.new(...)` or a `Something.for_*` factory. `SomeCommand.new(...).call` stays, which is how commands in this app are built.
 

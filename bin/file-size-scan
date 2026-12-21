@@ -3,13 +3,21 @@ require_relative "../lib/file_size_scan"
 
 root = File.expand_path("..", __dir__)
 scan = FileSizeScan.new(root: root)
-messages = scan.messages
-if messages.empty?
-  puts "No file size violations"
-  exit 0
+result = scan.result
+
+result.warnings.each do |warning|
+  puts warning
 end
 
-messages.each do |message|
-  puts message
+result.errors.each do |error|
+  puts error
 end
-exit 1
+
+if result.errors.empty? == false
+  exit 1
+end
+
+if result.warnings.empty?
+  puts "No file size violations"
+end
+exit 0

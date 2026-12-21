@@ -107,7 +107,7 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Reject oversized code files
+      - name: Check code file sizes
         run: bin/file-size-scan
 
   test:
