@@ -6,6 +6,7 @@ CI.run do
   step "Style: Ruby", "bin/rubocop"
   step "Style: HTML+ERB", "bin/herb lint"
   step "Style: Generator stubs", "bin/generator-stubs"
+  step "Style: File size", "bin/file-size-scan"
 
   step "Security: Gem audit", "bin/bundler-audit"
   step "Security: Importmap vulnerability audit", "bin/importmap audit"
