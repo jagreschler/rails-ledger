@@ -347,3 +347,7 @@ The Nov 30 deposit and withdrawal prototype is gone. No command appended `accoun
 ## 2026-12-21
 
 `action_text-trix` is now 2.1.21 (was 2.1.19). `bin/bundler-audit` failed on 2.1.19 for six Trix advisories, including stored XSS and unsanitized template content. All six are fixed in 2.1.20. `bundle update --conservative action_text-trix` changed only that gem in Gemfile.lock. The bump greens `scan_ruby`.
+
+## 2026-12-21
+
+`bin/rails g command` writes a command and its test in the house shape. `bin/rails g command accounts/archive_account account reason` creates `Accounts::ArchiveAccount` under `app/commands/accounts/` with keyword arguments, plus `test/commands/accounts/archive_account_test.rb`. `bin/rails g command ping` creates `Ping` with no arguments and no `initialize`. The templates have no comments and no TODOs. `config.autoload_lib` ignores `lib/generators`, so Zeitwerk does not load the generator as app code. The design-patterns command note and README name the generator.

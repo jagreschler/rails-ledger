@@ -4,7 +4,7 @@ Each pattern below is one this app uses. The path is a file that shows it. When 
 
 ## Command
 
-A command is one action, such as creating an entry, closing an account, or replaying events. Callers use `Something.call(...)`. The class saves the row or appends the domain event. Page refresh and the replica copy are handlers and jobs of their own.
+A command is one action, such as creating an entry, closing an account, or replaying events. Callers use `Something.call(...)`. The class saves the row or appends the domain event. Page refresh and the replica copy are handlers and jobs of their own. `bin/rails g command accounts/archive_account account` writes a namespaced command and its test with keyword arguments.
 
 - `app/commands/entries/create_entry.rb`
 - `app/commands/accounts/close_account.rb`
