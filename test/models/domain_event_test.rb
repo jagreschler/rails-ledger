@@ -6,16 +6,16 @@ class DomainEventTest < ActiveSupport::TestCase
       user: users(:one),
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
-      event_type: DomainEvent::EVENT_DEPOSITED,
-      payload: { "amount_cents" => 100 },
+      event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
+      payload: { "name" => "Checking" },
       sequence: 1
     )
 
     assert_raises(ActiveRecord::ReadOnlyRecord) do
-      event.update!(payload: { "amount_cents" => 1 })
+      event.update!(payload: { "name" => "Savings" })
     end
 
-    assert_equal 100, event.reload.payload["amount_cents"]
+    assert_equal "Checking", event.reload.payload["name"]
   end
 
   test "a saved event cannot be destroyed" do
@@ -23,8 +23,8 @@ class DomainEventTest < ActiveSupport::TestCase
       user: users(:one),
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
-      event_type: DomainEvent::EVENT_DEPOSITED,
-      payload: { "amount_cents" => 100 },
+      event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
+      payload: { "name" => "Checking" },
       sequence: 1
     )
 

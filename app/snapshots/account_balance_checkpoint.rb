@@ -5,14 +5,13 @@ class AccountBalanceCheckpoint
   def self.for_user(user)
     event_store = DomainEventStore.new(user: user)
     snapshot_store = DomainSnapshotStore.new(user: user)
-    projection = AccountBalanceProjection.new(event_store: event_store, snapshot_store: snapshot_store)
-    new(event_store: event_store, snapshot_store: snapshot_store, projection: projection)
+    new(event_store: event_store, snapshot_store: snapshot_store, user: user)
   end
 
-  def initialize(event_store:, snapshot_store:, projection:, threshold: SNAPSHOT_BATCH_SIZE, interval: SNAPSHOT_INTERVAL)
+  def initialize(event_store:, snapshot_store:, user:, threshold: SNAPSHOT_BATCH_SIZE, interval: SNAPSHOT_INTERVAL)
     @event_store = event_store
     @snapshot_store = snapshot_store
-    @projection = projection
+    @user = user
     @threshold = threshold
     @interval = interval
   end
@@ -21,7 +20,7 @@ class AccountBalanceCheckpoint
     @snapshot_store.persist(
       stream_id: stream_id,
       stream_type: DomainEvent::STREAM_ACCOUNT,
-      balance_cents: @projection.balance_cents(stream_id),
+      balance_cents: balance_cents_for(stream_id),
       sequence: @event_store.latest_sequence(stream_id: stream_id, stream_type: DomainEvent::STREAM_ACCOUNT)
     )
   end
@@ -42,4 +41,14 @@ class AccountBalanceCheckpoint
       persist(stream_id)
     end
   end
+
+  private
+    def balance_cents_for(stream_id)
+      account = @user.accounts.find_by(stream_id: stream_id)
+      if account.nil?
+        0
+      else
+        account.balance_cents
+      end
+    end
 end

@@ -7,20 +7,20 @@ class DomainEventStoreTest < ActiveSupport::TestCase
     event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
-      event_type: DomainEvent::EVENT_DEPOSITED,
-      payload: { amount_cents: 10 }
+      event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
+      payload: { "name" => "Checking" }
     )
     event_store.append(
       stream_id: "savings",
       stream_type: DomainEvent::STREAM_ACCOUNT,
-      event_type: DomainEvent::EVENT_DEPOSITED,
-      payload: { amount_cents: 5 }
+      event_type: DomainEvent::EVENT_ACCOUNT_CREATED,
+      payload: { "name" => "Savings" }
     )
     event_store.append(
       stream_id: "checking",
       stream_type: DomainEvent::STREAM_ACCOUNT,
-      event_type: DomainEvent::EVENT_WITHDRAWN,
-      payload: { amount_cents: 3 }
+      event_type: DomainEvent::EVENT_ACCOUNT_RENAMED,
+      payload: { "name" => "Household" }
     )
 
     checking = event_store.read(
