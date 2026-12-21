@@ -351,3 +351,7 @@ The Nov 30 deposit and withdrawal prototype is gone. No command appended `accoun
 ## 2026-12-21
 
 `bin/rails g command` writes a command and its test in the house shape. `bin/rails g command accounts/archive_account account reason` creates `Accounts::ArchiveAccount` under `app/commands/accounts/` with keyword arguments, plus `test/commands/accounts/archive_account_test.rb`. `bin/rails g command ping` creates `Ping` with no arguments and no `initialize`. The templates have no comments and no TODOs. `config.autoload_lib` ignores `lib/generators`, so Zeitwerk does not load the generator as app code. The design-patterns command note and README name the generator.
+
+## 2026-12-21
+
+`docs/design-patterns.md` names a real file for each pattern. `test/architecture/design_patterns_doc_paths_test.rb` reads the backticked spans in that file and keeps tokens that start with a repo folder such as `app/` or `bin/`, plus root files such as `.rubocop.yml`. A CLI example such as `bin/rails g command accounts/archive_account account` contributes `bin/rails` only. Ruby constants and event names are left out. The test fails when a referenced path is missing and names that path, so the author can update the doc or restore the file. Every path in the current map exists.
