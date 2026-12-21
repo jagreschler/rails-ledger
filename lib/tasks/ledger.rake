@@ -6,17 +6,4 @@ namespace :ledger do
     checkpoint = AccountBalanceCheckpoint.for_user(user)
     checkpoint.persist(account_stream_id)
   end
-
-  desc "Print an account balance rebuilt from its events"
-  task :balance, [ :user_id, :account_stream_id ] => :environment do |_task, args|
-    user = User.find(args[:user_id])
-    account_stream_id = args[:account_stream_id]
-    event_store = DomainEventStore.new(user: user)
-    snapshot_store = DomainSnapshotStore.new(user: user)
-    projection = AccountBalanceProjection.new(
-      event_store: event_store,
-      snapshot_store: snapshot_store
-    )
-    puts projection.balance_cents(account_stream_id)
-  end
 end

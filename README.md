@@ -127,12 +127,6 @@ Persist a snapshot of the balance. One is also persisted after an append once 50
 bin/rails "ledger:snapshot[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
-Print the balance rebuilt from that user's events. A snapshot is used when one exists:
-
-```sh
-bin/rails "ledger:balance[USER_ID,ACCOUNT_STREAM_ID]"
-```
-
 Publishing a domain event enqueues `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
 
 ```sh

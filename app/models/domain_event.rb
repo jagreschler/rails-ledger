@@ -1,6 +1,4 @@
 class DomainEvent < ApplicationRecord
-  EVENT_DEPOSITED = "account.deposited"
-  EVENT_WITHDRAWN = "account.withdrawn"
   EVENT_ACCOUNT_CREATED = "account.created"
   EVENT_ACCOUNT_RENAMED = "account.renamed"
   EVENT_ACCOUNT_CLOSED = "account.closed"
