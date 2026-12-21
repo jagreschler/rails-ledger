@@ -65,6 +65,10 @@ bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
 
 Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
 
+## Commands
+
+`bin/rails g command accounts/archive_account account reason` writes `app/commands/accounts/archive_account.rb` and `test/commands/accounts/archive_account_test.rb`. Extra names become keyword arguments on `self.call`, `initialize`, and `new`. `bin/rails g command ping` writes a command with no arguments.
+
 ## Tests and lint
 
 ```sh

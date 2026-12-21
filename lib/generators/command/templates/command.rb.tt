@@ -1,0 +1,20 @@
+class <%= class_name %>
+<% if keywords.any? -%>
+  def self.call(<%= keyword_list %>)
+    new(<%= keyword_pairs %>).call
+  end
+
+  def initialize(<%= keyword_list %>)
+<% keywords.each do |keyword| -%>
+    @<%= keyword %> = <%= keyword %>
+<% end -%>
+  end
+<% else -%>
+  def self.call
+    new.call
+  end
+<% end -%>
+
+  def call
+  end
+end
