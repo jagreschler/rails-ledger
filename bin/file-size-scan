@@ -1,0 +1,15 @@
+#!/usr/bin/env ruby
+require_relative "../lib/file_size_scan"
+
+root = File.expand_path("..", __dir__)
+scan = FileSizeScan.new(root: root)
+messages = scan.messages
+if messages.empty?
+  puts "No file size violations"
+  exit 0
+end
+
+messages.each do |message|
+  puts message
+end
+exit 1
