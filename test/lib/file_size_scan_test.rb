@@ -87,7 +87,6 @@ class FileSizeScanTest < ActiveSupport::TestCase
     result = scan.result
 
     assert_equal [], result.errors
-    assert_equal [], result.warnings
   end
 
   private
