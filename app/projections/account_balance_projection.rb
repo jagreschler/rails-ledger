@@ -1,4 +1,13 @@
 class AccountBalanceProjection
+  HANDLERS = {
+    DomainEvent::EVENT_DEPOSITED => :apply_deposited,
+    DomainEvent::EVENT_WITHDRAWN => :apply_withdrawn
+  }.freeze
+
+  def self.handled_event_types
+    HANDLERS.keys
+  end
+
   def initialize(event_store:, snapshot_store:)
     @event_store = event_store
     @snapshot_store = snapshot_store
@@ -32,13 +41,21 @@ class AccountBalanceProjection
     end
 
     def apply_event(balance_cents, event)
+      handler = HANDLERS.fetch(event.event_type, :ignore_event)
+      send(handler, balance_cents, event)
+    end
+
+    def apply_deposited(balance_cents, event)
       amount_cents = event.payload["amount_cents"].to_i
-      if event.event_type == DomainEvent::EVENT_DEPOSITED
-        balance_cents + amount_cents
-      elsif event.event_type == DomainEvent::EVENT_WITHDRAWN
-        balance_cents - amount_cents
-      else
-        balance_cents
-      end
+      balance_cents + amount_cents
+    end
+
+    def apply_withdrawn(balance_cents, event)
+      amount_cents = event.payload["amount_cents"].to_i
+      balance_cents - amount_cents
+    end
+
+    def ignore_event(balance_cents, _event)
+      balance_cents
     end
 end
