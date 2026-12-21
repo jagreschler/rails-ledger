@@ -323,3 +323,7 @@ The same change brings four open bumps onto `develop`. The RuboCop cache step us
 ## 2026-12-18
 
 `crass` is now 1.0.10 (was 1.0.8). `bin/bundler-audit` failed on 1.0.8 for GHSA-cpc4-vxpc-8mf7 and GHSA-r354-rvfx-wqvc: `preserve_hacks` incorrectly tokenizes `*` within names, and adjacent tokens serialize incorrectly, both of which can bypass CSS sanitizing. The first advisory is fixed in 1.0.9; the second needs 1.0.10. `bundle update crass --conservative` changed only that gem in Gemfile.lock.
+
+## 2026-12-21
+
+The house style in AGENTS.md already said never use `unless` and never use `!x` negation. That rule lived only in prose, so a later change could put those forms back. `Ledger/NoUnless` and `Ledger/NoBangNegation` live next to `Ledger/NoChainedCall` in `lib/rubocop/cop/ledger/` and are required from `.rubocop.yml`. `Ledger/NoUnless` flags block `unless` and modifier `unless`. The message is `Use if ... == false or a positive if condition instead of unless`. `Ledger/NoBangNegation` flags unary `!`, including `!ready` and `foo.!`. The message is `Use == false, .nil?, .blank?, or a positive check instead of !`. `!=`, `!~`, and bang methods such as `save!` stay. The app already writes `if` with `== false`, `.nil?`, `.blank?`, and `.present?`, so enabling the cops needed no source rewrites. `bin/setup` still has a stock `unless`; RuboCop does not inspect that script. The features map and the design-patterns map are unchanged. README mentions the new cops next to the other lint commands.

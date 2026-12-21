@@ -80,6 +80,8 @@ bin/ci
 
 `bin/rubocop` includes `Ledger/NoChainedCall`. Call the next method on a named local after `Something.new(...)` or a `Something.for_*` factory. `SomeCommand.new(...).call` stays, which is how commands in this app are built.
 
+`Ledger/NoUnless` flags `unless` in block and modifier form. Write `if` with `== false` or a positive condition. `Ledger/NoBangNegation` flags unary `!`. Write `== false`, `.nil?`, `.blank?`, or a positive check. `!=`, `!~`, and bang methods such as `save!` stay.
+
 ## Version
 
 The version is the `VERSION` file at the repo root. The footer shows it on every page.
