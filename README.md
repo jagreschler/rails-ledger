@@ -65,6 +65,10 @@ bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
 
 Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
 
+## Commands
+
+`bin/rails g command accounts/archive_account account reason` writes `app/commands/accounts/archive_account.rb` and `test/commands/accounts/archive_account_test.rb`. Extra names become keyword arguments on `self.call`, `initialize`, and `new`. `bin/rails g command ping` writes a command with no arguments.
+
 ## Tests and lint
 
 ```sh
@@ -72,13 +76,16 @@ bin/rails test
 bin/rubocop
 bin/herb lint
 bin/generator-stubs
+bin/file-size-scan
 bin/rails zeitwerk:check
 bin/ci
 ```
 
-`bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
+`bin/generator-stubs` fails when an empty helper module or a `hello_*` Stimulus controller is still in the app. The failure line names the file to delete. `bin/file-size-scan` warns when a code file under `app/`, `lib/`, or `test/` is over 150 lines, and it fails only when a grandfathered file grows past its baseline. A grandfathered file that shrinks to 150 lines or fewer, or goes missing, prints a reminder to remove it from the baseline. `bin/ci` also runs the gem audit, the importmap audit, and Brakeman.
 
 `bin/rubocop` includes `Ledger/NoChainedCall`. Call the next method on a named local after `Something.new(...)` or a `Something.for_*` factory. `SomeCommand.new(...).call` stays, which is how commands in this app are built.
+
+`Ledger/NoUnless` flags `unless` in block and modifier form. Write `if` with `== false` or a positive condition. `Ledger/NoBangNegation` flags unary `!`. Write `== false`, `.nil?`, `.blank?`, or a positive check. `!=`, `!~`, and bang methods such as `save!` stay.
 
 ## Version
 
@@ -122,12 +129,6 @@ Persist a snapshot of the balance. One is also persisted after an append once 50
 
 ```sh
 bin/rails "ledger:snapshot[USER_ID,ACCOUNT_STREAM_ID]"
-```
-
-Print the balance rebuilt from that user's events. A snapshot is used when one exists:
-
-```sh
-bin/rails "ledger:balance[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
 Publishing a domain event enqueues `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:

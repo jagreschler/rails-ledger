@@ -4,7 +4,7 @@ Each pattern below is one this app uses. The path is a file that shows it. When 
 
 ## Command
 
-A command is one action, such as creating an entry, closing an account, or replaying events. Callers use `Something.call(...)`. The class saves the row or appends the domain event. Page refresh and the replica copy are handlers and jobs of their own.
+A command is one action, such as creating an entry, closing an account, or replaying events. Callers use `Something.call(...)`. The class saves the row or appends the domain event. Page refresh and the replica copy are handlers and jobs of their own. `bin/rails g command accounts/archive_account account` writes a namespaced command and its test with keyword arguments.
 
 - `app/commands/entries/create_entry.rb`
 - `app/commands/accounts/close_account.rb`
@@ -40,12 +40,11 @@ Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does on
 
 ## Projection
 
-A projection folds events into a balance or into table rows. `AccountBalanceProjection` sums account events from the latest snapshot. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled.
+A projection folds events into table rows. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. Each projection keeps a frozen `HANDLERS` hash from event type to a private method, and an unknown type goes to `ignore_event`. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled.
 
 - `app/projections/account_projection.rb`
 - `app/projections/entry_projection.rb`
 - `app/projections/user_projection.rb`
-- `app/projections/account_balance_projection.rb`
 - `app/models/replica_account.rb`
 
 ## Snapshot
@@ -65,7 +64,7 @@ Work that should leave the request runs on Solid Queue. `ReplicaSyncJob` copies 
 
 ## Factory
 
-`AccountBalanceCheckpoint.for_user` builds the event store, the snapshot store, and the balance projection for one user, then returns the checkpoint. Callers keep that object in a named local and then call `persist_if_due`.
+`AccountBalanceCheckpoint.for_user` builds the event store and the snapshot store for one user, then returns the checkpoint. Callers keep that object in a named local and then call `persist_if_due`.
 
 - `app/snapshots/account_balance_checkpoint.rb`
 

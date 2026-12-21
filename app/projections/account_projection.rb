@@ -1,4 +1,14 @@
 class AccountProjection
+  HANDLERS = {
+    DomainEvent::EVENT_ACCOUNT_CREATED => :apply_created,
+    DomainEvent::EVENT_ACCOUNT_RENAMED => :apply_renamed,
+    DomainEvent::EVENT_ACCOUNT_CLOSED => :apply_closed
+  }.freeze
+
+  def self.handled_event_types
+    HANDLERS.keys
+  end
+
   def initialize(record: Account)
     @record = record
   end
@@ -11,13 +21,11 @@ class AccountProjection
 
   private
     def apply_account_event(domain_event)
-      if domain_event.event_type == DomainEvent::EVENT_ACCOUNT_CREATED
-        apply_created(domain_event)
-      elsif domain_event.event_type == DomainEvent::EVENT_ACCOUNT_RENAMED
-        apply_renamed(domain_event)
-      elsif domain_event.event_type == DomainEvent::EVENT_ACCOUNT_CLOSED
-        apply_closed(domain_event)
-      end
+      handler = HANDLERS.fetch(domain_event.event_type, :ignore_event)
+      send(handler, domain_event)
+    end
+
+    def ignore_event(_domain_event)
     end
 
     def apply_created(domain_event)

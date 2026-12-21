@@ -95,6 +95,21 @@ jobs:
       - name: Reject leftover Rails generator stubs
         run: bin/generator-stubs
 
+  file_size:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Check code file sizes
+        run: bin/file-size-scan
+
   test:
     runs-on: ubuntu-latest
 

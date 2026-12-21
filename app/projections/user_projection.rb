@@ -1,4 +1,14 @@
 class UserProjection
+  HANDLERS = {
+    DomainEvent::EVENT_USER_CREATED => :apply_created,
+    DomainEvent::EVENT_USER_EMAIL_CHANGED => :apply_email_changed,
+    DomainEvent::EVENT_USER_PASSWORD_CHANGED => :apply_password_changed
+  }.freeze
+
+  def self.handled_event_types
+    HANDLERS.keys
+  end
+
   def initialize(record: User)
     @record = record
   end
@@ -11,13 +21,11 @@ class UserProjection
 
   private
     def apply_user_event(domain_event)
-      if domain_event.event_type == DomainEvent::EVENT_USER_CREATED
-        apply_created(domain_event)
-      elsif domain_event.event_type == DomainEvent::EVENT_USER_EMAIL_CHANGED
-        apply_email_changed(domain_event)
-      elsif domain_event.event_type == DomainEvent::EVENT_USER_PASSWORD_CHANGED
-        apply_password_changed(domain_event)
-      end
+      handler = HANDLERS.fetch(domain_event.event_type, :ignore_event)
+      send(handler, domain_event)
+    end
+
+    def ignore_event(_domain_event)
     end
 
     def apply_created(domain_event)

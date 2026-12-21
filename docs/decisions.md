@@ -323,3 +323,35 @@ The same change brings four open bumps onto `develop`. The RuboCop cache step us
 ## 2026-12-18
 
 `crass` is now 1.0.10 (was 1.0.8). `bin/bundler-audit` failed on 1.0.8 for GHSA-cpc4-vxpc-8mf7 and GHSA-r354-rvfx-wqvc: `preserve_hacks` incorrectly tokenizes `*` within names, and adjacent tokens serialize incorrectly, both of which can bypass CSS sanitizing. The first advisory is fixed in 1.0.9; the second needs 1.0.10. `bundle update crass --conservative` changed only that gem in Gemfile.lock.
+
+## 2026-12-21
+
+The house style in AGENTS.md already said never use `unless` and never use `!x` negation. That rule lived only in prose, so a later change could put those forms back. `Ledger/NoUnless` and `Ledger/NoBangNegation` live next to `Ledger/NoChainedCall` in `lib/rubocop/cop/ledger/` and are required from `.rubocop.yml`. `Ledger/NoUnless` flags block `unless` and modifier `unless`. The message is `Use if ... == false or a positive if condition instead of unless`. `Ledger/NoBangNegation` flags unary `!`, including `!ready` and `foo.!`. The message is `Use == false, .nil?, .blank?, or a positive check instead of !`. `!=`, `!~`, and bang methods such as `save!` stay. The app already writes `if` with `== false`, `.nil?`, `.blank?`, and `.present?`, so enabling the cops needed no source rewrites. `bin/setup` still has a stock `unless`; RuboCop does not inspect that script. The features map and the design-patterns map are unchanged. README mentions the new cops next to the other lint commands.
+
+## 2026-12-21
+
+Commands already share one shape. Callers use `Something.call(...)`. Each class defines class `call` and instance `call`. Arguments are keywords, or there are none. `test/architecture/command_shape_test.rb` loads every file under `app/commands/` and checks that shape with reflection: instance `call`, class `call`, no `execute`, `run`, or `perform`, and no positional `req` or `opt` parameters on `initialize`, `call`, or `.call`. Nested classes such as `Entries::ReverseEntry::Refused` stay out of the scan because they are not the command. The current commands already follow the shape, so none of them changed. The features map is unchanged. The design-patterns map already describes `Something.call(...)`.
+
+## 2026-12-21
+
+The house rule is to keep files small, up to 150 lines. Five test files were already over that limit: `test/integration/accounts_test.rb` (337), `test/integration/reverse_entry_test.rb` (314), `test/controllers/api/domain_events_controller_test.rb` (197), `test/commands/replication/replay_new_events_test.rb` (187), and `test/commands/fake_data/generate_fake_data_test.rb` (157). `FileSizeScan` reads `*.rb`, `*.erb`, `*.js`, and `*.css` under `app/`, `lib/`, and `test/`. A new test file over 150 lines warns to split it into topic-based categories. A new `app/` or `lib/` file over 150 lines warns that it is getting unwieldy. Those warnings do not fail the build. A grandfathered file may not grow past its baseline count; that growth is an error and fails the build. When a grandfathered file is 150 lines or fewer, or is missing, a warning asks to remove it from `BASELINE`. `bin/file-size-scan` prints warnings, prints errors, and exits non-zero only when errors are present. CI runs that command on every pull request, and `bin/ci` runs it with the other checks. The features map is unchanged because this is a development check, not a ledger feature.
+
+## 2026-12-21
+
+Account, entry, user, and account-balance projections used `if`/`elsif` on `event_type`. Each one now keeps a frozen `HANDLERS` hash from the `DomainEvent::EVENT_*` string to a private method. `HANDLERS.fetch(event_type, :ignore_event)` sends an unknown type to a no-op. Row projections ignore that event. `AccountBalanceProjection` returns the balance unchanged. `self.handled_event_types` returns `HANDLERS.keys`. Apply still returns the same rows and balances. `test/architecture/projection_dispatch_test.rb` loads every file under `app/projections/` and checks that `HANDLERS` is a frozen hash with non-empty string keys, that each handler is a defined method or a callable, and that the file does not branch on `event_type` with `if`, `elsif`, or `case`. The features map is unchanged. The design-patterns projection note names the `HANDLERS` table.
+
+## 2026-12-21
+
+The Nov 30 deposit and withdrawal prototype is gone. No command appended `account.deposited` or `account.withdrawn`. `AccountBalanceProjection` folded only those two types, and `ledger:balance` printed that fold. Pages already read `Account#balance_cents` through `AccountBalanceCache`. The prototype projection, its test, `DomainEvent::EVENT_DEPOSITED`, `DomainEvent::EVENT_WITHDRAWN`, and `ledger:balance` are removed. `AccountBalanceCheckpoint` still records snapshots. It now stores the account's current `balance_cents`. `ledger:snapshot` stays. `test/architecture/events_have_listeners_test.rb` collects every `DomainEvent::EVENT_*` constant, parses `app/commands/` with Prism for published types, and reads each projection's `handled_event_types`. It fails when a constant is unpublished, when a constant has no projection handler, or when a projection handles a type no command publishes. The domain-events note, the design-patterns map, and README drop the prototype balance task.
+
+## 2026-12-21
+
+`action_text-trix` is now 2.1.21 (was 2.1.19). `bin/bundler-audit` failed on 2.1.19 for six Trix advisories, including stored XSS and unsanitized template content. All six are fixed in 2.1.20. `bundle update --conservative action_text-trix` changed only that gem in Gemfile.lock. The bump greens `scan_ruby`.
+
+## 2026-12-21
+
+`bin/rails g command` writes a command and its test in the house shape. `bin/rails g command accounts/archive_account account reason` creates `Accounts::ArchiveAccount` under `app/commands/accounts/` with keyword arguments, plus `test/commands/accounts/archive_account_test.rb`. `bin/rails g command ping` creates `Ping` with no arguments and no `initialize`. The templates have no comments and no TODOs. `config.autoload_lib` ignores `lib/generators`, so Zeitwerk does not load the generator as app code. The design-patterns command note and README name the generator.
+
+## 2026-12-21
+
+`docs/design-patterns.md` names a real file for each pattern. `test/architecture/design_patterns_doc_paths_test.rb` reads the backticked spans in that file and keeps tokens that start with a repo folder such as `app/` or `bin/`, plus root files such as `.rubocop.yml`. A CLI example such as `bin/rails g command accounts/archive_account account` contributes `bin/rails` only. Ruby constants and event names are left out. The test fails when a referenced path is missing and names that path, so the author can update the doc or restore the file. Every path in the current map exists.

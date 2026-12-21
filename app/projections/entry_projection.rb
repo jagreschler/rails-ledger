@@ -1,4 +1,13 @@
 class EntryProjection
+  HANDLERS = {
+    DomainEvent::EVENT_ENTRY_CREATED => :apply_created,
+    DomainEvent::EVENT_ENTRY_REVERSED => :apply_reversed
+  }.freeze
+
+  def self.handled_event_types
+    HANDLERS.keys
+  end
+
   def initialize(record: Entry)
     @record = record
   end
@@ -11,11 +20,11 @@ class EntryProjection
 
   private
     def apply_entry_event(domain_event)
-      if domain_event.event_type == DomainEvent::EVENT_ENTRY_CREATED
-        apply_created(domain_event)
-      elsif domain_event.event_type == DomainEvent::EVENT_ENTRY_REVERSED
-        apply_reversed(domain_event)
-      end
+      handler = HANDLERS.fetch(domain_event.event_type, :ignore_event)
+      send(handler, domain_event)
+    end
+
+    def ignore_event(_domain_event)
     end
 
     def apply_created(domain_event)

@@ -3,8 +3,16 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
 require:
   - ./lib/rubocop/cop/ledger/no_chained_call
+  - ./lib/rubocop/cop/ledger/no_unless
+  - ./lib/rubocop/cop/ledger/no_bang_negation
 
 Ledger/NoChainedCall:
+  Enabled: true
+
+Ledger/NoUnless:
+  Enabled: true
+
+Ledger/NoBangNegation:
   Enabled: true
 
 # Overwrite or add rules to create your own house style
