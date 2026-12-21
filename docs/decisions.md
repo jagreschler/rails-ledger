@@ -343,3 +343,7 @@ Account, entry, user, and account-balance projections used `if`/`elsif` on `even
 ## 2026-12-21
 
 The Nov 30 deposit and withdrawal prototype is gone. No command appended `account.deposited` or `account.withdrawn`. `AccountBalanceProjection` folded only those two types, and `ledger:balance` printed that fold. Pages already read `Account#balance_cents` through `AccountBalanceCache`. The prototype projection, its test, `DomainEvent::EVENT_DEPOSITED`, `DomainEvent::EVENT_WITHDRAWN`, and `ledger:balance` are removed. `AccountBalanceCheckpoint` still records snapshots. It now stores the account's current `balance_cents`. `ledger:snapshot` stays. `test/architecture/events_have_listeners_test.rb` collects every `DomainEvent::EVENT_*` constant, parses `app/commands/` with Prism for published types, and reads each projection's `handled_event_types`. It fails when a constant is unpublished, when a constant has no projection handler, or when a projection handles a type no command publishes. The domain-events note, the design-patterns map, and README drop the prototype balance task.
+
+## 2026-12-21
+
+`action_text-trix` is now 2.1.21 (was 2.1.19). `bin/bundler-audit` failed on 2.1.19 for six Trix advisories, including stored XSS and unsanitized template content. All six are fixed in 2.1.20. `bundle update --conservative action_text-trix` changed only that gem in Gemfile.lock. The bump greens `scan_ruby`.
