@@ -40,7 +40,7 @@ Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does on
 
 ## Projection
 
-A projection folds events into a balance or into table rows. `AccountBalanceProjection` sums account events from the latest snapshot. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled.
+A projection folds events into a balance or into table rows. `AccountBalanceProjection` sums account events from the latest snapshot. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. Each projection keeps a frozen `HANDLERS` hash from event type to a private method, and an unknown type goes to `ignore_event`. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled.
 
 - `app/projections/account_projection.rb`
 - `app/projections/entry_projection.rb`
