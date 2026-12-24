@@ -1,5 +1,3 @@
-require "csv"
-
 class BankCsvRowsQuery
   def initialize(csv:)
     @csv = csv
