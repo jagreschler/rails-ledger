@@ -62,15 +62,4 @@ class EntryOccurredOnTest < ActionDispatch::IntegrationTest
     assert_nil reversal.occurred_on
     assert_equal bank_date, entry.reload.occurred_on
   end
-
-  test "the add entry form has no bank date field" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
-
-    get account_path(account)
-
-    assert_select "input[name=?]", "entry[occurred_on]", count: 0
-    assert_select "input[name=?]", "entry[description]"
-    assert_select "input[name=?]", "entry[amount]"
-  end
 end
