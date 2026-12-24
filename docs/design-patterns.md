@@ -14,9 +14,10 @@ A command is one action, such as creating an entry, closing an account, or repla
 
 ## Query
 
-A query object reads rows for one screen or API page. `DomainEventPageQuery` loads a fixed page of domain events by page number or by an id cursor. The events API controller asks it for that page.
+A query object reads rows for one screen, API page, or import file. `DomainEventPageQuery` loads a fixed page of domain events by page number or by an id cursor. The events API controller asks it for that page. `BankCsvRowsQuery` reads CSV text and returns the date, description, and signed dollar amount for each row. It does not write entries.
 
 - `app/queries/domain_event_page_query.rb`
+- `app/queries/bank_csv_rows_query.rb`
 
 ## Event store
 
