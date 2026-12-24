@@ -65,10 +65,11 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     assert_equal 3, account.entries.count
   end
 
-  test "one bad row adds nothing and lists every bad line" do
+  test "a file with bad rows adds nothing and lists every bad line" do
     account = accounts(:checking)
     csv_text = <<~CSV
       Date,Description,Amount
+      2026-11-15,Paycheck,1250.00
       not-a-date,Paycheck,10.00
       2026-11-16,,-4.50
       2026-11-17,Coffee,
@@ -81,9 +82,9 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
       end
     end
 
-    assert_includes error.message, "Line 2: date is missing or not an ISO date"
-    assert_includes error.message, "Line 3: Description can't be blank"
-    assert_includes error.message, "Line 4: Amount can't be blank"
-    assert_includes error.message, "Line 5: Amount is not a number"
+    assert_includes error.message, "Line 3: date is missing or not an ISO date"
+    assert_includes error.message, "Line 4: Description can't be blank"
+    assert_includes error.message, "Line 5: Amount can't be blank"
+    assert_includes error.message, "Line 6: Amount is not a number"
   end
 end

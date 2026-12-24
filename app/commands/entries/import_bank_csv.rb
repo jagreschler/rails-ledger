@@ -73,9 +73,9 @@ class Entries::ImportBankCsv
       rows.each do |row|
         draft = draft_entry(row)
         key = [ row[:occurred_on], row[:description], draft.amount_cents ]
-        remaining = counts[key]
-        if remaining.present? && remaining > 0
-          counts[key] = remaining - 1
+        remaining_count = counts[key]
+        if remaining_count > 0
+          counts[key] = remaining_count - 1
         else
           entry = Entries::CreateEntry.call(
             account: account,

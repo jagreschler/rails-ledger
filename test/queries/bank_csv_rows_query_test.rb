@@ -39,4 +39,25 @@ class BankCsvRowsQueryTest < ActiveSupport::TestCase
     assert_nil rows.last[:occurred_on]
     assert_equal 3, rows.last[:line_number]
   end
+
+  test "it skips blank lines and keeps the file line number" do
+    csv_text = <<~CSV
+      Date,Description,Amount
+      2026-11-15,Paycheck,1250.00
+
+      2026-11-16,Coffee shop,-4.50
+
+    CSV
+    query = BankCsvRowsQuery.new(csv: csv_text)
+
+    rows = query.read_rows
+
+    assert_equal 2, rows.size
+    paycheck = rows.first
+    coffee = rows.last
+    assert_equal "Paycheck", paycheck[:description]
+    assert_equal 2, paycheck[:line_number]
+    assert_equal "Coffee shop", coffee[:description]
+    assert_equal 4, coffee[:line_number]
+  end
 end
