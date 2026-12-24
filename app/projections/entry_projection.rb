@@ -36,6 +36,10 @@ class EntryProjection
         entry.account_id = domain_event.payload["account_id"]
         entry.description = domain_event.payload["description"]
         entry.amount_cents = domain_event.payload["amount_cents"]
+        occurred_on = domain_event.payload["occurred_on"]
+        if occurred_on.present?
+          entry.occurred_on = occurred_on
+        end
         entry.save!(validate: false)
       end
       entry
