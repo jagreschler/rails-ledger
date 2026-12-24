@@ -17,15 +17,15 @@ class Entries::CreateEntry
 
     Entry.transaction do
       entry.save!
+      occurred_on = entry.occurred_on
+      occurred_on_payload = occurred_on&.iso8601
       payload = {
         "id" => entry.id,
         "description" => entry.description,
         "amount_cents" => entry.amount_cents,
-        "account_id" => @account.id
+        "account_id" => @account.id,
+        "occurred_on" => occurred_on_payload
       }
-      if entry.occurred_on.present?
-        payload["occurred_on"] = entry.occurred_on.iso8601
-      end
       store = DomainEventStore.new(user: user)
       store.append(
         stream_id: stream_id,
