@@ -355,3 +355,7 @@ The Nov 30 deposit and withdrawal prototype is gone. No command appended `accoun
 ## 2026-12-21
 
 `docs/design-patterns.md` names a real file for each pattern. `test/architecture/design_patterns_doc_paths_test.rb` reads the backticked spans in that file and keeps tokens that start with a repo folder such as `app/` or `bin/`, plus root files such as `.rubocop.yml`. A CLI example such as `bin/rails g command accounts/archive_account account` contributes `bin/rails` only. Ruby constants and event names are left out. The test fails when a referenced path is missing and names that path, so the author can update the doc or restore the file. Every path in the current map exists.
+
+## 2026-12-24
+
+Dependabot pull requests #71, #72, #73, and #74 bumped `selenium-webdriver`, `thruster`, `bootsnap`, and `debug` on `develop`. Those four bumps are brought onto `develop` together. `selenium-webdriver` is 4.55.0 (was 4.54.0). `thruster` is 0.1.29 (was 0.1.28). `bootsnap` is 1.27.0 (was 1.26.2). `debug` is 1.12.0 (was 1.11.2). `bundle update --conservative` changed only those gems in Gemfile.lock. `action_text-trix` stays 2.1.21 from #80, which already clears GHSA-9r93-g3mq-3hqw and GHSA-gvfx-pgvh-w672. The features map and the design-patterns map are unchanged.
