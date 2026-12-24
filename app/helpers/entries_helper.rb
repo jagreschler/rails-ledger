@@ -24,13 +24,12 @@ module EntriesHelper
   end
 
   def entry_date_label(entry)
+    shown_on = entry.created_at
     occurred_on = entry.occurred_on
     if occurred_on.present?
-      occurred_on.strftime("%b %-d, %Y")
-    else
-      recorded_at = entry.created_at
-      l(recorded_at, format: :entry)
+      shown_on = occurred_on
     end
+    l(shown_on, format: :entry)
   end
 
   def choose_entry_group_stripe(group_index)
