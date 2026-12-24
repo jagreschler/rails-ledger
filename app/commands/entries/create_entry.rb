@@ -1,26 +1,30 @@
 class Entries::CreateEntry
-  def self.call(account:, description:, amount:)
-    new(account: account, description: description, amount: amount).call
+  def self.call(account:, description:, amount:, occurred_on: nil)
+    new(account: account, description: description, amount: amount, occurred_on: occurred_on).call
   end
 
-  def initialize(account:, description:, amount:)
+  def initialize(account:, description:, amount:, occurred_on: nil)
     @account = account
     @description = description
     @amount = amount
+    @occurred_on = occurred_on
   end
 
   def call
     stream_id = SecureRandom.uuid
-    entry = @account.entries.new(description: @description, amount: @amount, stream_id: stream_id)
+    entry = @account.entries.new(description: @description, amount: @amount, stream_id: stream_id, occurred_on: @occurred_on)
     user = @account.user
 
     Entry.transaction do
       entry.save!
+      occurred_on = entry.occurred_on
+      occurred_on_payload = occurred_on&.iso8601
       payload = {
         "id" => entry.id,
         "description" => entry.description,
         "amount_cents" => entry.amount_cents,
-        "account_id" => @account.id
+        "account_id" => @account.id,
+        "occurred_on" => occurred_on_payload
       }
       store = DomainEventStore.new(user: user)
       store.append(

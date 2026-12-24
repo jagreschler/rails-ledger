@@ -29,6 +29,30 @@ class CreateEntryTest < ActiveSupport::TestCase
     assert_equal second_entry.id, second_event.payload["id"]
   end
 
+  test "an entry created with a bank date keeps that date" do
+    account = accounts(:checking)
+    bank_date = Date.new(2026, 11, 15)
+
+    entry = Entries::CreateEntry.call(
+      account: account,
+      description: "Paycheck",
+      amount: "12.50",
+      occurred_on: bank_date
+    )
+
+    assert_equal bank_date, entry.occurred_on
+    domain_event = DomainEvent.find_by!(stream_id: entry.stream_id, event_type: DomainEvent::EVENT_ENTRY_CREATED)
+    assert_equal "2026-11-15", domain_event.payload["occurred_on"]
+  end
+
+  test "an entry created without a bank date leaves occurred_on empty" do
+    account = accounts(:checking)
+
+    entry = Entries::CreateEntry.call(account: account, description: "Paycheck", amount: "12.50")
+
+    assert_nil entry.occurred_on
+  end
+
   test "a blank description is rejected before any event" do
     assert_no_difference -> { DomainEvent.count } do
       assert_no_difference -> { Entry.count } do

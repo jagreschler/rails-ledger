@@ -23,6 +23,15 @@ module EntriesHelper
     group.length == 2
   end
 
+  def entry_date_label(entry)
+    shown_on = entry.created_at
+    occurred_on = entry.occurred_on
+    if occurred_on.present?
+      shown_on = occurred_on
+    end
+    l(shown_on, format: :entry)
+  end
+
   def choose_entry_group_stripe(group_index)
     stripe_count = ENTRY_GROUP_STRIPE_CLASSES.length
     stripe_index = group_index % stripe_count
