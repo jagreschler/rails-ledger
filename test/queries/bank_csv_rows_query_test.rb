@@ -23,4 +23,20 @@ class BankCsvRowsQueryTest < ActiveSupport::TestCase
     assert_equal "Market, downtown", market[:description]
     assert_equal 2, bus_fares.size
   end
+
+  test "a missing or invalid date comes back as nil" do
+    csv_text = <<~CSV
+      Date,Description,Amount
+      ,Paycheck,10.00
+      not-a-date,Coffee,-1.00
+    CSV
+    query = BankCsvRowsQuery.new(csv: csv_text)
+
+    rows = query.read_rows
+
+    assert_nil rows.first[:occurred_on]
+    assert_equal 2, rows.first[:line_number]
+    assert_nil rows.last[:occurred_on]
+    assert_equal 3, rows.last[:line_number]
+  end
 end
