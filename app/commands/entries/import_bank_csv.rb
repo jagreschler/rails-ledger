@@ -36,9 +36,9 @@ class Entries::ImportBankCsv
       problems = []
       rows.each do |row|
         messages = problem_messages(row)
-        line_number = row[:line_number]
+        row_number = row[:row_number]
         messages.each do |message|
-          problems << "Line #{line_number}: #{message}"
+          problems << "Row #{row_number}: #{message}"
         end
       end
       problems

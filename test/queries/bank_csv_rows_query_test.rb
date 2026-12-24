@@ -35,12 +35,12 @@ class BankCsvRowsQueryTest < ActiveSupport::TestCase
     rows = query.read_rows
 
     assert_nil rows.first[:occurred_on]
-    assert_equal 2, rows.first[:line_number]
+    assert_equal 2, rows.first[:row_number]
     assert_nil rows.last[:occurred_on]
-    assert_equal 3, rows.last[:line_number]
+    assert_equal 3, rows.last[:row_number]
   end
 
-  test "it skips blank lines and keeps the file line number" do
+  test "it skips blank lines and keeps the spreadsheet row number" do
     csv_text = <<~CSV
       Date,Description,Amount
       2026-11-15,Paycheck,1250.00
@@ -56,8 +56,24 @@ class BankCsvRowsQueryTest < ActiveSupport::TestCase
     paycheck = rows.first
     coffee = rows.last
     assert_equal "Paycheck", paycheck[:description]
-    assert_equal 2, paycheck[:line_number]
+    assert_equal 2, paycheck[:row_number]
     assert_equal "Coffee shop", coffee[:description]
-    assert_equal 4, coffee[:line_number]
+    assert_equal 4, coffee[:row_number]
+  end
+
+  test "a quoted line break keeps the later row's spreadsheet row number" do
+    csv_text = <<~CSV
+      Date,Description,Amount
+      2026-11-15,"Pay
+      check",1250.00
+      2026-11-16,Coffee shop,-4.50
+    CSV
+    query = BankCsvRowsQuery.new(csv: csv_text)
+
+    rows = query.read_rows
+
+    coffee = rows.last
+    assert_equal "Coffee shop", coffee[:description]
+    assert_equal 3, coffee[:row_number]
   end
 end
