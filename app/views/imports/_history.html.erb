@@ -1,0 +1,33 @@
+<div id="import-history">
+  <% if show_import_history?(imports) %>
+    <div class="mt-4 overflow-hidden rounded-md border border-gray-200">
+      <div class="max-h-[32rem] overflow-y-auto overflow-x-hidden px-3 [scrollbar-gutter:stable]">
+        <table class="w-full table-fixed border-separate border-spacing-0 text-left">
+          <colgroup>
+            <col class="w-1/3">
+            <col>
+            <col class="w-1/5">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" class="sticky top-0 z-10 border-b border-gray-300 bg-white py-2 pl-3 pr-4 font-medium">Imported</th>
+              <th scope="col" class="sticky top-0 z-10 border-b border-gray-300 bg-white py-2 pr-4 font-medium">File</th>
+              <th scope="col" class="sticky top-0 z-10 border-b border-gray-300 bg-white py-2 pr-3 font-medium text-right">Entries added</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% imports.each do |import_row| %>
+              <tr>
+                <td class="py-2 pl-3 pr-4"><%= import_time_label(import_row) %></td>
+                <td class="py-2 pr-4 break-words"><%= import_row.filename %></td>
+                <td class="py-2 pr-3 text-right"><%= import_row.created_entries_count %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% else %>
+    <p class="text-center my-10">No imports yet.</p>
+  <% end %>
+</div>

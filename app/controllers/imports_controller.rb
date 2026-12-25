@@ -31,6 +31,7 @@ class ImportsController < ApplicationController
 
     def render_import_problems(message)
       @entry_groups = @account.grouped_entries
+      @imports = @account.imports_newest_first
       @entry = @account.entries.new
       @import_problems = message.split("\n")
       render "accounts/show", status: :unprocessable_entity

@@ -35,3 +35,4 @@ en:
   time:
     formats:
       entry: "%b %-d, %Y, %-l:%M %p"
+      import: "%b %-d, %Y, %-l:%M %p"

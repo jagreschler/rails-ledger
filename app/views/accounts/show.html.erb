@@ -26,6 +26,10 @@
 
 <%= render "imports/form", account: @account, problems: @import_problems %>
 
+<h2 class="font-bold text-2xl mt-8">Import history</h2>
+
+<%= render "imports/history", imports: @imports %>
+
 <h2 class="font-bold text-2xl mt-8">Entries</h2>
 
 <%= render "accounts/entries", account: @account, entry_groups: @entry_groups %>
