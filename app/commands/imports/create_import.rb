@@ -8,7 +8,7 @@ class Imports::CreateImport
     ).call
   end
 
-  def initialize(account:, filename:, created_entries_count:, stream_id: SecureRandom.uuid)
+  def initialize(account:, filename:, created_entries_count:, stream_id:)
     @account = account
     @filename = filename
     @created_entries_count = created_entries_count
@@ -16,10 +16,9 @@ class Imports::CreateImport
   end
 
   def call
-    stream_id = @stream_id
     imported_at = Time.current
     import = @account.imports.new(
-      stream_id: stream_id,
+      stream_id: @stream_id,
       filename: @filename,
       created_entries_count: @created_entries_count,
       imported_at: imported_at
@@ -37,7 +36,7 @@ class Imports::CreateImport
       user = @account.user
       store = DomainEventStore.new(user: user)
       store.append(
-        stream_id: stream_id,
+        stream_id: @stream_id,
         stream_type: DomainEvent::STREAM_IMPORT,
         event_type: DomainEvent::EVENT_IMPORT_CREATED,
         payload: payload
