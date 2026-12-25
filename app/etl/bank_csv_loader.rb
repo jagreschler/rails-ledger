@@ -1,7 +1,8 @@
 class BankCsvLoader
-  def initialize(account:, rows:)
+  def initialize(account:, rows:, import_stream_id:)
     @account = account
     @rows = rows
+    @import_stream_id = import_stream_id
   end
 
   def load
@@ -27,7 +28,8 @@ class BankCsvLoader
             account: account,
             description: row[:description],
             amount: row[:amount],
-            occurred_on: row[:occurred_on]
+            occurred_on: row[:occurred_on],
+            import_stream_id: @import_stream_id
           )
           created_entries << entry
         end
