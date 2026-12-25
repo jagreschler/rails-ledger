@@ -87,4 +87,16 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     assert_includes error.message, "Row 5: Amount can't be blank"
     assert_includes error.message, "Row 6: Amount is not a number"
   end
+
+  test "a file that is not valid CSV is refused" do
+    account = accounts(:checking)
+    csv_text = "Date,Description,Amount\n\"unclosed"
+
+    error = assert_raises(Entries::ImportBankCsv::Refused) do
+      Entries::ImportBankCsv.call(account: account, csv: csv_text)
+    end
+
+    assert_match(/not valid CSV/, error.message)
+    assert_equal 0, account.entries.count
+  end
 end

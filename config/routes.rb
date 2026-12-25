@@ -8,6 +8,7 @@ Rails.application.routes.draw do
     resources :domain_events, only: [ :index ]
   end
   resources :accounts, only: [ :index, :new, :create, :show ] do
+    resource :import, only: :create
     resources :entries, only: [ :create ] do
       post :reverse, on: :member
     end
