@@ -8,7 +8,8 @@ class ImportsController < ApplicationController
     end
 
     csv_text = read_csv(uploaded_file)
-    created_entries = Entries::ImportBankCsv.call(account: @account, csv: csv_text)
+    filename = uploaded_file.original_filename
+    created_entries = Entries::ImportBankCsv.call(account: @account, csv: csv_text, filename: filename)
     notice = helpers.import_notice(created_entries.size)
     redirect_to @account, notice: notice
   rescue Entries::ImportBankCsv::Refused => refusal

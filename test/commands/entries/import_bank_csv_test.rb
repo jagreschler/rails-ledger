@@ -6,8 +6,8 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     fixture_file = file_fixture("bank_export.csv")
     csv_text = fixture_file.read
 
-    first_created = Entries::ImportBankCsv.call(account: account, csv: csv_text)
-    second_created = Entries::ImportBankCsv.call(account: account, csv: csv_text)
+    first_created = Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
+    second_created = Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
 
     assert_equal 5, first_created.size
     assert_equal 0, second_created.size
@@ -19,7 +19,7 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     fixture_file = file_fixture("bank_export.csv")
     csv_text = fixture_file.read
 
-    created_entries = Entries::ImportBankCsv.call(account: account, csv: csv_text)
+    created_entries = Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
 
     paycheck = created_entries.find { |entry| entry.description == "Paycheck" }
     coffee = created_entries.find { |entry| entry.description == "Coffee shop" }
@@ -34,7 +34,7 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     fixture_file = file_fixture("bank_export.csv")
     csv_text = fixture_file.read
 
-    Entries::ImportBankCsv.call(account: account, csv: csv_text)
+    Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
 
     bus_fares = account.entries.where(description: "Bus fare", occurred_on: Date.new(2026, 11, 18))
     assert_equal 2, bus_fares.count
@@ -54,8 +54,8 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
       2026-11-19,Bookstore,-12.00
     CSV
 
-    Entries::ImportBankCsv.call(account: account, csv: first_csv)
-    created_entries = Entries::ImportBankCsv.call(account: account, csv: second_csv)
+    Entries::ImportBankCsv.call(account: account, csv: first_csv, filename: "first.csv")
+    created_entries = Entries::ImportBankCsv.call(account: account, csv: second_csv, filename: "second.csv")
 
     assert_equal 1, created_entries.size
     added = created_entries.first
@@ -78,7 +78,7 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
 
     error = assert_no_difference -> { account.entries.count } do
       assert_raises(Entries::ImportBankCsv::Refused) do
-        Entries::ImportBankCsv.call(account: account, csv: csv_text)
+        Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
       end
     end
 
@@ -96,7 +96,7 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
 
     [ malformed, unquoted, quoted ].each do |csv_text|
       error = assert_raises(Entries::ImportBankCsv::Refused) do
-        Entries::ImportBankCsv.call(account: account, csv: csv_text)
+        Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
       end
 
       assert_equal "The file is not a valid UTF-8 CSV.", error.message

@@ -18,6 +18,9 @@ class ScrubbedDomainEventSerializer
     if payload.key?("password_digest")
       payload["password_digest"] = FAKE_PASSWORD_DIGEST
     end
+    if payload.key?("filename")
+      payload["filename"] = "import.csv"
+    end
     payload
   end
 
