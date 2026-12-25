@@ -2,6 +2,7 @@ class Replication::VerifyReplication
   USER_FIELDS = %w[email_address password_digest stream_id].freeze
   ACCOUNT_FIELDS = %w[name user_id stream_id closed_at].freeze
   ENTRY_FIELDS = %w[description amount_cents account_id stream_id reversal_of_stream_id reversal_initiated_at occurred_on].freeze
+  IMPORT_FIELDS = %w[account_id stream_id filename created_entries_count imported_at].freeze
 
   def self.call
     new.call
@@ -15,6 +16,8 @@ class Replication::VerifyReplication
     mismatches.concat(extra_on_replica(Account, ReplicaAccount, "Account"))
     mismatches.concat(missing_or_changed_on_replica(Entry, ReplicaEntry, "Entry", ENTRY_FIELDS))
     mismatches.concat(extra_on_replica(Entry, ReplicaEntry, "Entry"))
+    mismatches.concat(missing_or_changed_on_replica(Import, ReplicaImport, "Import", IMPORT_FIELDS))
+    mismatches.concat(extra_on_replica(Import, ReplicaImport, "Import"))
     mismatches
   end
 
