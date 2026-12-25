@@ -44,7 +44,7 @@ Create, rename, or close an account with `Accounts::CreateAccount.call(user:, na
 
 Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Pass optional `occurred_on:` when the bank date is known. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
 
-Import a bank CSV with `Entries::ImportBankCsv.call(account:, csv:)`. The text has a header `Date,Description,Amount`, ISO dates, and signed dollar amounts. A second call with the same text adds nothing. A bad row adds nothing and raises `Entries::ImportBankCsv::Refused`.
+Import a bank CSV with `Entries::ImportBankCsv.call(account:, csv:)`. The text has a header `Date,Description,Amount`, ISO dates, and signed dollar amounts. A second call with the same text adds nothing. A bad row adds nothing and raises `Entries::ImportBankCsv::Refused`. On the account page, pick a `.csv` file and press Import CSV to do the same thing.
 
 Simulate local data without clicking through the app. `FakeData::GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
 

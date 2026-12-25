@@ -87,4 +87,21 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     assert_includes error.message, "Row 5: Amount can't be blank"
     assert_includes error.message, "Row 6: Amount is not a number"
   end
+
+  test "a file that is not a valid UTF-8 CSV is refused" do
+    account = accounts(:checking)
+    malformed = "Date,Description,Amount\n\"unclosed"
+    unquoted = "Date,Description,Amount\n2026-11-15,Caf\xE9,-4.50\n".dup.force_encoding("UTF-8")
+    quoted = "Date,Description,Amount\n2026-11-15,\"Caf\xE9\",-4.50\n".dup.force_encoding("UTF-8")
+
+    [ malformed, unquoted, quoted ].each do |csv_text|
+      error = assert_raises(Entries::ImportBankCsv::Refused) do
+        Entries::ImportBankCsv.call(account: account, csv: csv_text)
+      end
+
+      assert_equal "The file is not a valid UTF-8 CSV.", error.message
+    end
+
+    assert_equal 0, account.entries.count
+  end
 end
