@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_201801) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_015753) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.integer "user_id", null: false
@@ -63,6 +63,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_201801) do
     t.index ["stream_id"], name: "index_entries_on_stream_id", unique: true
   end
 
+  create_table "imports", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "stream_id", null: false
+    t.string "filename", null: false
+    t.integer "created_entries_count", null: false
+    t.datetime "imported_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_imports_on_account_id"
+    t.index ["stream_id"], name: "index_imports_on_stream_id", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -86,5 +98,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_201801) do
   add_foreign_key "domain_events", "users"
   add_foreign_key "domain_snapshots", "users"
   add_foreign_key "entries", "accounts"
+  add_foreign_key "imports", "accounts"
   add_foreign_key "sessions", "users"
 end

@@ -1,6 +1,7 @@
 class Account < ApplicationRecord
   belongs_to :user
   has_many :entries, dependent: :destroy
+  has_many :imports, dependent: :destroy
 
   validates :name, presence: true
 

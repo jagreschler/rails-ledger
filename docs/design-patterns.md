@@ -8,6 +8,7 @@ A command is one action, such as creating an entry, closing an account, or repla
 
 - `app/commands/entries/create_entry.rb`
 - `app/commands/entries/import_bank_csv.rb`
+- `app/commands/imports/create_import.rb`
 - `app/commands/accounts/close_account.rb`
 - `app/commands/users/create_user.rb`
 - `app/commands/replication/replay_new_events.rb`
@@ -53,6 +54,7 @@ A projection folds events into table rows. Account, entry, and user projections 
 
 - `app/projections/account_projection.rb`
 - `app/projections/entry_projection.rb`
+- `app/projections/import_projection.rb`
 - `app/projections/user_projection.rb`
 - `app/models/replica_account.rb`
 
@@ -88,7 +90,7 @@ Concerns are for framework filters shared by controllers. `Authentication` requi
 
 ## Serializer
 
-`ScrubbedDomainEventSerializer` builds the JSON the events API returns. It replaces email addresses and password digests before that payload leaves the app.
+`ScrubbedDomainEventSerializer` builds the JSON the events API returns. It replaces email addresses, password digests, and bank CSV filenames before that payload leaves the app.
 
 - `app/serializers/scrubbed_domain_event_serializer.rb`
 

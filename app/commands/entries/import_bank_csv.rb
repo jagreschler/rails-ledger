@@ -1,13 +1,14 @@
 class Entries::ImportBankCsv
   class Refused < StandardError; end
 
-  def self.call(account:, csv:)
-    new(account: account, csv: csv).call
+  def self.call(account:, csv:, filename:)
+    new(account: account, csv: csv, filename: filename).call
   end
 
-  def initialize(account:, csv:)
+  def initialize(account:, csv:, filename:)
     @account = account
     @csv = csv
+    @filename = filename
   end
 
   def call
@@ -21,8 +22,17 @@ class Entries::ImportBankCsv
       raise Refused, message
     end
 
-    loader = BankCsvLoader.new(account: @account, rows: rows)
-    loader.load
+    Account.transaction do
+      loader = BankCsvLoader.new(account: @account, rows: rows)
+      created_entries = loader.load
+      created_entries_count = created_entries.size
+      Imports::CreateImport.call(
+        account: @account,
+        filename: @filename,
+        created_entries_count: created_entries_count
+      )
+      created_entries
+    end
   rescue CSV::MalformedCSVError
     raise Refused, "The file is not a valid UTF-8 CSV."
   end
