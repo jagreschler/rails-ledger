@@ -25,7 +25,7 @@ class Entry < ApplicationRecord
       parsed_dollars = BigDecimal(normalized_amount)
       cents = (parsed_dollars * 100).round
       self.amount_cents = cents.to_i
-    rescue ArgumentError
+    rescue ArgumentError, FloatDomainError
       self.amount_cents = nil
     end
 

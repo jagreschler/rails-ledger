@@ -7,6 +7,7 @@ Each pattern below is one this app uses. The path is a file that shows it. When 
 A command is one action, such as creating an entry, closing an account, or replaying events. Callers use `Something.call(...)`. The class saves the row or appends the domain event. Page refresh and the replica copy are handlers and jobs of their own. `bin/rails g command accounts/archive_account account` writes a namespaced command and its test with keyword arguments.
 
 - `app/commands/entries/create_entry.rb`
+- `app/commands/entries/import_bank_csv.rb`
 - `app/commands/accounts/close_account.rb`
 - `app/commands/users/create_user.rb`
 - `app/commands/replication/replay_new_events.rb`
@@ -14,10 +15,17 @@ A command is one action, such as creating an entry, closing an account, or repla
 
 ## Query
 
-A query object reads rows for one screen, API page, or import file. `DomainEventPageQuery` loads a fixed page of domain events by page number or by an id cursor. The events API controller asks it for that page. `BankCsvRowsQuery` reads CSV text and returns the date, description, and signed dollar amount for each row. It does not write entries.
+A query object reads rows for one screen or API page. `DomainEventPageQuery` loads a fixed page of domain events by page number or by an id cursor. The events API controller asks it for that page.
 
 - `app/queries/domain_event_page_query.rb`
-- `app/queries/bank_csv_rows_query.rb`
+
+## ETL
+
+An import is extract, transform, and load. `BankCsvExtractor` reads CSV text and returns the raw date, description, amount, and spreadsheet row number. `BankCsvTransformer` turns those rows into dates and cents, and lists the problems. `BankCsvLoader` writes the missing entries. `Entries::ImportBankCsv` runs the three in that order and loads nothing when there is a problem.
+
+- `app/etl/bank_csv_extractor.rb`
+- `app/etl/bank_csv_transformer.rb`
+- `app/etl/bank_csv_loader.rb`
 
 ## Event store
 
