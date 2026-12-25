@@ -8,6 +8,7 @@ A command is one action, such as creating an entry, closing an account, or repla
 
 - `app/commands/entries/create_entry.rb`
 - `app/commands/entries/import_bank_csv.rb`
+- `app/commands/imports/create_import.rb`
 - `app/commands/accounts/close_account.rb`
 - `app/commands/users/create_user.rb`
 - `app/commands/replication/replay_new_events.rb`

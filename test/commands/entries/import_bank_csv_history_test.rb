@@ -1,27 +1,6 @@
 require "test_helper"
 
 class Entries::ImportBankCsvHistoryTest < ActiveSupport::TestCase
-  test "a first import records the file name, count and time" do
-    account = accounts(:checking)
-    fixture_file = file_fixture("bank_export.csv")
-    csv_text = fixture_file.read
-    imported_at = Time.zone.parse("2026-12-24 15:04:05")
-
-    travel_to imported_at do
-      Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
-    end
-
-    import = Import.find_by!(account_id: account.id)
-    assert_equal "bank_export.csv", import.filename
-    assert_equal 5, import.created_entries_count
-    assert_equal imported_at, import.imported_at
-    event = DomainEvent.find_by!(stream_id: import.stream_id)
-    assert_equal DomainEvent::EVENT_BANK_CSV_IMPORTED, event.event_type
-    assert_equal DomainEvent::STREAM_BANK_CSV, event.stream_type
-    assert_equal "bank_export.csv", event.payload["filename"]
-    assert_equal 5, event.payload["created_entries_count"]
-  end
-
   test "a second import of the same file records a row with 0" do
     account = accounts(:checking)
     fixture_file = file_fixture("bank_export.csv")

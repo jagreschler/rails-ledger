@@ -25,39 +25,15 @@ class Entries::ImportBankCsv
     Account.transaction do
       loader = BankCsvLoader.new(account: @account, rows: rows)
       created_entries = loader.load
-      persist_import(created_entries)
+      created_entries_count = created_entries.size
+      Imports::CreateImport.call(
+        account: @account,
+        filename: @filename,
+        created_entries_count: created_entries_count
+      )
       created_entries
     end
   rescue CSV::MalformedCSVError
     raise Refused, "The file is not a valid UTF-8 CSV."
   end
-
-  private
-    def persist_import(created_entries)
-      stream_id = SecureRandom.uuid
-      imported_at = Time.current
-      created_entries_count = created_entries.size
-      import = @account.imports.new(
-        stream_id: stream_id,
-        filename: @filename,
-        created_entries_count: created_entries_count,
-        imported_at: imported_at
-      )
-      import.save!
-      payload = {
-        "id" => import.id,
-        "account_id" => @account.id,
-        "filename" => import.filename,
-        "created_entries_count" => import.created_entries_count,
-        "imported_at" => imported_at.iso8601(6)
-      }
-      user = @account.user
-      store = DomainEventStore.new(user: user)
-      store.append(
-        stream_id: stream_id,
-        stream_type: DomainEvent::STREAM_BANK_CSV,
-        event_type: DomainEvent::EVENT_BANK_CSV_IMPORTED,
-        payload: payload
-      )
-    end
 end
