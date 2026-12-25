@@ -55,9 +55,10 @@ class ImportReplicationTest < ActiveSupport::TestCase
     changed_import = Imports::CreateImport.call(account: account, filename: "changed.csv", created_entries_count: 1)
     missing_import = Imports::CreateImport.call(account: account, filename: "missing.csv", created_entries_count: 2)
     Replication::ReplayAllEvents.call(name: "full_replay_import_verify")
-    replica_changed = ReplicaImport.find(changed_import.id)
-    replica_changed.update_columns(filename: "edited.csv")
-    ReplicaImport.find(missing_import.id).delete
+    replica_changed_import = ReplicaImport.find(changed_import.id)
+    replica_changed_import.update_columns(filename: "edited.csv")
+    replica_missing_import = ReplicaImport.find(missing_import.id)
+    replica_missing_import.delete
     extra_import = ReplicaImport.create!(
       id: 9_000_701,
       account_id: account.id,
@@ -69,7 +70,7 @@ class ImportReplicationTest < ActiveSupport::TestCase
 
     mismatches = Replication::VerifyReplication.call
 
-    assert_includes mismatches, "Import #{changed_import.id} filename: primary is #{changed_import.filename.inspect}, replica is #{replica_changed.filename.inspect}"
+    assert_includes mismatches, "Import #{changed_import.id} filename: primary is #{changed_import.filename.inspect}, replica is #{replica_changed_import.filename.inspect}"
     assert_includes mismatches, "Import #{missing_import.id} is missing on the replica"
     assert_includes mismatches, "Replica Import #{extra_import.id} is not on the primary"
   end

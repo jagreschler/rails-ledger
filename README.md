@@ -146,7 +146,7 @@ Apply those events immediately, without the worker:
 bin/rails replication:replay_new
 ```
 
-Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, imports, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event. After this upgrade, run `replication:replay_all` once if imports already exist, because a bookmark that already passed those `import.created` events will not copy them on `replication:replay_new`.
+Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, imports, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
 
 ```sh
 bin/rails replication:replay_all
