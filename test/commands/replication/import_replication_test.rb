@@ -3,7 +3,8 @@ require "test_helper"
 class ImportReplicationTest < ActiveSupport::TestCase
   test "replaying new events copies the import onto the replica" do
     account = accounts(:checking)
-    csv_text = file_fixture("bank_export.csv").read
+    csv_file = file_fixture("bank_export.csv")
+    csv_text = csv_file.read
     Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
     import = Import.find_by!(account_id: account.id)
 
@@ -18,7 +19,8 @@ class ImportReplicationTest < ActiveSupport::TestCase
 
   test "a second replay does not duplicate the replica import" do
     account = accounts(:checking)
-    csv_text = file_fixture("bank_export.csv").read
+    csv_file = file_fixture("bank_export.csv")
+    csv_text = csv_file.read
     Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
     import = Import.find_by!(account_id: account.id)
     Replication::ReplayNewEvents.call(name: "read_replica")
@@ -27,14 +29,16 @@ class ImportReplicationTest < ActiveSupport::TestCase
       Replication::ReplayNewEvents.call(name: "read_replica")
     end
 
-    assert_equal 1, ReplicaImport.where(id: import.id).count
+    replica_imports = ReplicaImport.where(stream_id: import.stream_id)
+    assert_equal 1, replica_imports.count
   end
 
   test "replay all rebuilds a drifted replica import" do
     reset_primary_rows
     user = Users::CreateUser.call(email_address: "import-replay@example.com", password: "password")
     account = Accounts::CreateAccount.call(user: user, name: "Checking")
-    csv_text = file_fixture("bank_export.csv").read
+    csv_file = file_fixture("bank_export.csv")
+    csv_text = csv_file.read
     Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
     import = Import.find_by!(account_id: account.id)
     Replication::ReplayAllEvents.call(name: "full_replay_imports")
