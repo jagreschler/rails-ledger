@@ -10,7 +10,9 @@ class Replication::ReplayNewEvents
   def call
     position = EventSubscriberPosition.find_or_create_by!(name: @name)
 
-    DomainEvent.where("id > ?", position.last_event_id).order(:id).each do |domain_event|
+    events_since_last_replay = DomainEvent.where("id > ?", position.last_event_id).order(:id)
+
+    events_since_last_replay.each do |domain_event|
       EventSubscriberPosition.transaction do
         projections.each do |projection|
           projection.apply(domain_event)
