@@ -57,6 +57,7 @@ A projection folds events into table rows. Account, entry, and user projections 
 - `app/projections/import_projection.rb`
 - `app/projections/user_projection.rb`
 - `app/models/replica_account.rb`
+- `app/models/replica_import.rb`
 
 ## Snapshot
 

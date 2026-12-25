@@ -27,7 +27,8 @@ class Replication::ReplayNewEvents
       [
         UserProjection.new(record: ReplicaUser),
         AccountProjection.new(record: ReplicaAccount),
-        EntryProjection.new(record: ReplicaEntry)
+        EntryProjection.new(record: ReplicaEntry),
+        ImportProjection.new(record: ReplicaImport)
       ]
     end
 end
