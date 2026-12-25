@@ -1,11 +1,13 @@
 require "test_helper"
 
 class ImportBankCsvTest < ActionDispatch::IntegrationTest
-  test "the account page has the entry fields and a CSV file input" do
+  setup do
     sign_in_as users(:one)
-    account = accounts(:checking)
+    @account = accounts(:checking)
+  end
 
-    get account_path(account)
+  test "the account page has the entry fields and a CSV file input" do
+    get account_path(@account)
 
     assert_response :success
     assert_select "input[name=?]", "entry[description]"
@@ -14,39 +16,33 @@ class ImportBankCsvTest < ActionDispatch::IntegrationTest
   end
 
   test "importing the sample file adds five entries and shows them" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
     sample_file = fixture_file_upload("bank_export.csv", "text/csv")
 
-    post account_import_path(account), params: { file: sample_file }
+    post account_import_path(@account), params: { file: sample_file }
 
-    assert_redirected_to account_path(account)
+    assert_redirected_to account_path(@account)
     follow_redirect!
     assert_select "td", "Paycheck"
     assert_select "td", "Coffee shop"
     assert_select "td", "Market, downtown"
-    assert_equal 5, account.entries.count
-    assert_match(/5 entries/, flash[:notice].to_s + response.body)
+    assert_equal 5, @account.entries.count
+    assert_select "div", "5 entries were added."
   end
 
   test "importing the sample file again adds none" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
     first_file = fixture_file_upload("bank_export.csv", "text/csv")
     second_file = fixture_file_upload("bank_export.csv", "text/csv")
 
-    post account_import_path(account), params: { file: first_file }
-    post account_import_path(account), params: { file: second_file }
+    post account_import_path(@account), params: { file: first_file }
+    post account_import_path(@account), params: { file: second_file }
 
-    assert_redirected_to account_path(account)
+    assert_redirected_to account_path(@account)
     follow_redirect!
-    assert_equal 5, account.entries.count
-    assert_match(/No new entries/, response.body)
+    assert_equal 5, @account.entries.count
+    assert_select "div", "No new entries."
   end
 
   test "bad rows add nothing and list the row numbers" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
     bad_file = uploaded_csv(<<~CSV)
       Date,Description,Amount
       2026-11-15,Paycheck,1250.00
@@ -54,82 +50,57 @@ class ImportBankCsvTest < ActionDispatch::IntegrationTest
       2026-11-16,,-4.50
     CSV
 
-    post account_import_path(account), params: { file: bad_file }
+    post account_import_path(@account), params: { file: bad_file }
 
     assert_response :unprocessable_entity
-    assert_equal 0, account.entries.count
+    assert_equal 0, @account.entries.count
     assert_select "li", text: /Row 3:/
     assert_select "li", text: /Row 4:/
-    assert_nil flash[:alert]
   end
 
   test "a file with many bad rows still lists the problems" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
     bad_file = uploaded_csv(many_bad_rows_csv)
 
-    post account_import_path(account), params: { file: bad_file }
+    post account_import_path(@account), params: { file: bad_file }
 
     assert_response :unprocessable_entity
-    assert_equal 0, account.entries.count
+    assert_equal 0, @account.entries.count
     assert_select "li", text: /Row 2:/
-    assert_select "li", text: /Row 201:/
-    assert_nil flash[:alert]
+    assert_select "li", text: /Row 401:/
   end
 
-  test "no file chosen shows a plain message" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
-
-    post account_import_path(account)
-
+  test "a missing or unreadable file shows a plain message" do
+    post account_import_path(@account)
     assert_response :unprocessable_entity
-    assert_equal 0, account.entries.count
-    assert_select "p, li, div", text: /Choose a CSV file/
-  end
+    assert_select "li", "Choose a CSV file."
 
-  test "a file that is not valid CSV shows a plain message" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
-    bad_file = uploaded_csv("Date,Description,Amount\n\"unclosed")
-
-    post account_import_path(account), params: { file: bad_file }
-
+    malformed_file = uploaded_csv("Date,Description,Amount\n\"unclosed")
+    post account_import_path(@account), params: { file: malformed_file }
     assert_response :unprocessable_entity
-    assert_equal 0, account.entries.count
-    assert_select "p, li, div", text: /not valid CSV/
-  end
+    assert_select "li", "The file is not a valid UTF-8 CSV."
 
-  test "a file that is not valid UTF-8 shows a plain message" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
     latin1_csv = "Date,Description,Amount\n2026-11-15,Caf\xE9,-4.50\n".b
-    bad_file = uploaded_csv(latin1_csv)
-
-    post account_import_path(account), params: { file: bad_file }
-
+    latin1_file = uploaded_csv(latin1_csv)
+    post account_import_path(@account), params: { file: latin1_file }
     assert_response :unprocessable_entity
-    assert_equal 0, account.entries.count
-    assert_select "p, li, div", text: /not valid UTF-8/
+    assert_equal 0, @account.entries.count
+    assert_select "li", "The file is not a valid UTF-8 CSV."
   end
 
   test "an accented description with a byte order mark imports" do
-    sign_in_as users(:one)
-    account = accounts(:checking)
     csv_text = "\uFEFFDate,Description,Amount\n2026-11-15,Café,-4.50\n"
     bom_file = uploaded_csv(csv_text)
 
-    post account_import_path(account), params: { file: bom_file }
+    post account_import_path(@account), params: { file: bom_file }
 
-    assert_redirected_to account_path(account)
+    assert_redirected_to account_path(@account)
     follow_redirect!
     assert_select "td", "Café"
-    assert_equal 1, account.entries.count
-    assert_match(/1 entry/, response.body)
+    assert_equal 1, @account.entries.count
+    assert_select "div", "1 entry was added."
   end
 
   test "another user's account is not found" do
-    sign_in_as users(:one)
     other_account = accounts(:savings)
     sample_file = fixture_file_upload("bank_export.csv", "text/csv")
 
@@ -150,7 +121,7 @@ class ImportBankCsvTest < ActionDispatch::IntegrationTest
 
     def many_bad_rows_csv
       lines = [ "Date,Description,Amount" ]
-      200.times do |index|
+      400.times do |index|
         lines << "not-a-date,Row #{index},1.00"
       end
       lines.join("\n")

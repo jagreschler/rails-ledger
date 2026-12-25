@@ -11,14 +11,6 @@ module AccountsHelper
     account.errors.present?
   end
 
-  def show_import_problems?
-    import_problems.present?
-  end
-
-  def import_problems
-    @import_problems
-  end
-
   def show_empty_entries_message?(entries)
     entries.blank?
   end

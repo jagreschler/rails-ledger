@@ -1,8 +1,8 @@
 <%= form_with url: account_import_path(account), class: "max-w-3xl" do |form| %>
-  <% if show_import_problems? %>
+  <% if show_import_problems?(problems) %>
     <div class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-5">
       <ul class="list-disc ml-6">
-        <% import_problems.each do |problem| %>
+        <% problems.each do |problem| %>
           <li><%= problem %></li>
         <% end %>
       </ul>

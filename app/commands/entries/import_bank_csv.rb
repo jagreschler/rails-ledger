@@ -24,6 +24,6 @@ class Entries::ImportBankCsv
     loader = BankCsvLoader.new(account: @account, rows: rows)
     loader.load
   rescue CSV::MalformedCSVError
-    raise Refused, "The file is not valid CSV."
+    raise Refused, "The file is not a valid UTF-8 CSV."
   end
 end

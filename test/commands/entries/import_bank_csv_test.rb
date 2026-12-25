@@ -88,15 +88,20 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     assert_includes error.message, "Row 6: Amount is not a number"
   end
 
-  test "a file that is not valid CSV is refused" do
+  test "a file that is not a valid UTF-8 CSV is refused" do
     account = accounts(:checking)
-    csv_text = "Date,Description,Amount\n\"unclosed"
+    malformed = "Date,Description,Amount\n\"unclosed"
+    unquoted = "Date,Description,Amount\n2026-11-15,Caf\xE9,-4.50\n".dup.force_encoding("UTF-8")
+    quoted = "Date,Description,Amount\n2026-11-15,\"Caf\xE9\",-4.50\n".dup.force_encoding("UTF-8")
 
-    error = assert_raises(Entries::ImportBankCsv::Refused) do
-      Entries::ImportBankCsv.call(account: account, csv: csv_text)
+    [ malformed, unquoted, quoted ].each do |csv_text|
+      error = assert_raises(Entries::ImportBankCsv::Refused) do
+        Entries::ImportBankCsv.call(account: account, csv: csv_text)
+      end
+
+      assert_equal "The file is not a valid UTF-8 CSV.", error.message
     end
 
-    assert_match(/not valid CSV/, error.message)
     assert_equal 0, account.entries.count
   end
 end
