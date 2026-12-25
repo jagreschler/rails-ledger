@@ -21,8 +21,8 @@ class Imports::CreateImportTest < ActiveSupport::TestCase
     saved_import = Import.find(import.id)
     assert_equal import.stream_id, saved_import.stream_id
     event = DomainEvent.find_by!(stream_id: import.stream_id)
-    assert_equal DomainEvent::EVENT_BANK_CSV_IMPORTED, event.event_type
-    assert_equal DomainEvent::STREAM_BANK_CSV, event.stream_type
+    assert_equal DomainEvent::EVENT_IMPORT_CREATED, event.event_type
+    assert_equal DomainEvent::STREAM_IMPORT, event.stream_type
     assert_equal import.id, event.payload["id"]
     assert_equal account.id, event.payload["account_id"]
     assert_equal "bank_export.csv", event.payload["filename"]

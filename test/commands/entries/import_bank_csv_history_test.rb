@@ -28,7 +28,7 @@ class Entries::ImportBankCsvHistoryTest < ActiveSupport::TestCase
     end
 
     assert_equal 0, Import.where(account_id: account.id).count
-    assert_equal 0, DomainEvent.where(event_type: DomainEvent::EVENT_BANK_CSV_IMPORTED).count
+    assert_equal 0, DomainEvent.where(event_type: DomainEvent::EVENT_IMPORT_CREATED).count
     assert_equal 0, account.entries.count
   end
 
@@ -43,7 +43,7 @@ class Entries::ImportBankCsvHistoryTest < ActiveSupport::TestCase
     stream_id = import.stream_id
     import.delete
 
-    event = DomainEvent.find_by!(stream_id: stream_id, event_type: DomainEvent::EVENT_BANK_CSV_IMPORTED)
+    event = DomainEvent.find_by!(stream_id: stream_id, event_type: DomainEvent::EVENT_IMPORT_CREATED)
     projection = ImportProjection.new
     projection.apply(event)
     projection.apply(event)
@@ -82,6 +82,6 @@ class Entries::ImportBankCsvHistoryTest < ActiveSupport::TestCase
 
     assert_equal 0, account.entries.count
     assert_equal 0, Import.where(account_id: account.id).count
-    assert_equal 0, DomainEvent.where(event_type: DomainEvent::EVENT_BANK_CSV_IMPORTED).count
+    assert_equal 0, DomainEvent.where(event_type: DomainEvent::EVENT_IMPORT_CREATED).count
   end
 end

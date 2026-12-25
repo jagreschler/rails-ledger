@@ -32,8 +32,8 @@ class Imports::CreateImport
       store = DomainEventStore.new(user: user)
       store.append(
         stream_id: stream_id,
-        stream_type: DomainEvent::STREAM_BANK_CSV,
-        event_type: DomainEvent::EVENT_BANK_CSV_IMPORTED,
+        stream_type: DomainEvent::STREAM_IMPORT,
+        event_type: DomainEvent::EVENT_IMPORT_CREATED,
         payload: payload
       )
       import

@@ -1,6 +1,6 @@
 class ImportProjection
   HANDLERS = {
-    DomainEvent::EVENT_BANK_CSV_IMPORTED => :apply_imported
+    DomainEvent::EVENT_IMPORT_CREATED => :apply_created
   }.freeze
 
   def self.handled_event_types
@@ -12,7 +12,7 @@ class ImportProjection
   end
 
   def apply(domain_event)
-    if domain_event.stream_type == DomainEvent::STREAM_BANK_CSV
+    if domain_event.stream_type == DomainEvent::STREAM_IMPORT
       apply_import_event(domain_event)
     end
   end
@@ -26,7 +26,7 @@ class ImportProjection
     def ignore_event(_domain_event)
     end
 
-    def apply_imported(domain_event)
+    def apply_created(domain_event)
       import = @record.find_by(stream_id: domain_event.stream_id)
       if import.nil?
         import = @record.new
