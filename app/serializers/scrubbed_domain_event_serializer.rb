@@ -1,5 +1,6 @@
 class ScrubbedDomainEventSerializer
   FAKE_PASSWORD_DIGEST = "$2a$12$ZvBc5TSj4Ct3x6PrPTwjB.xeM5vfYbQ7Tuvs3c/AlZTGEFKhwKgTC".freeze
+  FAKE_FILENAME = "import.csv".freeze
 
   def initialize(domain_event)
     @domain_event = domain_event
@@ -19,7 +20,7 @@ class ScrubbedDomainEventSerializer
       payload["password_digest"] = FAKE_PASSWORD_DIGEST
     end
     if payload.key?("filename")
-      payload["filename"] = "import.csv"
+      payload["filename"] = FAKE_FILENAME
     end
     payload
   end

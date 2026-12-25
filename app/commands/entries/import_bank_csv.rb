@@ -25,7 +25,7 @@ class Entries::ImportBankCsv
     Account.transaction do
       loader = BankCsvLoader.new(account: @account, rows: rows)
       created_entries = loader.load
-      record_import(created_entries)
+      persist_import(created_entries)
       created_entries
     end
   rescue CSV::MalformedCSVError
@@ -33,12 +33,11 @@ class Entries::ImportBankCsv
   end
 
   private
-    def record_import(created_entries)
+    def persist_import(created_entries)
       stream_id = SecureRandom.uuid
       imported_at = Time.current
       created_entries_count = created_entries.size
-      import = Import.new(
-        account: @account,
+      import = @account.imports.new(
         stream_id: stream_id,
         filename: @filename,
         created_entries_count: created_entries_count,

@@ -11,11 +11,11 @@ class Entries::ImportBankCsvHistoryTest < ActiveSupport::TestCase
       Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
     end
 
-    recorded = Import.find_by!(account_id: account.id)
-    assert_equal "bank_export.csv", recorded.filename
-    assert_equal 5, recorded.created_entries_count
-    assert_equal imported_at, recorded.imported_at
-    event = DomainEvent.find_by!(stream_id: recorded.stream_id)
+    import = Import.find_by!(account_id: account.id)
+    assert_equal "bank_export.csv", import.filename
+    assert_equal 5, import.created_entries_count
+    assert_equal imported_at, import.imported_at
+    event = DomainEvent.find_by!(stream_id: import.stream_id)
     assert_equal DomainEvent::EVENT_BANK_CSV_IMPORTED, event.event_type
     assert_equal DomainEvent::STREAM_BANK_CSV, event.stream_type
     assert_equal "bank_export.csv", event.payload["filename"]
@@ -58,24 +58,38 @@ class Entries::ImportBankCsvHistoryTest < ActiveSupport::TestCase
     fixture_file = file_fixture("bank_export.csv")
     csv_text = fixture_file.read
     Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
-    recorded = Import.find_by!(account_id: account.id)
-    recorded_id = recorded.id
-    imported_at = recorded.imported_at
-    stream_id = recorded.stream_id
-    recorded.delete
+    import = Import.find_by!(account_id: account.id)
+    import_id = import.id
+    imported_at = import.imported_at
+    stream_id = import.stream_id
+    import.delete
 
     event = DomainEvent.find_by!(stream_id: stream_id, event_type: DomainEvent::EVENT_BANK_CSV_IMPORTED)
     projection = ImportProjection.new
     projection.apply(event)
     projection.apply(event)
 
-    rebuilt = Import.find_by!(stream_id: stream_id)
-    assert_equal recorded_id, rebuilt.id
-    assert_equal imported_at, rebuilt.imported_at
-    assert_equal "bank_export.csv", rebuilt.filename
-    assert_equal 5, rebuilt.created_entries_count
-    assert_equal account.id, rebuilt.account_id
+    rebuilt_import = Import.find_by!(stream_id: stream_id)
+    assert_equal import_id, rebuilt_import.id
+    assert_equal imported_at, rebuilt_import.imported_at
+    assert_equal "bank_export.csv", rebuilt_import.filename
+    assert_equal 5, rebuilt_import.created_entries_count
+    assert_equal account.id, rebuilt_import.account_id
     assert_equal 1, Import.where(stream_id: stream_id).count
+  end
+
+  test "destroying an account also destroys its imports" do
+    account = accounts(:checking)
+    fixture_file = file_fixture("bank_export.csv")
+    csv_text = fixture_file.read
+    Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
+    import = Import.find_by!(account_id: account.id)
+    import_id = import.id
+
+    account.destroy!
+
+    assert_nil Account.find_by(id: account.id)
+    assert_nil Import.find_by(id: import_id)
   end
 
   test "an error while recording the import rolls back the entries" do
