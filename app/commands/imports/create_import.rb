@@ -1,16 +1,22 @@
 class Imports::CreateImport
-  def self.call(account:, filename:, created_entries_count:)
-    new(account: account, filename: filename, created_entries_count: created_entries_count).call
+  def self.call(account:, filename:, created_entries_count:, stream_id: SecureRandom.uuid)
+    new(
+      account: account,
+      filename: filename,
+      created_entries_count: created_entries_count,
+      stream_id: stream_id
+    ).call
   end
 
-  def initialize(account:, filename:, created_entries_count:)
+  def initialize(account:, filename:, created_entries_count:, stream_id: SecureRandom.uuid)
     @account = account
     @filename = filename
     @created_entries_count = created_entries_count
+    @stream_id = stream_id
   end
 
   def call
-    stream_id = SecureRandom.uuid
+    stream_id = @stream_id
     imported_at = Time.current
     import = @account.imports.new(
       stream_id: stream_id,

@@ -23,13 +23,15 @@ class Entries::ImportBankCsv
     end
 
     Account.transaction do
-      loader = BankCsvLoader.new(account: @account, rows: rows)
+      import_stream_id = SecureRandom.uuid
+      loader = BankCsvLoader.new(account: @account, rows: rows, import_stream_id: import_stream_id)
       created_entries = loader.load
       created_entries_count = created_entries.size
       Imports::CreateImport.call(
         account: @account,
         filename: @filename,
-        created_entries_count: created_entries_count
+        created_entries_count: created_entries_count,
+        stream_id: import_stream_id
       )
       created_entries
     end

@@ -12,7 +12,8 @@ class BankCsvLoaderTest < ActiveSupport::TestCase
         amount_cents: 125_000
       }
     ]
-    loader = BankCsvLoader.new(account: account, rows: rows)
+    import_stream_id = SecureRandom.uuid
+    loader = BankCsvLoader.new(account: account, rows: rows, import_stream_id: import_stream_id)
 
     created_entries = loader.load
 
@@ -34,7 +35,8 @@ class BankCsvLoaderTest < ActiveSupport::TestCase
         amount_cents: -450
       }
     ]
-    loader = BankCsvLoader.new(account: account, rows: rows)
+    import_stream_id = SecureRandom.uuid
+    loader = BankCsvLoader.new(account: account, rows: rows, import_stream_id: import_stream_id)
 
     loader.load
     second_created = loader.load
