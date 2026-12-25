@@ -9,9 +9,7 @@ class ImportsController < ApplicationController
 
     csv_text = read_csv(uploaded_file)
     created_entries = Entries::ImportBankCsv.call(account: @account, csv: csv_text)
-    created_count = created_entries.size
-    view_helpers = helpers
-    notice = view_helpers.import_notice(created_count)
+    notice = helpers.import_notice(created_entries.size)
     redirect_to @account, notice: notice
   rescue Entries::ImportBankCsv::Refused => refusal
     render_import_problems(refusal.message)
@@ -25,7 +23,9 @@ class ImportsController < ApplicationController
 
     def read_csv(uploaded_file)
       path = uploaded_file.path
-      File.read(path, encoding: "bom|utf-8")
+      csv_bytes = File.binread(path)
+      csv_text = csv_bytes.force_encoding("UTF-8")
+      csv_text.delete_prefix("\uFEFF")
     end
 
     def render_import_problems(message)

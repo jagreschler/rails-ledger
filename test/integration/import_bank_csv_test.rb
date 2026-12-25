@@ -87,6 +87,17 @@ class ImportBankCsvTest < ActionDispatch::IntegrationTest
     assert_select "li", "The file is not a valid UTF-8 CSV."
   end
 
+  test "a UTF-16 file with a byte order mark is refused" do
+    utf16_csv = "\xFF\xFE".b + "Date,Description,Amount\n2026-11-15,Coffee,-4.50\n".encode("UTF-16LE").b
+    utf16_file = uploaded_csv(utf16_csv)
+
+    post account_import_path(@account), params: { file: utf16_file }
+
+    assert_response :unprocessable_entity
+    assert_equal 0, @account.entries.count
+    assert_select "li", "The file is not a valid UTF-8 CSV."
+  end
+
   test "an accented description with a byte order mark imports" do
     csv_text = "\uFEFFDate,Description,Amount\n2026-11-15,Café,-4.50\n"
     bom_file = uploaded_csv(csv_text)
