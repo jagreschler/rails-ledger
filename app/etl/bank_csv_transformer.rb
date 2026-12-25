@@ -4,22 +4,11 @@ class BankCsvTransformer
   end
 
   def transform
-    rows = []
-    prepared_rows.each do |prepared|
-      rows << prepared[:row]
-    end
-    rows
+    prepared_rows.map { |prepared| prepared[:row] }
   end
 
   def problems
-    messages = []
-    prepared_rows.each do |prepared|
-      row_problems = prepared[:problems]
-      row_problems.each do |message|
-        messages << message
-      end
-    end
-    messages
+    prepared_rows.flat_map { |prepared| prepared[:problems] }
   end
 
   private
@@ -31,20 +20,20 @@ class BankCsvTransformer
     end
 
     def build_prepared_rows
-      prepared = []
-      @rows.each do |raw_row|
-        occurred_on = parse_occurred_on(raw_row[:date])
-        draft = draft_entry(raw_row)
-        row = {
-          row_number: raw_row[:row_number],
-          occurred_on: occurred_on,
-          description: raw_row[:description],
-          amount: raw_row[:amount],
-          amount_cents: draft.amount_cents
-        }
-        prepared << { row: row, problems: row_problems(raw_row, occurred_on, draft) }
-      end
-      prepared
+      @rows.map { |raw_row| prepare_row(raw_row) }
+    end
+
+    def prepare_row(raw_row)
+      occurred_on = parse_occurred_on(raw_row[:date])
+      draft = draft_entry(raw_row)
+      row = {
+        row_number: raw_row[:row_number],
+        occurred_on: occurred_on,
+        description: raw_row[:description],
+        amount: raw_row[:amount],
+        amount_cents: draft.amount_cents
+      }
+      { row: row, problems: row_problems(raw_row, occurred_on, draft) }
     end
 
     def row_problems(raw_row, occurred_on, draft)
