@@ -10,6 +10,11 @@ class Account < ApplicationRecord
     balance_cache.read
   end
 
+  def recent_imports
+    newest_imports = imports.order(imported_at: :desc, id: :desc)
+    newest_imports
+  end
+
   def grouped_entries
     saved_entries = entries.select { |entry| entry.persisted? }
     ids_by_stream_id = map_ids_by_stream_id(saved_entries)

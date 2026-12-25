@@ -17,6 +17,7 @@ class EntriesController < ApplicationController
   rescue ActiveRecord::RecordInvalid => error
     @entry = error.record
     @entry_groups = @account.grouped_entries
+    @imports = @account.recent_imports
     render "accounts/show", status: :unprocessable_entity
   end
 
