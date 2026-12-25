@@ -16,10 +16,6 @@ module ImportsHelper
     problems.present?
   end
 
-  def show_empty_imports_message?(imports)
-    imports.blank?
-  end
-
   def show_import_history?(imports)
     imports.present?
   end

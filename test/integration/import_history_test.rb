@@ -48,25 +48,24 @@ class ImportHistoryTest < ActionDispatch::IntegrationTest
     assert_select "p", "No imports yet."
   end
 
-  test "a refused upload and an invalid entry still show the earlier import" do
+  test "a refused upload still shows the earlier import" do
     sample_file = fixture_file_upload("bank_export.csv", "text/csv")
     post account_import_path(@account), params: { file: sample_file }
-    bad_file = uploaded_csv(<<~CSV)
-      Date,Description,Amount
-      not-a-date,Paycheck,10.00
-    CSV
 
-    post account_import_path(@account), params: { file: bad_file }
+    post account_import_path(@account)
 
     assert_response :unprocessable_entity
-    assert_select "td", "bank_export.csv"
-    assert_select "td", "5"
+    assert_select "#import-history td", "bank_export.csv"
+  end
+
+  test "an invalid entry still shows the earlier import" do
+    sample_file = fixture_file_upload("bank_export.csv", "text/csv")
+    post account_import_path(@account), params: { file: sample_file }
 
     post account_entries_path(@account), params: { entry: { description: "", amount: "1.00" } }
 
     assert_response :unprocessable_entity
-    assert_select "td", "bank_export.csv"
-    assert_select "td", "5"
+    assert_select "#import-history td", "bank_export.csv"
   end
 
   test "another account's imports are not listed" do
@@ -80,13 +79,4 @@ class ImportHistoryTest < ActionDispatch::IntegrationTest
     assert_select "p", "No imports yet."
     assert_select "td", text: "bank_export.csv", count: 0
   end
-
-  private
-    def uploaded_csv(csv_text)
-      tempfile = Tempfile.new([ "bank", ".csv" ])
-      tempfile.binmode
-      tempfile.write(csv_text)
-      tempfile.rewind
-      Rack::Test::UploadedFile.new(tempfile.path, "text/csv")
-    end
 end

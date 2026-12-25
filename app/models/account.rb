@@ -10,9 +10,8 @@ class Account < ApplicationRecord
     balance_cache.read
   end
 
-  def recent_imports
-    newest_imports = imports.order(imported_at: :desc, id: :desc)
-    newest_imports
+  def imports_newest_first
+    imports.order(imported_at: :desc, id: :desc)
   end
 
   def grouped_entries
