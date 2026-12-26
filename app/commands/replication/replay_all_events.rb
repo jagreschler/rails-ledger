@@ -8,6 +8,7 @@ class Replication::ReplayAllEvents
   end
 
   def call
+    ReplicaImport.delete_all
     ReplicaEntry.delete_all
     ReplicaAccount.delete_all
     ReplicaUser.delete_all

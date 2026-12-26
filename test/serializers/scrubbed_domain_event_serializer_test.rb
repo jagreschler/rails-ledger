@@ -52,4 +52,18 @@ class ScrubbedDomainEventSerializerTest < ActiveSupport::TestCase
     assert candidate.authenticate(FakeData::GenerateFakeData::PASSWORD)
     assert_equal false, candidate.authenticate(password)
   end
+
+  test "a bank CSV filename is replaced with a fixed fake" do
+    account = accounts(:checking)
+    fixture_file = file_fixture("bank_export.csv")
+    csv_text = fixture_file.read
+    Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "checking-1234.csv")
+    import = Import.find_by!(account_id: account.id)
+    imported_event = DomainEvent.find_by!(stream_id: import.stream_id)
+    serializer = ScrubbedDomainEventSerializer.new(imported_event)
+    payload = serializer.scrub_payload
+
+    assert_equal ScrubbedDomainEventSerializer::FAKE_FILENAME, payload["filename"]
+    assert_equal "checking-1234.csv", imported_event.payload["filename"]
+  end
 end

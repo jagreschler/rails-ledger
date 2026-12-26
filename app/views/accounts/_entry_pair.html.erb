@@ -13,7 +13,7 @@
                   <span class="entry-pair-closed group-open:hidden">+</span>
                   <span class="entry-pair-open hidden group-open:inline">−</span>
                 </td>
-                <td class="py-3 pr-4 whitespace-nowrap"><%= l(original.created_at, format: :entry) %></td>
+                <td class="py-3 pr-4 whitespace-nowrap"><%= entry_date_label(original) %></td>
                 <td class="min-w-0 py-3 pr-4"><%= original.description %></td>
                 <td class="py-3 text-right <%= choose_entry_amount_class(original) %>"><%= entry_amount_in_dollars(original) %></td>
                 <td class="entry-balance py-3 text-right"><%= cents_in_dollars(balance_cents) %></td>

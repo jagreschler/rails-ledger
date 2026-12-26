@@ -1,12 +1,17 @@
 class Account < ApplicationRecord
   belongs_to :user
   has_many :entries, dependent: :destroy
+  has_many :imports, dependent: :destroy
 
   validates :name, presence: true
 
   def balance_cents
     balance_cache = AccountBalanceCache.new(self)
     balance_cache.read
+  end
+
+  def imports_newest_first
+    imports.order(imported_at: :desc, id: :desc)
   end
 
   def grouped_entries

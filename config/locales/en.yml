@@ -29,6 +29,10 @@
 
 en:
   hello: "Hello world"
+  date:
+    formats:
+      entry: "%b %-d, %Y"
   time:
     formats:
       entry: "%b %-d, %Y, %-l:%M %p"
+      import: "%b %-d, %Y, %-l:%M %p"

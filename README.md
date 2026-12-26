@@ -12,7 +12,7 @@ bin/setup
 
 `bin/setup` runs `bin/rails db:prepare`. That creates the primary database, the replica database, and the Solid Queue database.
 
-In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `Replication::ReplayNewEvents` writes users, accounts, entries, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
+In development the primary file is `storage/development.sqlite3`. It holds `domain_events` and the app's own `users` rows. The replica file is `storage/development_replica.sqlite3`. `Replication::ReplayNewEvents` writes users, accounts, entries, imports, and `event_subscriber_positions` there. The queue file is `storage/development_queue.sqlite3`.
 
 In production those files are `storage/production.sqlite3`, `storage/production_replica.sqlite3`, and `storage/production_queue.sqlite3`. Kamal mounts `storage/` as a volume, and the container entrypoint runs `db:prepare`, so those files are created on that volume. No extra secret is required.
 
@@ -42,11 +42,13 @@ That saves the users row and records a `user.created` event. The replica's users
 
 Create, rename, or close an account with `Accounts::CreateAccount.call(user:, name:)`, `Accounts::RenameAccount.call(account:, name:)`, and `Accounts::CloseAccount.call(account:)`. Each one appends an account event. The accounts page uses `Accounts::CreateAccount`.
 
-Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
+Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Pass optional `occurred_on:` when the bank date is known. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
+
+Import a bank CSV with `Entries::ImportBankCsv.call(account:, csv:, filename:)`. The text has a header `Date,Description,Amount`, ISO dates, and signed dollar amounts. A second call with the same text adds nothing. A bad row adds nothing and raises `Entries::ImportBankCsv::Refused`. Each successful call records an import, including one that adds nothing. On the account page, pick a `.csv` file and press Import CSV to do the same thing.
 
 Simulate local data without clicking through the app. `FakeData::GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
 
-Each account gets nine entries by default. A short list of deposits and withdrawals is repeated until that count is filled. The default run is 3 users and 2 accounts, which is 54 entries. Those entries are not reversals, so `reversal_of_stream_id` and `reversal_initiated_at` stay empty. Entries have no date of their own. `created_at` is the time the command recorded them.
+Each account gets nine entries by default. A short list of deposits and withdrawals is repeated until that count is filled. The default run is 3 users and 2 accounts, which is 54 entries. Those entries are not reversals, so `reversal_of_stream_id` and `reversal_initiated_at` stay empty. Fake data does not set `occurred_on`. The Date column then shows `created_at`, the time the command recorded the entry.
 
 The task adds a new batch every time. Emails include a random suffix, so a second run does not replace the first. To clear the development databases and start over, run `bin/rails db:reset`, then generate again. `db/seeds.rb` does not create this sample.
 
@@ -63,7 +65,7 @@ bin/rails fake_data:generate USERS=3 ACCOUNTS=2 ENTRIES=9
 bin/rails fake_data:generate EMAIL=you@example.com ENTRIES=50
 ```
 
-Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, and entries onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
+Then look at `storage/development_replica.sqlite3`. With `bin/dev` or `bin/jobs` running, `ReplicaSyncJob` copies the new users, accounts, entries, and imports onto that replica. `bin/rails replication:replay_new` does the same copy immediately when the worker is not running.
 
 ## Commands
 
@@ -144,13 +146,13 @@ Apply those events immediately, without the worker:
 bin/rails replication:replay_new
 ```
 
-Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
+Rebuild the replica from the first event. `Replication::ReplayAllEvents` clears the replica users, accounts, entries, imports, and the `read_replica` bookmark, then `Replication::ReplayNewEvents` applies every domain event.
 
 ```sh
 bin/rails replication:replay_all
 ```
 
-Check that those replica rows still match the primary. `Replication::VerifyReplication` compares each user, account, and entry id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
+Check that those replica rows still match the primary. `Replication::VerifyReplication` compares each user, account, entry, and import id, plus the fields the projections copy. It prints `Replica matches primary` when they do. Otherwise it lists each mismatch and exits non-zero.
 
 ```sh
 bin/rails replication:verify

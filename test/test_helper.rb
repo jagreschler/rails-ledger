@@ -21,6 +21,7 @@ module ActiveSupport
     end
 
     def reset_primary_rows
+      Import.delete_all
       Entry.delete_all
       Account.delete_all
       Session.delete_all

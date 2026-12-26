@@ -1,3 +1,7 @@
+<% if show_notice? %>
+  <div class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md"><%= flash[:notice] %></div>
+<% end %>
+
 <% if show_alert? %>
   <div class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-md"><%= flash[:alert] %></div>
 <% end %>
@@ -17,6 +21,14 @@
 <h2 class="font-bold text-2xl mt-8">Add an entry</h2>
 
 <%= render "entries/form", account: @account, entry: @entry %>
+
+<h2 class="font-bold text-2xl mt-8">Import a bank CSV</h2>
+
+<%= render "imports/form", account: @account, problems: @import_problems %>
+
+<h2 class="font-bold text-2xl mt-8">Import history</h2>
+
+<%= render "imports/history", imports: @imports %>
 
 <h2 class="font-bold text-2xl mt-8">Entries</h2>
 

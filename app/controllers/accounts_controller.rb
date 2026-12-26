@@ -6,6 +6,7 @@ class AccountsController < ApplicationController
   def show
     @account = find_account
     @entry_groups = @account.grouped_entries
+    @imports = @account.imports_newest_first
     @entry = @account.entries.new
   end
 
