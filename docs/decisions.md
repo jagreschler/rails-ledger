@@ -383,3 +383,5 @@ The account page can upload a bank CSV. `POST /accounts/:account_id/import` find
 ## 2026-12-30
 
 A bank CSV with no `Date,Description,Amount` header was treated as data. A one-row file such as `2026-11-15,Paycheck,1250.00` then imported as a success that added nothing, and a file with the wrong header names listed confusing row problems. `BankCsvExtractor` now requires those three header names, in any order, and raises `BankCsvExtractor::MissingHeader` when they are missing. `Entries::ImportBankCsv` turns that into `Refused` with "The file must start with the header Date,Description,Amount." A header-only file is still a successful import that adds nothing. The extractor test, the import command test, and the upload test fail on the old extractor and pass after this change.
+
+`nokogiri` is now 1.20.0 (was 1.19.7). `bin/bundler-audit` failed on 1.19.7 for GHSA-6hw9-9f4r-6qjx, GHSA-gqcm-cgjr-rj43, and GHSA-m2m9-x8hc-cr69. All three are fixed in 1.19.8. `bundle update --conservative nokogiri` changed only that gem in Gemfile.lock and selected 1.20.0, the current release. The bump greens `scan_ruby`.
