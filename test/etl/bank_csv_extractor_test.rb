@@ -45,6 +45,15 @@ class BankCsvExtractorTest < ActiveSupport::TestCase
     assert_equal 4, coffee[:row_number]
   end
 
+  test "a file without the Date, Description, Amount header is rejected" do
+    csv_text = "2026-11-15,Paycheck,1250.00\n"
+    extractor = BankCsvExtractor.new(csv: csv_text)
+
+    assert_raises(BankCsvExtractor::MissingHeader) do
+      extractor.extract
+    end
+  end
+
   test "a quoted line break keeps the later row's spreadsheet row number" do
     csv_text = <<~CSV
       Date,Description,Amount
