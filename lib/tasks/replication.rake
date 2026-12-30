@@ -9,7 +9,7 @@ namespace :replication do
     Replication::ReplayAllEvents.call(name: ReplicaSyncJob::SUBSCRIBER_NAME)
   end
 
-  desc "Compare primary users, accounts, and entries to the replica"
+  desc "Compare primary users, accounts, entries, and imports to the replica"
   task verify: :environment do
     mismatches = Replication::VerifyReplication.call
     if mismatches.empty?
