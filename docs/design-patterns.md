@@ -22,7 +22,7 @@ A query object reads rows for one screen or API page. `DomainEventPageQuery` loa
 
 ## ETL
 
-An import is extract, transform, and load. `BankCsvExtractor` reads CSV text and returns the raw date, description, amount, and spreadsheet row number. `BankCsvTransformer` turns those rows into dates and cents, and lists the problems. `BankCsvLoader` writes the missing entries. `Entries::ImportBankCsv` runs the three in that order and loads nothing when there is a problem.
+An import is extract, transform, and load. `BankCsvExtractor` reads CSV text, requires the header `Date,Description,Amount`, and returns the raw date, description, amount, and spreadsheet row number. `BankCsvTransformer` turns those rows into dates and cents, and lists the problems. `BankCsvLoader` writes the missing entries. `Entries::ImportBankCsv` runs the three in that order and loads nothing when there is a problem.
 
 - `app/etl/bank_csv_extractor.rb`
 - `app/etl/bank_csv_transformer.rb`

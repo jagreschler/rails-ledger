@@ -88,6 +88,19 @@ class Entries::ImportBankCsvTest < ActiveSupport::TestCase
     assert_includes error.message, "Row 6: Amount is not a number"
   end
 
+  test "a file without the bank CSV header is refused and records nothing" do
+    account = accounts(:checking)
+    csv_text = "2026-11-15,Paycheck,1250.00\n"
+
+    error = assert_raises(Entries::ImportBankCsv::Refused) do
+      Entries::ImportBankCsv.call(account: account, csv: csv_text, filename: "bank_export.csv")
+    end
+
+    assert_equal "The file must start with the header Date,Description,Amount.", error.message
+    assert_equal 0, account.entries.count
+    assert_equal 0, Import.where(account_id: account.id).count
+  end
+
   test "a file that is not a valid UTF-8 CSV is refused" do
     account = accounts(:checking)
     malformed = "Date,Description,Amount\n\"unclosed"

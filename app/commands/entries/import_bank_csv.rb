@@ -37,5 +37,7 @@ class Entries::ImportBankCsv
     end
   rescue CSV::MalformedCSVError
     raise Refused, "The file is not a valid UTF-8 CSV."
+  rescue BankCsvExtractor::MissingHeader
+    raise Refused, "The file must start with the header Date,Description,Amount."
   end
 end
