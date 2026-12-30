@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_023948) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_205000) do
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.integer "user_id", null: false
@@ -19,6 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_023948) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["stream_id"], name: "index_accounts_on_stream_id", unique: true
+    t.index ["user_id"], name: "index_accounts_on_user_id"
   end
 
   create_table "entries", force: :cascade do |t|
@@ -32,6 +33,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_023948) do
     t.datetime "reversal_initiated_at"
     t.date "occurred_on"
     t.string "import_stream_id"
+    t.index ["account_id"], name: "index_entries_on_account_id"
     t.index ["reversal_of_stream_id"], name: "index_entries_on_reversal_of_stream_id"
     t.index ["stream_id"], name: "index_entries_on_stream_id", unique: true
   end
@@ -52,6 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_023948) do
     t.datetime "imported_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_imports_on_account_id"
     t.index ["stream_id"], name: "index_imports_on_stream_id", unique: true
   end
 
