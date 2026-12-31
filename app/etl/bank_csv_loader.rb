@@ -24,7 +24,7 @@ class BankCsvLoader
         if remaining_count > 0
           counts[key] = remaining_count - 1
         else
-          entry = Entries::CreateEntry.call(
+          entry = Entries::CreateImportedEntry.call(
             account: account,
             description: row[:description],
             amount: row[:amount],

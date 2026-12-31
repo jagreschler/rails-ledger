@@ -1,20 +1,18 @@
 class Entries::CreateEntry
-  def self.call(account:, description:, amount:, occurred_on: nil, import_stream_id: nil)
+  def self.call(account:, description:, amount:, occurred_on: nil)
     new(
       account: account,
       description: description,
       amount: amount,
-      occurred_on: occurred_on,
-      import_stream_id: import_stream_id
+      occurred_on: occurred_on
     ).call
   end
 
-  def initialize(account:, description:, amount:, occurred_on: nil, import_stream_id: nil)
+  def initialize(account:, description:, amount:, occurred_on: nil)
     @account = account
     @description = description
     @amount = amount
     @occurred_on = occurred_on
-    @import_stream_id = import_stream_id
   end
 
   def call
@@ -23,8 +21,7 @@ class Entries::CreateEntry
       description: @description,
       amount: @amount,
       stream_id: stream_id,
-      occurred_on: @occurred_on,
-      import_stream_id: @import_stream_id
+      occurred_on: @occurred_on
     )
     user = @account.user
 
@@ -49,5 +46,14 @@ class Entries::CreateEntry
       )
       entry
     end
+    publish_created(entry)
+    entry
   end
+
+  private
+    def publish_created(entry)
+      ActiveRecord.after_all_transactions_commit do
+        ActiveSupport::Notifications.instrument(DomainEvent::EVENT_ENTRY_CREATED, entry: entry)
+      end
+    end
 end

@@ -8,13 +8,7 @@ class Entry < ApplicationRecord
   validates :description, presence: true
   validate :validate_amount
 
-  after_create_commit :publish_created
-
   private
-    def publish_created
-      ActiveSupport::Notifications.instrument(DomainEvent::EVENT_ENTRY_CREATED, entry: self)
-    end
-
     def assign_amount_cents
       normalized_amount = amount.to_s.strip
 
