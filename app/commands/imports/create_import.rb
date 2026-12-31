@@ -43,14 +43,8 @@ class Imports::CreateImport
       )
       import
     end
-    publish_created(import)
+    publisher = DomainEventPublisher.new
+    publisher.publish(DomainEvent::EVENT_IMPORT_CREATED, import: import)
     import
   end
-
-  private
-    def publish_created(import)
-      ActiveRecord.after_all_transactions_commit do
-        ActiveSupport::Notifications.instrument(DomainEvent::EVENT_IMPORT_CREATED, import: import)
-      end
-    end
 end

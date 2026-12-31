@@ -103,3 +103,9 @@ Concerns are for framework filters shared by controllers. `Authentication` requi
 `AccountBalanceCache` stores the sum of an account's entry amounts in `Rails.cache` and can drop that key. Pages still read the balance through the account. The `entry.created` handler expires the key.
 
 - `app/caches/account_balance_cache.rb`
+
+## Publisher
+
+`DomainEventPublisher` publishes an in-process notification after the surrounding transactions commit, so listeners hear about a change only once it is saved. `Entries::CreateEntry` uses it to publish `entry.created`.
+
+- `app/publishers/domain_event_publisher.rb`

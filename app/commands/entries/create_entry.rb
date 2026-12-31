@@ -22,14 +22,8 @@ class Entries::CreateEntry
       amount: @amount,
       occurred_on: @occurred_on
     )
-    publish_created(entry)
+    publisher = DomainEventPublisher.new
+    publisher.publish(DomainEvent::EVENT_ENTRY_CREATED, entry: entry)
     entry
   end
-
-  private
-    def publish_created(entry)
-      ActiveRecord.after_all_transactions_commit do
-        ActiveSupport::Notifications.instrument(DomainEvent::EVENT_ENTRY_CREATED, entry: entry)
-      end
-    end
 end

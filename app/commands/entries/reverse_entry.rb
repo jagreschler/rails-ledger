@@ -16,17 +16,12 @@ class Entries::ReverseEntry
       refuse_when_not_allowed(current_entry)
       persist_reversal(current_entry)
     end
-    publish_created(reversal)
+    publisher = DomainEventPublisher.new
+    publisher.publish(DomainEvent::EVENT_ENTRY_CREATED, entry: reversal)
     reversal
   end
 
   private
-    def publish_created(reversal)
-      ActiveRecord.after_all_transactions_commit do
-        ActiveSupport::Notifications.instrument(DomainEvent::EVENT_ENTRY_CREATED, entry: reversal)
-      end
-    end
-
     def refuse_when_not_allowed(entry)
       account = entry.account
       if account.user_id == @user.id
