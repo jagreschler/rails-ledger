@@ -4,8 +4,8 @@ module ImportCreated
 
     ActiveSupport::Notifications.subscribe(DomainEvent::EVENT_IMPORT_CREATED) do |event|
       import = event.payload[:import]
-      EventHandlers::EntryCreated::BalanceCacheExpiry.call(import)
-      EventHandlers::EntryCreated::AccountPageRefresh.call(import)
+      EventHandlers::ImportCreated::BalanceCacheExpiry.call(import)
+      EventHandlers::ImportCreated::AccountPageRefresh.call(import)
     end
   end
 end
