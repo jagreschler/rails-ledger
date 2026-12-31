@@ -11,11 +11,14 @@ class Entries::ReverseEntry
   end
 
   def call
-    Entry.transaction do
+    reversal = Entry.transaction do
       current_entry = Entry.lock.find(@entry.id)
       refuse_when_not_allowed(current_entry)
       persist_reversal(current_entry)
     end
+    publisher = DomainEventPublisher.new
+    publisher.publish(DomainEvent::EVENT_ENTRY_CREATED, entry: reversal)
+    reversal
   end
 
   private

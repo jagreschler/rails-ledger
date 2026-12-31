@@ -37,15 +37,18 @@ An import is extract, transform, and load. `BankCsvExtractor` reads CSV text, re
 
 ## Domain events and handlers
 
-Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections, writes a balance snapshot, and enqueues the replica sync after a domain event is stored. `EntryCreated` expires the balance cache and refreshes the account page after an entry row is saved. The entry model publishes that notification. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
+Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections, writes a balance snapshot, and enqueues the replica sync after a domain event is stored. `EntryCreated` expires the balance cache and refreshes the account page after a hand-added entry or a reversal commits. `Entries::CreateEntry` and `Entries::ReverseEntry` publish that notification. `Imports::CreateImport` publishes `import.created` after commit. `ImportCreated` expires the cache and refreshes the page once. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
 
 - `app/events/domain_event_publication.rb`
 - `app/events/entry_created.rb`
+- `app/events/import_created.rb`
 - `app/events/event_handlers/domain_event_publication/update_account_record.rb`
 - `app/events/event_handlers/domain_event_publication/enqueue_replica_sync.rb`
 - `app/events/event_handlers/entry_created/balance_cache_expiry.rb`
 - `app/events/event_handlers/entry_created/account_page_refresh.rb`
-- `app/models/entry.rb`
+- `app/events/event_handlers/import_created/balance_cache_expiry.rb`
+- `app/events/event_handlers/import_created/account_page_refresh.rb`
+- `app/commands/imports/create_import.rb`
 - `config/initializers/load_domain_event_handlers.rb`
 
 ## Projection
@@ -100,3 +103,9 @@ Concerns are for framework filters shared by controllers. `Authentication` requi
 `AccountBalanceCache` stores the sum of an account's entry amounts in `Rails.cache` and can drop that key. Pages still read the balance through the account. The `entry.created` handler expires the key.
 
 - `app/caches/account_balance_cache.rb`
+
+## Publisher
+
+`DomainEventPublisher` publishes an in-process notification after the surrounding transactions commit, so listeners hear about a change only once it is saved. `Entries::CreateEntry` uses it to publish `entry.created`.
+
+- `app/publishers/domain_event_publisher.rb`

@@ -43,5 +43,8 @@ class Imports::CreateImport
       )
       import
     end
+    publisher = DomainEventPublisher.new
+    publisher.publish(DomainEvent::EVENT_IMPORT_CREATED, import: import)
+    import
   end
 end
