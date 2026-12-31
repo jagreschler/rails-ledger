@@ -6,6 +6,7 @@ module EntryCreated
       entry = event.payload[:entry]
       EventHandlers::EntryCreated::BalanceCacheExpiry.call(entry)
       EventHandlers::EntryCreated::AccountPageRefresh.call(entry)
+      EventHandlers::EntryCreated::EnqueueReplicaSync.call(entry)
     end
   end
 end
