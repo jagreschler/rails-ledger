@@ -22,7 +22,7 @@ Run the app locally. `bin/dev` starts Rails, the Tailwind watcher, and the Solid
 bin/dev
 ```
 
-The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, entries, and imports are still updated in the request.
+The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Account and user changes enqueue `ReplicaSyncJob` when the event is stored. A hand-added entry, a reversal, and a finished import enqueue it after commit. The worker copies new events onto the replica. The primary users, accounts, entries, and imports are still updated in the request.
 
 There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `FakeData::GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
 
@@ -133,7 +133,7 @@ Persist a snapshot of the balance. One is also persisted after an append once 50
 bin/rails "ledger:snapshot[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
-Publishing a domain event enqueues `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
+A finished import, a hand-added entry, a reversal, and each account or user change enqueue `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
 
 ```sh
 bin/dev

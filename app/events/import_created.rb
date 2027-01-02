@@ -6,6 +6,7 @@ module ImportCreated
       import = event.payload[:import]
       EventHandlers::ImportCreated::BalanceCacheExpiry.call(import)
       EventHandlers::ImportCreated::AccountPageRefresh.call(import)
+      EventHandlers::ImportCreated::EnqueueReplicaSync.call(import)
     end
   end
 end

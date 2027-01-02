@@ -37,7 +37,7 @@ An import is extract, transform, and load. `BankCsvExtractor` reads CSV text, re
 
 ## Domain events and handlers
 
-Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections, writes a balance snapshot, and enqueues the replica sync after a domain event is stored. `EntryCreated` expires the balance cache and refreshes the account page after a hand-added entry or a reversal commits. `Entries::CreateEntry` and `Entries::ReverseEntry` publish that notification. `Imports::CreateImport` publishes `import.created` after commit. `ImportCreated` expires the cache and refreshes the page once. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
+Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections and writes a balance snapshot after a domain event is stored. Account and user events also enqueue the replica sync there. `EntryCreated` expires the balance cache, refreshes the account page, and enqueues the replica sync after a hand-added entry or a reversal commits. `Entries::CreateEntry` and `Entries::ReverseEntry` publish that notification. `Imports::CreateImport` publishes `import.created` after commit. `ImportCreated` expires the cache, refreshes the page, and enqueues one replica sync. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
 
 - `app/events/domain_event_publication.rb`
 - `app/events/entry_created.rb`
@@ -48,6 +48,8 @@ Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does on
 - `app/events/event_handlers/entry_created/account_page_refresh.rb`
 - `app/events/event_handlers/import_created/balance_cache_expiry.rb`
 - `app/events/event_handlers/import_created/account_page_refresh.rb`
+- `app/events/event_handlers/entry_created/enqueue_replica_sync.rb`
+- `app/events/event_handlers/import_created/enqueue_replica_sync.rb`
 - `app/commands/imports/create_import.rb`
 - `config/initializers/load_domain_event_handlers.rb`
 
