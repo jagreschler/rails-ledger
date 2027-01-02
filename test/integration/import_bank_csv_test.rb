@@ -69,6 +69,16 @@ class ImportBankCsvTest < ActionDispatch::IntegrationTest
     assert_select "li", text: /Row 401:/
   end
 
+  test "a file without the bank CSV header shows a plain message" do
+    headerless_file = uploaded_csv("2026-11-15,Paycheck,1250.00\n")
+
+    post account_import_path(@account), params: { file: headerless_file }
+
+    assert_response :unprocessable_entity
+    assert_equal 0, @account.entries.count
+    assert_select "li", "The file must start with the header Date,Description,Amount."
+  end
+
   test "a missing or unreadable file shows a plain message" do
     post account_import_path(@account)
     assert_response :unprocessable_entity

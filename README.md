@@ -22,7 +22,7 @@ Run the app locally. `bin/dev` starts Rails, the Tailwind watcher, and the Solid
 bin/dev
 ```
 
-The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Publishing a domain event enqueues `ReplicaSyncJob`, and the worker copies new events onto the replica. The primary users, accounts, and entries are still updated in the request.
+The worker is `bin/jobs`. Use that when the web server is already running and you only need jobs. Account and user changes enqueue `ReplicaSyncJob` when the event is stored. A hand-added entry, a reversal, and a finished import enqueue it after commit. The worker copies new events onto the replica. The primary users, accounts, entries, and imports are still updated in the request.
 
 There is no sign-up page. On the sign-in page, Try as guest signs you in as one shared guest. The first click creates that user. A later click finds the same user. `Users::FindOrCreateGuestUser.call` does the lookup, and when the email is missing it calls `Users::CreateUser` with `guest@example.com` and `FakeData::GenerateFakeData::PASSWORD` (`password`). There is no Google sign-in.
 
@@ -44,7 +44,7 @@ Create, rename, or close an account with `Accounts::CreateAccount.call(user:, na
 
 Record an entry with `Entries::CreateEntry.call(account:, description:, amount:)`. Pass optional `occurred_on:` when the bank date is known. Reverse one with `Entries::ReverseEntry.call(entry:, user:)`. Reversing appends `entry.reversed` and adds a new entry for the opposite amount on the same account. The description is "Reversal of: " plus the original description. A reversal cannot be reversed, an entry can be reversed only once, and a user can reverse only their own entries.
 
-Import a bank CSV with `Entries::ImportBankCsv.call(account:, csv:, filename:)`. The text has a header `Date,Description,Amount`, ISO dates, and signed dollar amounts. A second call with the same text adds nothing. A bad row adds nothing and raises `Entries::ImportBankCsv::Refused`. Each successful call records an import, including one that adds nothing. On the account page, pick a `.csv` file and press Import CSV to do the same thing.
+Import a bank CSV with `Entries::ImportBankCsv.call(account:, csv:, filename:)`. The text has a header `Date,Description,Amount`, ISO dates, and signed dollar amounts. A file without that header is refused. A second call with the same text adds nothing. A bad row adds nothing and raises `Entries::ImportBankCsv::Refused`. Each successful call records an import, including one that adds nothing. On the account page, pick a `.csv` file and press Import CSV to do the same thing.
 
 Simulate local data without clicking through the app. `FakeData::GenerateFakeData` creates users with `Users::CreateUser`, accounts with `Accounts::CreateAccount`, and entries with `Entries::CreateEntry`, so the events are real. It refuses to run in production. The password for every fake user is `password`. The first two accounts for each user are both named Checking, so the list can show "Checking (id)" twice.
 
@@ -133,7 +133,7 @@ Persist a snapshot of the balance. One is also persisted after an append once 50
 bin/rails "ledger:snapshot[USER_ID,ACCOUNT_STREAM_ID]"
 ```
 
-Publishing a domain event enqueues `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
+A finished import, a hand-added entry, a reversal, and each account or user change enqueue `ReplicaSyncJob`. The worker applies new domain events onto the replica and remembers the last event id there. A later run applies nothing new. Account balances are still rebuilt when read. Start the worker with the app, or on its own:
 
 ```sh
 bin/dev

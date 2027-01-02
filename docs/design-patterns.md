@@ -22,7 +22,7 @@ A query object reads rows for one screen or API page. `DomainEventPageQuery` loa
 
 ## ETL
 
-An import is extract, transform, and load. `BankCsvExtractor` reads CSV text and returns the raw date, description, amount, and spreadsheet row number. `BankCsvTransformer` turns those rows into dates and cents, and lists the problems. `BankCsvLoader` writes the missing entries. `Entries::ImportBankCsv` runs the three in that order and loads nothing when there is a problem.
+An import is extract, transform, and load. `BankCsvExtractor` reads CSV text, requires the header `Date,Description,Amount`, and returns the raw date, description, amount, and spreadsheet row number. `BankCsvTransformer` turns those rows into dates and cents, and lists the problems. `BankCsvLoader` writes the missing entries. `Entries::ImportBankCsv` runs the three in that order and loads nothing when there is a problem.
 
 - `app/etl/bank_csv_extractor.rb`
 - `app/etl/bank_csv_transformer.rb`
@@ -37,20 +37,25 @@ An import is extract, transform, and load. `BankCsvExtractor` reads CSV text and
 
 ## Domain events and handlers
 
-Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections, writes a balance snapshot, and enqueues the replica sync after a domain event is stored. `EntryCreated` expires the balance cache and refreshes the account page after an entry row is saved. The entry model publishes that notification. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
+Publishing uses `ActiveSupport::Notifications`. A handler subscribes and does one downstream job. `DomainEventPublication` updates projections and writes a balance snapshot after a domain event is stored. Account and user events also enqueue the replica sync there. `EntryCreated` expires the balance cache, refreshes the account page, and enqueues the replica sync after a hand-added entry or a reversal commits. `Entries::CreateEntry` and `Entries::ReverseEntry` publish that notification. `Imports::CreateImport` publishes `import.created` after commit. `ImportCreated` expires the cache, refreshes the page, and enqueues one replica sync. `config/initializers/load_domain_event_handlers.rb` calls `subscribe` on each file in `app/events/` whenever the app reloads.
 
 - `app/events/domain_event_publication.rb`
 - `app/events/entry_created.rb`
+- `app/events/import_created.rb`
 - `app/events/event_handlers/domain_event_publication/update_account_record.rb`
 - `app/events/event_handlers/domain_event_publication/enqueue_replica_sync.rb`
 - `app/events/event_handlers/entry_created/balance_cache_expiry.rb`
 - `app/events/event_handlers/entry_created/account_page_refresh.rb`
-- `app/models/entry.rb`
+- `app/events/event_handlers/import_created/balance_cache_expiry.rb`
+- `app/events/event_handlers/import_created/account_page_refresh.rb`
+- `app/events/event_handlers/entry_created/enqueue_replica_sync.rb`
+- `app/events/event_handlers/import_created/enqueue_replica_sync.rb`
+- `app/commands/imports/create_import.rb`
 - `config/initializers/load_domain_event_handlers.rb`
 
 ## Projection
 
-A projection folds events into table rows. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. Each projection keeps a frozen `HANDLERS` hash from event type to a private method, and an unknown type goes to `ignore_event`. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled.
+A projection folds events into table rows. Account, entry, and user projections apply later events, such as a rename or an email change, onto the row. Each projection keeps a frozen `HANDLERS` hash from event type to a private method, and an unknown type goes to `ignore_event`. The create commands already save the primary row, so those projections insert a row only when that stream is missing. Passing `record:` points the same class at a replica model, which is how the replica is filled. The replica tables keep the same lookup indexes as the primary tables they copy.
 
 - `app/projections/account_projection.rb`
 - `app/projections/entry_projection.rb`
@@ -100,3 +105,9 @@ Concerns are for framework filters shared by controllers. `Authentication` requi
 `AccountBalanceCache` stores the sum of an account's entry amounts in `Rails.cache` and can drop that key. Pages still read the balance through the account. The `entry.created` handler expires the key.
 
 - `app/caches/account_balance_cache.rb`
+
+## Publisher
+
+`DomainEventPublisher` publishes an in-process notification after the surrounding transactions commit, so listeners hear about a change only once it is saved. `Entries::CreateEntry` uses it to publish `entry.created`.
+
+- `app/publishers/domain_event_publisher.rb`
