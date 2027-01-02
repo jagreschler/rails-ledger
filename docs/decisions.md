@@ -403,3 +403,7 @@ A 5-row bank CSV import used to queue six `ReplicaSyncJob` runs, one for each st
 ## 2026-12-31
 
 `DomainEventPublisher` publishes `entry.created` and `import.created` after commit, so `Entries::CreateEntry`, `Entries::ReverseEntry`, and `Imports::CreateImport` no longer instrument those notifications themselves.
+
+## 2027-01-01
+
+`msgpack` is now 1.8.8 (was 1.8.7). `bin/bundler-audit` failed on 1.8.7 for GHSA-9jqc-mfr7-47f3, GHSA-vqmj-5m9p-qq9h, and GHSA-2h8x-wf8h-5gp6. All three are fixed in 1.8.8. `bundle update msgpack --conservative` changed only that gem in Gemfile.lock. The bump greens `scan_ruby`.
