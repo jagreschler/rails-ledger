@@ -400,8 +400,6 @@ A 5-row bank CSV import used to queue six `ReplicaSyncJob` runs, one for each st
 
 `import.created` is appended after every imported row has loaded, so it means the import finished. Imported rows go through `Entries::PersistEntry`, which saves the entry and appends `entry.created` without the page-refresh notification. After the import commits, `Imports::CreateImport` publishes `import.created`, which expires the balance cache and queues one `AccountPageRefreshJob`. A hand-added entry and a reversal still publish `entry.created` after commit, so each still queues one refresh.
 
-## 2026-12-31
-
 `DomainEventPublisher` publishes `entry.created` and `import.created` after commit, so `Entries::CreateEntry`, `Entries::ReverseEntry`, and `Imports::CreateImport` no longer instrument those notifications themselves.
 
 ## 2027-01-01
